@@ -1,0 +1,36 @@
+name: Publish audit anchor
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  anchor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Publish today's anchor
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          ANCHOR_AUDITOR_EMAIL: ${{ secrets.ANCHOR_AUDITOR_EMAIL }}
+          ANCHOR_AUDITOR_PASSWORD: ${{ secrets.ANCHOR_AUDITOR_PASSWORD }}
+        run: node scripts/publish-anchor.mjs
+      - name: Commit anchor
+        run: |
+          if git diff --quiet anchors.json; then
+            echo "No new anchor today."
+            exit 0
+          fi
+          git config user.name "vault-recall-anchor-bot"
+          git config user.email "actions@github.com"
+          git add anchors.json
+          git commit -m "Audit anchor $(date -u +%F)"
+          git push

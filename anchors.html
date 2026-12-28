@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault Recall Audit Anchors</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 760px; padding: 0 1rem; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #ccc; padding: .5rem; text-align: left; font-size: .9rem; }
+  td.hash { font-family: ui-monospace, monospace; word-break: break-all; }
+  a.download { display: inline-block; margin: 1rem 0; padding: .6rem 1rem; border: 1px solid currentColor; border-radius: .5rem; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1>Audit Anchors</h1>
+<p>One fingerprint of the decision log is published here each day.
+The file itself lives in the public repository, outside this app,
+so anyone can check when each fingerprint was committed.</p>
+<a class="download" id="anchors-download"
+   href="https://raw.githubusercontent.com/mars2miket/cearev/main/anchors.json"
+   download="anchors.json">Download anchors.json</a>
+<table>
+  <thead><tr><th>Date</th><th>Records</th><th>Anchor hash</th></tr></thead>
+  <tbody id="anchors-body"><tr><td colspan="3">Loading…</td></tr></tbody>
+</table>
+<script>
+fetch('anchors.json')
+  .then((r) => r.json())
+  .then((doc) => {
+    const body = document.getElementById('anchors-body');
+    const rows = (doc.anchors || []).slice().reverse();
+    body.innerHTML = rows.length
+      ? rows.map((a) => '<tr><td>' + a.date + '</td><td>' + a.record_count +
+          '</td><td class="hash">' + a.anchor_hash + '</td></tr>').join('')
+      : '<tr><td colspan="3">No anchors published yet.</td></tr>';
+  })
+  .catch(() => {
+    document.getElementById('anchors-body').innerHTML =
+      '<tr><td colspan="3">Could not load anchors.</td></tr>';
+  });
+</script>
+</body>
+</html>
