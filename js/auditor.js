@@ -36,15 +36,40 @@
     return !!(window.cloudSync && window.cloudSync.isAuthenticated &&
       window.cloudSync.isAuthenticated());
   }
+  var STUDY_NAV = '.desktop-study-nav .seg-btn, #qbank-open-btn, ' +
+    '.mobile-nav-row .mobile-nav-item[data-mode="home"], ' +
+    '.mobile-nav-row .mobile-nav-item[data-mode="lists"], ' +
+    '.mobile-nav-row .mobile-nav-item[data-mode="notes"], ' +
+    '.mobile-nav-row .mobile-nav-item[data-mode="analytics"], ' +
+    '#mobile-nav-qbank, .mobile-nav-divider';
+  var STUDY_MODES = ['home', 'lists', 'notes', 'analytics'];
+  function applyAuditorNav() {
+    // Auditor-only accounts (audit_access, not admin) get Audit,
+    // Governance, and the read-only Privacy Policy. Study links are
+    // hidden and study views route back to Audit. Data stays blocked
+    // by row-level security either way; this is the clean surface.
+    var auditorOnly = !!(access && access.isAuditor && !access.isAdmin);
+    window.__auditorOnly = auditorOnly;
+    document.querySelectorAll(STUDY_NAV).forEach(function (n) {
+      n.style.display = auditorOnly ? 'none' : '';
+    });
+    window.dispatchEvent(new CustomEvent('audit-access-changed'));
+    var mode = window.getState && window.getState().viewMode;
+    if (auditorOnly && STUDY_MODES.indexOf(mode) !== -1) {
+      if (location.hash !== HASH) location.hash = HASH;
+      else openAudit();
+    }
+  }
   async function refreshAccess() {
     if (!signedIn() || !window.deckReview || !window.deckReview.getAuditAccess) {
-      access = null; setNavVisible(false); return null;
+      access = null; setNavVisible(false); applyAuditorNav(); return null;
     }
     try {
       access = await window.deckReview.getAuditAccess();
     } catch (e) { access = null; }
     var visible = !!(access && (access.isAuditor || access.isAdmin));
     setNavVisible(visible);
+    applyAuditorNav();
     return access;
   }
   var AUDIT_ACTIVITY = ['audit_search', 'audit_viewed', 'audit_exported',
@@ -382,7 +407,10 @@
       });
     });
     window.addEventListener('cloud-signed-out', function () {
-      access = null; setNavVisible(false);
+      access = null; setNavVisible(false); applyAuditorNav();
+    });
+    if (window.subscribe) window.subscribe(function (next, prev) {
+      if (next.viewMode !== prev.viewMode) applyAuditorNav();
     });
     window.addEventListener('hashchange', function () {
       if (location.hash === HASH) openAudit();

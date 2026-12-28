@@ -327,7 +327,7 @@
     container.replaceChildren();
 
     var top = el('div', 'gov-top');
-    top.appendChild(el('h2', 'gov-title', t('aiGovernance', 'AI Governance')));
+    top.appendChild(el('h2', 'gov-title', t('aiGovernance', 'Governance')));
     var actions = el('div', 'gov-actions');
     var refreshBtn = el('button', 'gov-refresh-btn', '↻ ' + t('govRefresh', 'Refresh'));
     refreshBtn.type = 'button';
@@ -535,6 +535,16 @@
       ' · ' + t('govCiGreen', 'CI green') + ' ' +
       govDateFloor(ciMetrics && ciMetrics.generatedAt
         ? ciMetrics.generatedAt.slice(0, 10) : s.tests.lastGreen)));
+    var hashSection = el('section', 'gov-hash-validation');
+    hashSection.appendChild(el('h3', 'gov-title',
+      t('govHashValidationTitle', 'Hash validation')));
+    hashSection.appendChild(el('p', 'gov-sub',
+      t('govHashValidationBody', 'Cryptographic integrity verification: a daily SHA-256 hash of the decision log, exception register, user consents, and access grants is published to the public GitHub repository as tamper evidence.')));
+    var hashLink = el('a', 'gov-hash-validation-link',
+      t('govHashValidationLink', 'Open hash validation'));
+    hashLink.href = 'hash-validation.html';
+    hashSection.appendChild(hashLink);
+    container.appendChild(hashSection);
     container.appendChild(auditKeyBlock());
 
     var bar = document.querySelector('.mobile-playback-bar');
@@ -558,7 +568,7 @@
       var existingBtn = existing.querySelector('.gov-hint-btn');
       var existingDismiss = existing.querySelector('.gov-hint-dismiss');
       if (existingText) existingText.textContent = t('govHintText', 'New: see how AI is governed in Vault Recall — public, no sign-in needed.');
-      if (existingBtn) existingBtn.textContent = t('govHintBtn', 'View AI Governance');
+      if (existingBtn) existingBtn.textContent = t('govHintBtn', 'View Governance');
       if (existingDismiss) existingDismiss.textContent = t('govHintDismiss', 'Stop showing this');
       return;
     }
@@ -572,7 +582,7 @@
       t('govHintText', 'New: see how AI is governed in Vault Recall — public, no sign-in needed.'));
     hintText.dataset.i18n = 'govHintText';
     hint.appendChild(hintText);
-    var viewBtn = el('button', 'gov-hint-btn', t('govHintBtn', 'View AI Governance'));
+    var viewBtn = el('button', 'gov-hint-btn', t('govHintBtn', 'View Governance'));
     viewBtn.dataset.i18n = 'govHintBtn';
     viewBtn.type = 'button';
     viewBtn.addEventListener('click', function () {

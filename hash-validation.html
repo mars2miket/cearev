@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hash Validation — Cryptographic Integrity Verification</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 760px; padding: 0 1rem; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #ccc; padding: .5rem; text-align: left; font-size: .9rem; }
+  td.hash, .hash-value { font-family: ui-monospace, monospace; word-break: break-all; }
+  a.action, button.action { display: inline-block; margin: .5rem .5rem .5rem 0; padding: .6rem 1rem; border: 1px solid currentColor; border-radius: .5rem; text-decoration: none; background: none; font: inherit; cursor: pointer; }
+  .verify-result { margin-top: 1rem; }
+  .verify-result .label { font-weight: 600; margin-top: .75rem; }
+  .match { color: #137333; font-weight: 700; }
+  .mismatch { color: #b3261e; font-weight: 700; }
+</style>
+</head>
+<body>
+<p><a id="back-link" href="./#/ai-governance">&larr; Back to Governance</a></p>
+<h1>Hash Validation</h1>
+<p>Cryptographic integrity verification by daily SHA-256 hash anchoring.
+Each day a fingerprint of the Production decision log, the exception
+register, user consents, and access grants is published to the public
+GitHub repository, outside this app. That published hash record is the
+tamper evidence: if a covered record is altered or deleted after
+publication, its fingerprint no longer matches the hash record, and the
+public commit history shows when each hash was committed.</p>
+<p>
+  <button class="action" id="verify-btn" type="button">Verify against GitHub</button>
+  <a class="action" id="hash-record-view"
+     href="https://github.com/mars2miket/cearev/blob/main/hash-record.json">View hash record on GitHub &#8599;</a>
+  <a class="action" id="hash-record-download"
+     href="https://raw.githubusercontent.com/mars2miket/cearev/main/hash-record.json"
+     download="hash-record.json">Download hash record</a>
+</p>
+<div class="verify-result" id="verify-result" aria-live="polite"></div>
+<table>
+  <thead><tr><th>Date</th><th>Records</th><th>Record hash</th></tr></thead>
+  <tbody id="hash-record-body"><tr><td colspan="3">Loading…</td></tr></tbody>
+</table>
+<script>
+(function () {
+  'use strict';
+  // Signed-in auditors return to Audit, not the study app.
+  try {
+    if (localStorage.getItem('vault-recall:supabase-auth')) {
+      var back = document.getElementById('back-link');
+      back.href = './#/audit';
+      back.textContent = '\u2190 Back to Audit';
+    }
+  } catch (e) { /* public visitor: Governance back link stays */ }
+
+  var pageLatest = null;
+  function latest(doc) {
+    var rows = (doc && doc.records) || [];
+    return rows.length ? rows[rows.length - 1] : null;
+  }
+  fetch('hash-record.json')
+    .then(function (r) { return r.json(); })
+    .then(function (doc) {
+      var body = document.getElementById('hash-record-body');
+      var rows = ((doc && doc.records) || []).slice().reverse();
+      pageLatest = latest(doc);
+      body.innerHTML = rows.length
+        ? rows.map(function (a) {
+            return '<tr><td>' + a.date + '</td><td>' + a.record_count +
+              '</td><td class="hash">' + a.record_hash + '</td></tr>';
+          }).join('')
+        : '<tr><td colspan="3">No hash record published yet.</td></tr>';
+    })
+    .catch(function () {
+      document.getElementById('hash-record-body').innerHTML =
+        '<tr><td colspan="3">Could not load the hash record.</td></tr>';
+    });
+
+  document.getElementById('verify-btn').addEventListener('click', function () {
+    var out = document.getElementById('verify-result');
+    out.textContent = 'Checking GitHub…';
+    fetch('https://raw.githubusercontent.com/mars2miket/cearev/main/hash-record.json',
+        { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (doc) {
+        var gh = latest(doc);
+        var pageHash = pageLatest ? pageLatest.record_hash : '(none loaded)';
+        var ghHash = gh ? gh.record_hash : '(none published)';
+        var ok = !!pageLatest && !!gh && pageHash === ghHash &&
+          pageLatest.date === gh.date;
+        out.innerHTML =
+          '<div class="label">Hash on this page</div>' +
+          '<div class="hash-value" id="page-hash"></div>' +
+          '<div class="label">Hash on GitHub</div>' +
+          '<div class="hash-value" id="github-hash"></div>' +
+          '<div class="' + (ok ? 'match' : 'mismatch') + '">' +
+          (ok ? 'Match' : 'Does not match') + '</div>';
+        document.getElementById('page-hash').textContent = pageHash;
+        document.getElementById('github-hash').textContent = ghHash;
+      })
+      .catch(function () {
+        out.textContent = 'Could not reach GitHub to verify.';
+      });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,13 +1,13 @@
 {
-  "anchors": [
+  "format": "vault-recall-hash-record",
+  "format_version": 2,
+  "records": [
     {
       "date": "2026-12-28",
       "record_count": 1,
       "chain_head_hash": "7c7d8696c9f1f9fa6769a3f3248308cdcb31be779f13190f27ffa8432ae9428b",
       "key_id": "vault-recall-audit-2026-12",
-      "anchor_hash": "194f8a6662740d7816803dec579145929c8a9c813835b5e230b8fa8768348cc2"
+      "record_hash": "194f8a6662740d7816803dec579145929c8a9c813835b5e230b8fa8768348cc2"
     }
-  ],
-  "format": "vault-recall-audit-anchors",
-  "format_version": 1
+  ]
 }

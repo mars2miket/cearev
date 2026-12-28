@@ -1,4 +1,4 @@
-name: Publish audit anchor
+name: Publish hash record
 
 on:
   schedule:
@@ -9,28 +9,28 @@ permissions:
   contents: write
 
 jobs:
-  anchor:
+  hash-record:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Publish today's anchor
+      - name: Publish today's hash record
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           ANCHOR_AUDITOR_EMAIL: ${{ secrets.ANCHOR_AUDITOR_EMAIL }}
           ANCHOR_AUDITOR_PASSWORD: ${{ secrets.ANCHOR_AUDITOR_PASSWORD }}
-        run: node scripts/publish-anchor.mjs
-      - name: Commit anchor
+        run: node scripts/publish-hash-record.mjs
+      - name: Commit hash record
         run: |
-          if git diff --quiet anchors.json; then
-            echo "No new anchor today."
+          if git diff --quiet hash-record.json; then
+            echo "No new hash record today."
             exit 0
           fi
-          git config user.name "vault-recall-anchor-bot"
+          git config user.name "vault-recall-hash-record-bot"
           git config user.email "actions@github.com"
-          git add anchors.json
-          git commit -m "Audit anchor $(date -u +%F)"
+          git add hash-record.json
+          git commit -m "Hash record $(date -u +%F)"
           git push

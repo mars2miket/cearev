@@ -82,6 +82,7 @@ begin
       ('ai_usage_logs','user_id'),
       ('deck_review_requests','requester_id'),
       ('deck_review_requests','user_id'),
+      ('reviewer_invites','reviewer_id'),
       ('reviewer_invites','invited_by'),
       ('reviewer_invites','user_id'),
       ('deck_reviewers','user_id'),
@@ -95,6 +96,10 @@ begin
       ('tags','user_id'),
       ('folders','user_id'),
       ('user_ai_preferences','user_id'),
+      ('privacy_policy_deliveries','user_id'),
+      ('privacy_policy_notifications','user_id'),
+      ('audit_access','user_id'),
+      ('exception_register','user_id'),
       ('user_consents','user_id'),
       ('profiles','user_id')
     ) as v(tbl, col)

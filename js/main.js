@@ -2255,7 +2255,7 @@ document.addEventListener('click', function (e) {
   var MODES = {
     home: ['homeNav', 'Home'],
     lists: ['decks', 'Decks'], notes: ['notes', 'Notes'],
-    analytics: ['dashboard', 'Insights'], governance: ['aiGovernance', 'AI Governance'],
+    analytics: ['dashboard', 'Insights'], governance: ['aiGovernance', 'Governance'],
     audit: ['auditNav', 'Audit'],
     privacy: ['privacyPolicy', 'Privacy Policy']
   };
@@ -2391,10 +2391,15 @@ document.addEventListener('click', function (e) {
   function renderApp() {
     var mode = (window.getState && window.getState().viewMode) || 'lists';
     if (!MODES[mode]) mode = 'lists';
-    render(document.getElementById('app-breadcrumbs'), mode === 'home' ? [
-      { label: t('breadcrumbHome', 'Home'), mode: 'home', onClick: function () { goHome(); } }
-    ] : [
-      { label: t('breadcrumbHome', 'Home'), mode: 'home', onClick: function () { goHome(); } },
+    // Auditor-only accounts root at Audit, never Home.
+    var root = window.__auditorOnly
+      ? { label: t('auditNav', 'Audit'), mode: 'audit',
+          onClick: function () { goMode('audit'); } }
+      : { label: t('breadcrumbHome', 'Home'), mode: 'home',
+          onClick: function () { goHome(); } };
+    render(document.getElementById('app-breadcrumbs'),
+      (mode === 'home' || (window.__auditorOnly && mode === 'audit')) ? [root] : [
+      root,
       { label: t(MODES[mode][0], MODES[mode][1]), mode: mode,
         onClick: function () { goMode(mode); } }
     ]);
@@ -2455,6 +2460,7 @@ document.addEventListener('click', function (e) {
     applyPendingItem();
   });
   window.addEventListener('language-changed', renderApp);
+  window.addEventListener('audit-access-changed', renderApp);
   window.addEventListener('cloud-signed-out', function () {
     // Sign-out from anywhere lands on Home in guest mode.
     goHome();
