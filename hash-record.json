@@ -8,6 +8,27 @@
       "chain_head_hash": "7c7d8696c9f1f9fa6769a3f3248308cdcb31be779f13190f27ffa8432ae9428b",
       "key_id": "vault-recall-audit-2026-12",
       "record_hash": "194f8a6662740d7816803dec579145929c8a9c813835b5e230b8fa8768348cc2"
+    },
+    {
+      "date": "2026-12-29",
+      "record_count": 4,
+      "chain_head_hash": "4ea1bad6ec1c52bb5a8126ff5cc64270da3e520d8e52871dac13eb882bb11099",
+      "key_id": "vault-recall-audit-2026-12",
+      "coverage": {
+        "consents": {
+          "hash": "dddaf294b0485982dd1bc9591291872adc7ec163136131a6bb50e93dd2515790",
+          "count": 3
+        },
+        "exceptions": {
+          "hash": "cc1d2f838445db7aec431df9ee8a871f40e7aa5e064fc056633ef8c60fab7b06",
+          "count": 0
+        },
+        "access_grants": {
+          "hash": "a5dd33bd6d7faf656ce0fb2fe65466752ab290023c39b1edd097f6a2aa98b4d6",
+          "count": 1
+        }
+      },
+      "record_hash": "f17142132791cf0db5d2beef092734a83f4cb0990279ece27bd9719942f038e7"
     }
   ]
 }
