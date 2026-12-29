@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { bootApp, revealWorkspace } = require('./helpers');
+const { bootApp, revealWorkspace, openReviewNav } = require('./helpers');
 
 // Account switching and the required-profile-name gate.
 // Auth is stateful and fully mocked: sign-out and sign-in swap the
@@ -261,9 +261,7 @@ test('blank-name account is blocked from cloud and review but local use stays op
   expect(localLists).toContain('Term one');
 
   // Review refuses with the name-gate message and sends nothing.
-  await page.locator('#mgmt-menu-btn').click();
-  await expect(page.locator('#deck-review-open-btn')).toBeVisible();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
   await expect(page.locator('#deck-review-modal')).toHaveClass(/visible/);
   await expect(page.locator('#deck-review-status')).toContainText(
     'Add your first and last name to finish setting up your account before using review.',

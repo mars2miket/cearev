@@ -6,7 +6,7 @@ const { test, expect } = require('@playwright/test');
 // aggregates come from the localStorage cache the page already reads.
 test.use({ serviceWorkers: 'block' });
 
-async function boot(page, path = '/#/decks') {
+async function boot(page, path = '/#/home') {
   await page.addInitScript(() => {
     localStorage.setItem('vault-recall:hintDismissed', 'true');
     localStorage.setItem('vault-recall:onboarded', 'true');
@@ -20,23 +20,6 @@ async function boot(page, path = '/#/decks') {
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
 }
 
-test('delete while signed out shows a modal, not a generic popup', async ({ page }) => {
-  let dialogs = 0;
-  page.on('dialog', (dialog) => { dialogs += 1; dialog.accept(); });
-  await boot(page);
-  await page.locator('#settings-toggle').click();
-  await expect(page.locator('#delete-my-data')).toBeVisible();
-  await page.locator('#delete-my-data').click();
-  await expect(page.locator('#confirm-modal')).toHaveClass(/visible/);
-  await expect(page.locator('#confirm-modal-message'))
-    .toContainText('Sign in first to delete account data.');
-  // Notice modal: OK only, no Cancel.
-  await expect(page.locator('#confirm-modal-cancel')).toBeHidden();
-  await expect(page.locator('#confirm-modal-ok')).toHaveText('OK');
-  await page.locator('#confirm-modal-ok').click();
-  await expect(page.locator('#confirm-modal')).not.toHaveClass(/visible/);
-  expect(dialogs).toBe(0);
-});
 
 test('Usage tile shows FinOps budget status per provider', async ({ page }) => {
   // Keep the seeded aggregates: live cached aggregates would

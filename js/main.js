@@ -68,7 +68,7 @@
         selectedVoiceName: window.storage.get('voiceName', null),
         examMode: window.storage.get('examMode', 'choice'),
         examReverse: window.storage.get('examReverse', false),
-        viewMode: (window.location.hash === '#/home' || (!window.location.hash && !window.storage.get('viewMode', null) && !hasSavedSession())) ? 'home' : window.storage.get('viewMode', 'lists'),
+        viewMode: (['home','analytics','governance','audit','privacy'].indexOf(window.storage.get('viewMode', 'home')) !== -1 && window.location.hash !== '#/decks' && window.location.hash !== '#/notes') ? window.storage.get('viewMode', 'home') : 'home',
         sidebarOpen: window.storage.get('sidebarOpen', window.innerWidth > 700)
       };
       window.setState(saved);
@@ -459,7 +459,6 @@ document.addEventListener('click', function (e) {
   function syncReviewButtonVisibility() {
     var mode = state().viewMode || 'lists';
     openBtn.hidden = mode !== 'lists';
-    if (mode !== 'lists') hideModal();
   }
 
   function text(tag, value, cls) {
@@ -806,7 +805,7 @@ document.addEventListener('click', function (e) {
     trail.forEach(function (crumb, i) {
       if (i) nav.appendChild(text('span', '›', 'breadcrumb-sep'));
       var btn = text('a', crumbLabel(crumb[1], crumb[2]), 'breadcrumb-crumb');
-      btn.href = crumb[0] === 'home' ? '#/decks'
+      btn.href = crumb[0] === 'home' ? '#/home'
         : crumb[0] === 'main' ? '#/review'
         : crumb[0] === 'mine' ? '#/review/my-requests'
         : crumb[0] === 'assigned' ? '#/review/decks-to-review'
@@ -1686,10 +1685,9 @@ document.addEventListener('click', function (e) {
   }
   function close() {
     hideModal();
-    var decksBtn = document.querySelector('.seg-btn[data-mode="lists"]');
-    if (decksBtn && !decksBtn.classList.contains('active')) decksBtn.click();
-    if (window.location.hash !== '#/decks') {
-      try { window.history.replaceState(null, '', '#/decks'); } catch (e) { /* hash stays */ }
+    if (window.setViewMode) window.setViewMode('home');
+    if (window.location.hash !== '#/home') {
+      try { window.history.replaceState(null, '', '#/home'); } catch (e) { /* hash stays */ }
     }
     refreshPendingBadge();
   }
@@ -1707,13 +1705,21 @@ document.addEventListener('click', function (e) {
     try {
       var n = await window.deckReview.countAssignedPendingReviews();
       if (countEl) countEl.textContent = String(n);
-      badge.hidden = !(n > 0);
+      badge.hidden = false;
+      if (countEl) countEl.hidden = !(n > 0);
       ['mobile-nav-review-badge', 'mobile-nav-review-count'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) { el.textContent = String(n); el.hidden = !(n > 0); }
       });
       badge.setAttribute('aria-label', n + ' pending review' + (n === 1 ? '' : 's'));
-    } catch (e) { badge.hidden = true; }
+    } catch (e) {
+      // Signed in but count unavailable (blank name or consent gate):
+      // Review entry stays visible so opening it shows the gate
+      // message instead of the link vanishing.
+      if (countEl) { countEl.textContent = '0'; countEl.hidden = true; }
+      badge.hidden = false;
+      badge.setAttribute('aria-label', 'Review');
+    }
   }
   window.openDeckReview = open;
   window.refreshPendingReviewBadge = refreshPendingBadge;
@@ -1723,7 +1729,8 @@ document.addEventListener('click', function (e) {
     // plain clicks open in place so open() owns the route.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     e.preventDefault();
-    open('assigned');
+    var n = parseInt((document.getElementById('pending-review-count') || {}).textContent, 10) || 0;
+    open(n > 0 ? 'assigned' : 'main');
   });
   // The main header stays visible above the Review sheet, so its nav
   // must exit Review like the home crumb and Close do. hideModal only:
@@ -2332,6 +2339,7 @@ document.addEventListener('click', function (e) {
   function applyMainHash() {
     var item = itemRoute();
     var mode = item ? item.mode : MODE_BY_HASH[window.location.hash];
+    if (mode === 'lists' || mode === 'notes') { goHome(); return; }
     if (!mode) return;
     if (item) pendingItem = item;
     // Persist first: if boot hydration has not run yet it reads the
@@ -2389,8 +2397,8 @@ document.addEventListener('click', function (e) {
     });
   }
   function renderApp() {
-    var mode = (window.getState && window.getState().viewMode) || 'lists';
-    if (!MODES[mode]) mode = 'lists';
+    var mode = (window.getState && window.getState().viewMode) || 'home';
+    if (!MODES[mode] || mode === 'lists' || mode === 'notes') mode = 'home';
     // Auditor-only accounts root at Audit, never Home.
     var root = window.__auditorOnly
       ? { label: t('auditNav', 'Audit'), mode: 'audit',

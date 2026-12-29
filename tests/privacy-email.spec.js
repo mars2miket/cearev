@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { revealWorkspace } = require('./helpers');
+const { revealWorkspace, openReviewNav } = require('./helpers');
 
 // Privacy policy email: admin trigger, duplicate prevention surfaced
 // as already-notified, status line, non-admin read-only.
@@ -113,12 +113,11 @@ async function mockSupabase(page, state, isAdmin) {
 }
 
 async function openAdmin(page) {
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismiss = page.locator('#onboarding-dismiss');
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await revealWorkspace(page);
-  await page.locator('#mgmt-menu-btn').click();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
   await expect(page.locator('#deck-review-modal')).toHaveClass(/visible/);
   await page.getByRole('button', { name: 'Admin actions ›' }).click();
   await expect(page.locator('#deck-review-admin-view')).toBeVisible();

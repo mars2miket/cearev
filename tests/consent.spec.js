@@ -78,7 +78,7 @@ async function mockSupabase(page, consentRow, calls) {
 }
 
 async function boot(page) {
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   // Dismiss first-visit onboarding when reachable. If the consent modal
   // covers it, do not block: consent is the interaction under test.
   const dismissOnboarding = page.locator('#onboarding-dismiss');
@@ -211,6 +211,7 @@ test.describe('Vault Recall — Privacy Consent Gate', () => {
 
     await page.waitForTimeout(1000);
     await expect(page.locator('#privacy-consent-modal')).not.toHaveClass(/visible/);
-    await expect(page.locator('#start-test-btn')).toBeEnabled();
+    await expect(page.locator('#settings-toggle')).toBeVisible();
+    expect(calls.consentWrites).toEqual([]);
   });
 });

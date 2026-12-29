@@ -126,31 +126,4 @@ test.describe('Settings modal', () => {
 });
 
 test.describe('Deck grid scroll', () => {
-  test('grid container scrolls when rows overflow', async ({ page }) => {
-    await boot(page);
-
-    const metrics = await page.evaluate(() => {
-      const grid = document.getElementById('spreadsheet-container');
-      const overflowY = getComputedStyle(grid).overflowY;
-      // Fill with enough rows to overflow any viewport.
-      for (let i = 0; i < 80; i++) {
-        const a = document.createElement('div');
-        a.className = 'cell';
-        a.textContent = 'term ' + i;
-        const b = document.createElement('div');
-        b.className = 'cell';
-        b.textContent = 'definition ' + i;
-        grid.appendChild(a);
-        grid.appendChild(b);
-      }
-      return {
-        overflowY,
-        scrollHeight: grid.scrollHeight,
-        clientHeight: grid.clientHeight,
-      };
-    });
-
-    expect(metrics.overflowY).toBe('auto');
-    expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
-  });
 });

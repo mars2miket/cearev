@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { revealWorkspace } = require('./helpers');
+const { revealWorkspace, openReviewNav } = require('./helpers');
 
 test.use({ serviceWorkers: 'block' });
 
@@ -149,7 +149,7 @@ async function mockSupabase(page, calls, role) {
 }
 
 async function openAudit(page) {
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismiss = page.locator('#onboarding-dismiss');
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await revealWorkspace(page);
@@ -167,7 +167,7 @@ test('auditor sees Audit between AI Governance and Review, searches live, and st
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls, 'auditor');
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   // Desktop header Audit hides on mobile; there it lives in the
   // shield popup instead.
   if (await page.locator('#mobile-nav').isVisible().catch(() => false)) {
@@ -226,7 +226,7 @@ test('non-auditor does not see Audit nav', async ({ page }) => {
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls, 'user');
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   await page.waitForTimeout(500);
   await expect(page.locator('#audit-nav-btn')).toBeHidden();
   await expect(page.locator('#mobile-nav-audit')).toBeHidden();
@@ -236,12 +236,11 @@ test('admin can grant auditor access from Admin actions', async ({ page }) => {
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls, 'admin');
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismiss = page.locator('#onboarding-dismiss');
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await revealWorkspace(page);
-  await page.locator('#mgmt-menu-btn').click();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
   await page.getByRole('button', { name: 'Admin actions ›' }).click();
   await page.locator('#deck-review-auditor-email').fill('auditor@example.com');
   await page.locator('#deck-review-auditor-grant').click();
@@ -256,12 +255,12 @@ test('mobile link row and shield popup open with Audit and Review', async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page);
   await mockSupabase(page, calls, 'admin');
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismiss = page.locator('#onboarding-dismiss');
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await revealWorkspace(page);
   const row = page.locator('.mobile-nav-row .mobile-nav-item:visible');
-  await expect(row).toHaveText(['Home', 'Decks', 'Notes', 'Q Bank', 'Insights']);
+  await expect(row).toHaveText(['Home', 'Insights']);
   const menu = page.locator('#mobile-nav-menu');
   await expect(menu).toBeHidden();
   await page.locator('#mobile-nav-shield').click();

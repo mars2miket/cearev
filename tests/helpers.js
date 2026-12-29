@@ -31,11 +31,28 @@ async function revealWorkspace(page) {
 // Seed onboarding dismissal, load the app, and reveal the workspace on
 // mobile. Pass { reveal: false } for tests that need the mobile library
 // itself open (e.g. clicking a library item).
-async function bootApp(page, path = '/#/decks', options = {}) {
+async function bootApp(page, path = '/#/home', options = {}) {
   await seedOnboardingDismissed(page);
   await page.goto(path);
   await expect(page.locator('#settings-toggle')).toBeVisible();
   if (options.reveal !== false) await revealWorkspace(page);
 }
 
-module.exports = { seedOnboardingDismissed, revealWorkspace, bootApp };
+// Open Review through the entry each layout actually shows: the
+// desktop badge is display:none on mobile, where Review lives in
+// the shield popup. Waits for sign-in to unhide the badge first.
+async function openReviewNav(page) {
+  await expect(page.locator('#pending-review-badge'))
+    .not.toHaveAttribute('hidden', '');
+  const shield = page.locator('#mobile-nav-shield');
+  if (await shield.isVisible().catch(() => false)) {
+    await shield.click();
+    const item = page.locator('#mobile-nav-review');
+    await expect(item).toBeVisible();
+    await item.click();
+  } else {
+    await page.locator('#pending-review-badge').click();
+  }
+}
+
+module.exports = { seedOnboardingDismissed, revealWorkspace, bootApp, openReviewNav };

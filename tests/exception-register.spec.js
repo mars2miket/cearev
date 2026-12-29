@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { revealWorkspace } = require('./helpers');
+const { revealWorkspace, openReviewNav } = require('./helpers');
 
 test.use({ serviceWorkers: 'block' });
 
@@ -158,12 +158,11 @@ async function mockSupabase(page, calls, role) {
 
 
 async function openAdmin(page) {
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismiss = page.locator('#onboarding-dismiss');
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await revealWorkspace(page);
-  await page.locator('#mgmt-menu-btn').click();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
   await page.getByRole('button', { name: 'Admin actions ›' }).click();
 }
 
@@ -197,7 +196,7 @@ test('auditor sees exceptions read-only in Audit', async ({ page }) => {
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls, 'auditor');
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismiss = page.locator('#onboarding-dismiss');
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await revealWorkspace(page);
@@ -220,13 +219,15 @@ test('privacy policy discloses auditor access and logging', async ({ page }) => 
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls, 'user');
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismiss = page.locator('#onboarding-dismiss');
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await page.evaluate(() => document.getElementById('privacy-link').click());
   await expect(page.locator('#privacy-workspace'))
     .toContainText('Authorized auditors');
   await expect(page.locator('#privacy-workspace'))
-    .toContainText('searches, record views, and exports are logged');
+    .toContainText('Auditor record views and exports are logged.');
+  await expect(page.locator('#privacy-workspace'))
+    .not.toContainText('searches, record views, and exports are logged');
   await expect(page.locator('#privacy-workspace')).toContainText('2026-12.5');
 });

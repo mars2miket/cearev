@@ -13,7 +13,7 @@ async function dismissOnboarding(page) {
   }
 }
 
-async function boot(page, path = '/#/decks') {
+async function boot(page, path = '/#/home') {
   await page.goto(path);
   await expect(page.locator('#settings-toggle')).toBeVisible();
   await dismissOnboarding(page);
@@ -158,17 +158,6 @@ test('AI Token Usage provider names show and expanded dropdown opens', async ({ 
     await expect(page).toHaveURL(/#\/ai-governance$/);
   });
 
-  test('privacy back returns to Notes when opened from Notes', async ({ page }) => {
-    await boot(page);
-    await openSection(page, 'notes');
-    await revealWorkspace(page);
-    await expect(page.locator('#notes-workspace')).toBeVisible();
-    await page.locator('#privacy-link').click();
-    await expect(page.locator('#privacy-workspace')).toBeVisible();
-    await page.locator('#privacy-back-btn').click();
-    await expect(page.locator('#notes-workspace')).toBeVisible();
-    await expectActiveSection(page, 'notes');
-  });
 
   test('governance view only reads cached aggregates and shows no emails', async ({ page }) => {
     await boot(page);
@@ -190,47 +179,18 @@ test('AI Token Usage provider names show and expanded dropdown opens', async ({ 
     expect(text).not.toMatch(/[^\s@]+@[^\s@]+\.[^\s@]+/);
   });
 
-  test('first-visit hint points to governance and dismisses', async ({ page }) => {
-    await boot(page);
-    await revealWorkspace(page);
-    const hint = page.locator('#gov-hint');
-    await expect(hint).toBeVisible();
-    await hint.locator('.gov-hint-btn').click();
-    await expect(page.locator('#governance-workspace')).toBeVisible();
-    await openSection(page, 'lists');
-    await page.locator('.library-item-main').first().evaluate((el) => el.click());
-    await expect(page.locator('#gov-hint')).toBeVisible();
-    await expect(page.locator('#gov-hint .gov-hint-dismiss')).toHaveText('Stop showing this');
-    await page.locator('#gov-hint .gov-hint-dismiss').click();
-    await expect(page.locator('#gov-hint')).toHaveCount(0);
-  });
 
-  test('first-visit hint switches language with the app', async ({ page }) => {
-    await boot(page);
-    await revealWorkspace(page);
-    const hint = page.locator('#gov-hint');
-    await expect(hint).toBeVisible();
-    await expect(hint.locator('.gov-hint-text')).toContainText('New: see how AI is governed');
-
-    await page.locator('#settings-toggle').click();
-    await page.locator('#lang-toggle').click();
-    await page.locator('.lang-opt[data-lang="vi"]').click();
-
-    await expect(hint.locator('.gov-hint-text')).toContainText('Mới: xem cách AI được quản trị');
-    await expect(hint.locator('.gov-hint-btn')).toHaveText('Xem Quản trị AI');
-    await expect(hint.locator('.gov-hint-dismiss')).toHaveText('Không hiện nữa');
-  });
 });
 
 test.describe('Mobile link row and shield', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('tabs hide, row shows five student links, shield holds AI Gov for guests, governance opens', async ({ page }) => {
+  test('tabs hide, row shows Home and Insights, shield holds Checklist, Governance, Verify Integrity for guests, governance opens', async ({ page }) => {
     await boot(page);
     await expect(page.locator('#seg-toggle')).toBeHidden();
     const row = page.locator('.mobile-nav-row .mobile-nav-item:visible');
-    await expect(row).toHaveText(['Home', 'Decks', 'Notes', 'Q Bank', 'Insights']);
-    await expect(page.locator('.mobile-nav-row .mobile-nav-item[data-mode="lists"]'))
+    await expect(row).toHaveText(['Home', 'Insights']);
+    await expect(page.locator('.mobile-nav-row .mobile-nav-item[data-mode="home"]'))
       .toHaveClass(/active/);
     const menu = page.locator('#mobile-nav-menu');
     await expect(menu).toBeHidden();
@@ -240,7 +200,7 @@ test.describe('Mobile link row and shield', () => {
     await expect(menu).toBeVisible();
     const menuLabels = (await menu.locator('.mobile-nav-item:visible').allTextContents())
       .map((t) => t.replace('✓', '').trim());
-    expect(menuLabels).toEqual(['AI Gov']);
+    expect(menuLabels).toEqual(['Checklist', 'Governance', 'Verify Integrity']);
     await expect(page.locator('#mobile-nav-audit')).toBeHidden();
     await expect(page.locator('#mobile-nav-review')).toBeHidden();
     await menu.locator('.mobile-nav-item[data-mode="governance"]').click();
@@ -253,41 +213,8 @@ test.describe('Mobile link row and shield', () => {
 });
 
 test.describe('Menu exclusivity', () => {
-  test('mobile: opening the ⋯ menu closes the shield popup', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await boot(page);
-    await page.locator('.library-item-main').first().click();
-    await dismissOnboarding(page);
-    await page.locator('#mobile-nav-shield').click();
-    await expect(page.locator('#mobile-nav-menu')).toBeVisible();
-    await page.locator('#mgmt-menu-btn').evaluate((el) => el.click());
-    await expect(page.locator('#mgmt-group')).toHaveClass(/open/);
-    await expect(page.locator('#mobile-nav-menu')).toBeHidden();
-  });
 
-  test('mobile: opening the shield popup closes the ⋯ menu', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await boot(page);
-    await page.locator('.library-item-main').first().click();
-    await dismissOnboarding(page);
-    await page.locator('#mgmt-menu-btn').click();
-    await expect(page.locator('#mgmt-group')).toHaveClass(/open/);
-    await page.locator('#mobile-nav-shield').click();
-    await expect(page.locator('#mobile-nav-menu')).toBeVisible();
-    await expect(page.locator('#mgmt-group')).not.toHaveClass(/open/);
-  });
 
-  test('mobile: opening Voices/Speed menu closes the ⋯ menu', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await boot(page);
-    await page.locator('.library-item-main').first().click();
-    await dismissOnboarding(page);
-    await page.locator('#mgmt-menu-btn').click();
-    await expect(page.locator('#mgmt-group')).toHaveClass(/open/);
-    await page.locator('#m-menu-btn').click();
-    await expect(page.locator('#m-menu-popup')).toBeVisible();
-    await expect(page.locator('#mgmt-group')).not.toHaveClass(/open/);
-  });
   test('automated tests tile reads CI-written metrics', async ({ browser }) => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     const page = await context.newPage();

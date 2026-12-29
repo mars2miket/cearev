@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { revealWorkspace } = require('./helpers');
+const { revealWorkspace, openReviewNav } = require('./helpers');
 
 // Decision log + Test/Production record type + help wording.
 // Supabase is fully mocked. These tests never write to the live
@@ -191,12 +191,11 @@ async function mockSupabase(page, calls, isAdmin, overrides = {}) {
 }
 
 async function openReview(page) {
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismiss = page.locator('#onboarding-dismiss');
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await revealWorkspace(page);
-  await page.locator('#mgmt-menu-btn').click();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
   await expect(page.locator('#deck-review-modal')).toHaveClass(/visible/);
 }
 
@@ -383,7 +382,7 @@ test('public governance shows Production totals only, no details', async ({ page
 });
 
 test('help wording leads with the trusted record line', async ({ page }) => {
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const hint = page.locator('#onboarding-hint');
   await expect(hint).toContainText(
     'Vault Recall helps you capture knowledge, verify it with experts and governed AI, and keep a trusted record of decisions.');
@@ -405,7 +404,12 @@ test('reviewer can send a deck back for changes with reason and attestation', as
   await seed(page);
   await mockSupabase(page, calls, false, { assigned: [pending], mine: [] });
   await openReview(page);
-  await page.getByRole('button', { name: 'Decks to review ›' }).click();
+  // Pending assigned reviews open straight to Decks to review;
+  // only navigate there when Review main is showing.
+  if (await page.locator('#deck-review-main-view').isVisible()) {
+    await page.getByRole('button', { name: 'Decks to review ›' }).click();
+  }
+  await expect(page.locator('#deck-review-view-assigned')).toBeVisible();
   await page.locator('#deck-review-assigned .deck-review-row').first().click();
 
   const detail = page.locator('#deck-review-detail');

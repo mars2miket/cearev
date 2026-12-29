@@ -1,5 +1,5 @@
 // Homepage (2026-12-25): governance-first landing, guest nav,
-// Start studying as a guest, Q Bank modal, deck-review wording.
+// CEAREV: no Decks, Notes, or Q Bank nav.
 // Role-only nav items hidden from guests still match plain
 // locators, so guest counts use :visible only. Desktop and
 // mobile have different nav surfaces, so nav assertions branch
@@ -7,8 +7,8 @@
 // desktop nav is visible in every project.
 import { test, expect } from '@playwright/test';
 
-const GUEST_NAV = ['Home', 'Decks', 'Notes', 'Q Bank', 'Insights', 'AI Gov'];
-const MOBILE_ROW = GUEST_NAV.slice(0, 5);
+const GUEST_NAV = ['Home', 'Insights', 'Checklist', 'Governance', 'Verify Integrity'];
+const MOBILE_ROW = GUEST_NAV.slice(0, 2);
 
 function isMobile(page) {
   const size = page.viewportSize();
@@ -16,7 +16,8 @@ function isMobile(page) {
 }
 
 async function expectMobileGuestNav(page) {
-  // Student links stay in the row; AI Gov sits behind the shield.
+  // Student links stay in the row; Checklist, Governance, and
+  // Verify Integrity sit behind the shield.
   // Audit and Review are role-only and stay hidden for guests.
   const row = page.locator('.mobile-nav-row .mobile-nav-item:visible');
   const labels = (await row.allTextContents()).map((t) => t.trim());
@@ -28,7 +29,7 @@ async function expectMobileGuestNav(page) {
   const menuItems = page.locator('#mobile-nav-menu .mobile-nav-item:visible');
   const menuLabels = (await menuItems.allTextContents())
     .map((t) => t.replace('✓', '').trim());
-  expect(menuLabels).toEqual(['AI Gov']);
+  expect(menuLabels).toEqual(['Checklist', 'Governance', 'Verify Integrity']);
   await expect(page.locator('#mobile-nav-audit')).toBeHidden();
   await expect(page.locator('#mobile-nav-review')).toBeHidden();
   await page.keyboard.press('Escape');
@@ -52,7 +53,7 @@ test.describe('homepage', () => {
     } else {
       const nav = page.locator('.desktop-study-nav .seg-btn:visible, .topbar-actions .seg-btn:visible');
       const labels = (await nav.allTextContents()).map((t) => t.trim());
-      expect(labels.slice(0, 6)).toEqual(GUEST_NAV);
+      expect(labels.slice(0, GUEST_NAV.length)).toEqual(GUEST_NAV);
       // Audit is role-only: present in the DOM, hidden for guests.
       await expect(page.locator('#audit-nav-btn')).toBeHidden();
     }
@@ -61,7 +62,7 @@ test.describe('homepage', () => {
     await expect(page.locator('#home-signin-btn')).toBeVisible();
   });
 
-  test('Insights and AI Gov have no duplicate heading', async ({ page }) => {
+  test('Insights and Governance have no duplicate heading', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
 
     await page.goto('/#/insights');
@@ -89,34 +90,9 @@ test.describe('homepage', () => {
     })).toBeVisible();
   });
 
-  test('Start studying as a guest goes to Decks', async ({ page }) => {
-    await page.goto('/#/home');
-    await page.locator('#home-start-guest').click();
-    await expect(page).toHaveURL(/#\/decks$/);
-    await expect(page.locator('#home-workspace')).toBeHidden();
-    if (isMobile(page)) {
-      // Mobile Decks lands on the full-screen library list; the
-      // grid appears after a deck is picked.
-      await expect(page.locator('#library-sidebar')).toBeVisible();
-      await expect(page.locator('#library-list')).toBeVisible();
-    } else {
-      await expect(page.locator('#grid-workspace')).toBeVisible();
-    }
-  });
 
-  test('Q Bank opens its modal from the homepage nav', async ({ page }) => {
-    await page.goto('/#/home');
-    if (isMobile(page)) {
-      await page.locator('#mobile-nav-qbank').click();
-    } else {
-      await page.locator('#qbank-open-btn').click();
-    }
-    await expect(
-      page.locator('.modal-overlay.visible, [role="dialog"]:visible').first()
-    ).toBeVisible();
-  });
 
-  test('mobile nav row lists Home first, shield holds AI Gov only for guests', async ({ page }) => {
+  test('mobile nav row lists Home first, shield holds Checklist, Governance, Verify Integrity only for guests', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/#/home');
     await expectMobileGuestNav(page);

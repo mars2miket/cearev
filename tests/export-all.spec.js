@@ -35,7 +35,7 @@ async function seedGuest(page) {
 }
 
 async function downloadFromSettings(page, buttonId) {
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const settingsToggle = page.locator('#settings-toggle');
   await expect(settingsToggle).toBeVisible();
   // If the welcome hint still shows, dismiss it first: its backdrop

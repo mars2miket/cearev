@@ -519,7 +519,10 @@
   }
 
   function renderHint() {
+    // CEAREV: governance hint popup removed.
     var existing = document.getElementById('gov-hint');
+    if (existing) existing.remove();
+    return;
     var mode = window.getState ? window.getState().viewMode : 'lists';
     if (hintDismissed() || mode !== 'lists') {
       if (existing) existing.remove();

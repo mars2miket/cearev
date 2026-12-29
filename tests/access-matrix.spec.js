@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { revealWorkspace } = require('./helpers');
+const { revealWorkspace, openReviewNav } = require('./helpers');
 
 // Access matrix: basic roles documented in Admin actions, role
 // reported by get_my_access_capabilities, admin controls enabled
@@ -93,12 +93,11 @@ async function mockSupabase(page, role) {
 }
 
 async function openAdmin(page) {
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismiss = page.locator('#onboarding-dismiss');
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await revealWorkspace(page);
-  await page.locator('#mgmt-menu-btn').click();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
   await expect(page.locator('#deck-review-modal')).toHaveClass(/visible/);
   await page.getByRole('button', { name: 'Admin actions ›' }).click();
   await expect(page.locator('#deck-review-admin-view')).toBeVisible();

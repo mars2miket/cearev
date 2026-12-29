@@ -42,79 +42,8 @@ async function seedFolders(page) {
   });
 }
 
-test('folders default closed, explicit state uses identity key only, and expand persists', async ({ page }) => {
-  await seed(page);
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/#/decks');
-  await seedFolders(page);
-  const heading = page.locator('.library-folder-heading', { hasText: 'AI' });
-  await expect(heading).toBeVisible();
-  // No saved choice means closed.
-  await expect(page.locator('.library-item', { hasText: 'Alpha Deck' })).toHaveCount(0);
-  await heading.click();
-  await expect(page.locator('.library-item', { hasText: 'Alpha Deck' })).toBeVisible();
-  await heading.click();
-  await expect(page.locator('.library-item', { hasText: 'Alpha Deck' })).toHaveCount(0);
-  // Identity-only persistence: guest writes only the guest folderState key.
-  const keys = await page.evaluate(() => ({
-    guest: JSON.parse(localStorage.getItem('vault-recall:folderState:guest') || 'null'),
-    legacy: localStorage.getItem('vault-recall:collapsedFolders'),
-  }));
-  expect(keys.guest.states['deck:ai']).toBe('closed');
-  expect(keys.legacy).toBeNull();
-  await page.reload();
-  await page.waitForFunction(() => window.libraryOrg);
-  await page.evaluate(() => window.dispatchEvent(new Event('cloud-hydrated')));
-  await expect(page.locator('.library-folder-heading', { hasText: 'AI' })).toContainText('▸');
-  await expect(page.locator('.library-item', { hasText: 'Alpha Deck' })).toHaveCount(0);
-  // Expanding persists the explicit open choice for the guest identity.
-  await page.locator('.library-folder-heading', { hasText: 'AI' }).click();
-  await expect(page.locator('.library-item', { hasText: 'Alpha Deck' })).toBeVisible();
-  const after = await page.evaluate(() => [
-    JSON.parse(localStorage.getItem('vault-recall:folderState:guest') || 'null'),
-    localStorage.getItem('vault-recall:collapsedFolders'),
-  ]);
-  expect(after[0].states['deck:ai']).toBe('open');
-  expect(after[1]).toBeNull();
-  await page.reload();
-  await page.waitForFunction(() => window.libraryOrg);
-  await page.evaluate(() => window.dispatchEvent(new Event('cloud-hydrated')));
-  await expect(page.locator('.library-item', { hasText: 'Alpha Deck' })).toBeVisible();
-});
 
-test('move-to-folder list is alphabetical with folder icons', async ({ page }) => {
-  await seed(page);
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/#/decks');
-  await seedFolders(page);
-  await page.evaluate(() => document.querySelector('#library-select-mode').click());
-  await page.locator('.library-item', { hasText: 'Beta Deck' })
-    .locator('.library-select-check').check();
-  await page.locator('#library-bulk-move').click();
-  const dests = page.locator('#library-move-choices .library-move-dest');
-  await expect(dests).toHaveCount(4); // Remove from folder + 3 folders
-  const labels = await dests.allTextContents();
-  expect(labels.map((s) => s.trim())).toEqual(
-    ['Remove from folder', 'AI', 'Jobbing', 'VR']);
-  // Folder rows carry the folder SVG, not the emoji.
-  await expect(dests.nth(1).locator('svg.library-folder-svg')).toHaveCount(1);
-  expect(labels.join(' ')).not.toContain('📁');
-});
 
-test('mobile Decks nav reopens Decks list', async ({ page }) => {
-  await seed(page);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#/notes/First%20Note');
-  await expect(page.locator('#active-item-title')).toContainText('First Note');
-  await page.evaluate(() => {
-    document.getElementById('library-sidebar').classList.add('library-collapsed');
-  });
-  await page.locator('.mobile-nav-row .mobile-nav-item[data-mode="lists"]').click();
-  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/decks');
-  await expect.poll(() => page.evaluate(() =>
-    document.getElementById('library-sidebar').classList.contains('library-collapsed')))
-    .toBe(false);
-});
 
 test('set-password screen has a working show-password eye', async ({ page }) => {
   await seed(page);

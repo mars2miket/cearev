@@ -1304,6 +1304,8 @@
 
   // ─── Mode switching ──────────────────────────────────────────────────────
   function setMode(mode) {
+    // CEAREV: Decks and Notes views removed; old routes land on Home.
+    if (mode === 'lists' || mode === 'notes') mode = 'home';
     var state = window.getState();
     if (state.viewMode === mode) { applyMode(); return; }
 

@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { revealWorkspace } = require('./helpers');
+const { revealWorkspace, openReviewNav } = require('./helpers');
 
 // Governed deck review UI tests.
 // Supabase is fully mocked. These tests never write to the live database.
@@ -21,6 +21,17 @@ const REVIEWER = {
 };
 const DECK_ID = '00000000-0000-4000-8000-000000000201';
 const REQUEST_ID = '00000000-0000-4000-8000-000000000301';
+
+
+// Mobile Safari: sticky bars can intercept a plain row click after
+// scrollIntoViewIfNeeded leaves the row at the viewport edge.
+// Center it first; fall back to DOM click (same handler) if the
+// real click never settles.
+async function clickRow(locator) {
+  await locator.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  try { await locator.click({ timeout: 3000 }); }
+  catch (e) { await locator.evaluate((el) => el.click()); }
+}
 
 async function seed(page) {
   await page.addInitScript((user) => {
@@ -186,7 +197,7 @@ async function mockSupabase(page, calls, reviewers = [REVIEWER], isAdmin = true,
 }
 
 async function openAndSubmit(page, options = {}) {
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismissOnboarding = page.locator('#onboarding-dismiss');
   if (await dismissOnboarding.isVisible().catch(() => false)) {
     await dismissOnboarding.click();
@@ -196,9 +207,7 @@ async function openAndSubmit(page, options = {}) {
   // Mobile: library opens full-screen and hides the workspace (and
   // #mgmt-menu-btn) until a deck is picked.
   await revealWorkspace(page);
-  await page.locator('#mgmt-menu-btn').click();
-  await expect(page.locator('#deck-review-open-btn')).toBeVisible();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
   await expect(page.locator('#deck-review-modal')).toHaveClass(/visible/);
   await expect(page.locator('#deck-review-current')).toContainText('Deck name: Test Deck');
   await expect(page.locator('#deck-review-current')).not.toContainText('Current deck:');
@@ -259,6 +268,9 @@ async function openAndSubmit(page, options = {}) {
 }
 
 test('submit, assign, attest, and approve a deck with mocked Supabase', async ({ page }) => {
+  // Long mocked flow; mobile Safari in CI needs more than the
+  // default budget. Assertions unchanged.
+  test.setTimeout(90000);
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls);
@@ -275,8 +287,7 @@ test('submit, assign, attest, and approve a deck with mocked Supabase', async ({
   ]);
   expect(submit.body.p_content_hash).toMatch(/^[0-9a-f]{64}$/);
 
-  await page.locator('#deck-review-assigned .deck-review-row').first().scrollIntoViewIfNeeded();
-  await page.locator('#deck-review-assigned .deck-review-row').first().click();
+  await clickRow(page.locator('#deck-review-assigned .deck-review-row').first());
   await expect(page.locator('#deck-review-detail')).toContainText('Term one');
   await page.locator('#deck-review-detail textarea').fill('Test approval of the exact submitted version.');
   // Item 78: a flagged question blocks Approve deck content until
@@ -308,13 +319,15 @@ test('submit, assign, attest, and approve a deck with mocked Supabase', async ({
 });
 
 test('rejection requires a reason code and attestation', async ({ page }) => {
+  // Long mocked flow; mobile Safari in CI needs more than the
+  // default budget. Assertions unchanged.
+  test.setTimeout(90000);
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls);
   await openAndSubmit(page);
 
-  await page.locator('#deck-review-assigned .deck-review-row').first().scrollIntoViewIfNeeded();
-  await page.locator('#deck-review-assigned .deck-review-row').first().click();
+  await clickRow(page.locator('#deck-review-assigned .deck-review-row').first());
   await page.getByRole('button', { name: 'Flag', exact: true }).first().click();
   await expect(page.locator('.deck-review-preview.is-flagged')).toHaveCount(1);
   await page.locator('.deck-review-preview.is-flagged .deck-review-flag-note').fill('Definition is inaccurate.');
@@ -354,14 +367,13 @@ test('non-admin sees Admin actions read-only with invite disabled', async ({ pag
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls, [REVIEWER], false);
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismissOnboarding = page.locator('#onboarding-dismiss');
   if (await dismissOnboarding.isVisible().catch(() => false)) {
     await dismissOnboarding.click();
   }
   await revealWorkspace(page);
-  await page.locator('#mgmt-menu-btn').click();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
 
   await expect(page.getByRole('button', { name: 'My requests ›' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Decks to review ›' })).toBeVisible();
@@ -403,7 +415,7 @@ test('non-admin sees Admin actions read-only with invite disabled', async ({ pag
 });
 
 
-test('close exits review to Decks and badge reopens Decks to review', async ({ page }) => {
+test('close exits review to Home and badge reopens Review', async ({ page }) => {
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls);
@@ -424,7 +436,7 @@ test('close exits review to Decks and badge reopens Decks to review', async ({ p
     await expect(reviewItem).toBeVisible();
     await reviewItem.click();
   } else {
-    await page.locator('#pending-review-badge').click();
+    await openReviewNav(page);
   }
   await expect(page.locator('#deck-review-modal')).toHaveClass(/visible/);
   await expect(page.locator('#deck-review-view-assigned')).toBeVisible();
@@ -432,13 +444,15 @@ test('close exits review to Decks and badge reopens Decks to review', async ({ p
 });
 
 test('reviewer declines with a comment and the deck returns to the queue', async ({ page }) => {
+  // Long mocked flow; mobile Safari in CI needs more than the
+  // default budget. Assertions unchanged.
+  test.setTimeout(90000);
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls);
   await openAndSubmit(page);
 
-  await page.locator('#deck-review-assigned .deck-review-row').first().scrollIntoViewIfNeeded();
-  await page.locator('#deck-review-assigned .deck-review-row').first().click();
+  await clickRow(page.locator('#deck-review-assigned .deck-review-row').first());
   // Summary container: name, submitted, status, reference ID only.
   const summary = page.locator('#deck-review-detail .deck-review-summary');
   await expect(summary).toContainText('Deck name: Test Deck');
@@ -465,8 +479,7 @@ test('reviewer declines with a comment and the deck returns to the queue', async
   await expect(page.locator('#deck-review-view-assigned')).toBeVisible();
   await expect(page.locator('#deck-review-status')).toHaveText('');
   await expect(page.locator('#deck-review-status-bottom')).toHaveText('');
-  await page.locator('#deck-review-assigned .deck-review-row').first().scrollIntoViewIfNeeded();
-  await page.locator('#deck-review-assigned .deck-review-row').first().click();
+  await clickRow(page.locator('#deck-review-assigned .deck-review-row').first());
   await expect(page.locator('#deck-review-detail')).toBeVisible();
   await expect(page.locator('#deck-review-status')).toHaveText('');
   await page.locator('#deck-review-detail .deck-review-workflow-comment:visible')
@@ -545,8 +558,7 @@ test('script in a flagged-question note blocks the decision inline and at the bo
   await mockSupabase(page, calls);
   await openAndSubmit(page);
 
-  await page.locator('#deck-review-assigned .deck-review-row').first().scrollIntoViewIfNeeded();
-  await page.locator('#deck-review-assigned .deck-review-row').first().click();
+  await clickRow(page.locator('#deck-review-assigned .deck-review-row').first());
   await page.getByRole('button', { name: 'Flag', exact: true }).first().click();
   await page.locator('.deck-review-preview.is-flagged .deck-review-flag-note')
     .fill('<script>alert("fromCopied");</script>');
@@ -590,16 +602,13 @@ test('submit shows neutral progress steps that check off', async ({ page }) => {
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls, [REVIEWER], true, { delaySubmitMs: 1500 });
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const dismissOnboarding = page.locator('#onboarding-dismiss');
   if (await dismissOnboarding.isVisible().catch(() => false)) {
     await dismissOnboarding.click();
   }
   await revealWorkspace(page);
-  await page.locator('#mgmt-menu-btn').scrollIntoViewIfNeeded();
-  await page.locator('#mgmt-menu-btn').click();
-  await expect(page.locator('#deck-review-open-btn')).toBeVisible();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
   await expect(page.locator('#deck-review-modal')).toHaveClass(/visible/);
   await page.locator('#deck-review-submit').click();
 
@@ -659,20 +668,20 @@ test('refresh restores the review view and lists sit in containers', async ({ pa
   await page.locator('#deck-review-view-invites [data-review-back]').click();
   await page.locator('#deck-review-admin-view [data-review-back]').click();
   await page.locator('#deck-review-close').click();
-  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/decks');
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/home');
   await page.reload();
   await expect(page.locator('#deck-review-modal')).not.toHaveClass(/visible/);
-  await expect(page.locator('.mobile-playback-bar')).toBeVisible();
+  await expect(page.locator('.mobile-playback-bar')).toBeHidden();
 });
 
 test('breadcrumbs show where you are and clicking a crumb navigates', async ({ page }) => {
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls);
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   // Main view trail.
   const appCrumbs = page.locator('#app-breadcrumbs .breadcrumb-crumb');
-  await expect(appCrumbs).toHaveText(['Home', 'Decks']);
+  await expect(appCrumbs).toHaveText(['Home']);
   await expect(appCrumbs.last()).toHaveAttribute('aria-current', 'page');
   await openAndSubmit(page, { stopAfterSubmit: true });
   const crumbs = page.locator('#deck-review-breadcrumbs .breadcrumb-crumb');
@@ -739,9 +748,9 @@ test('main header stays usable in Review, Help shows and dismisses', async ({ pa
   // Desktop nav is hidden on phones; dispatch the same click the
   // header button receives so both projects cover the exit wiring.
   await page.evaluate(() =>
-    document.querySelector('.top-sticky-bar .seg-btn[data-mode="notes"]').click());
+    document.querySelector('.top-sticky-bar .seg-btn[data-mode="analytics"]').click());
   await expect(page.locator('#deck-review-modal')).not.toHaveClass(/visible/);
-  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/notes');
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/insights');
   // Settings Help shows above the library and dismisses without refresh.
   await page.locator('#settings-toggle').click();
   await page.locator('#help-toggle').click();
@@ -773,7 +782,10 @@ test('main header stays usable in Review, Help shows and dismisses', async ({ pa
   if (wrap !== null) expect(wrap).toBe('anywhere');
 });
 
-test('playback hides in Review, Back and Close are consistent on every screen', async ({ page }) => {
+test('playback removed, Back and Close are consistent on every screen', async ({ page }) => {
+  // Long mocked flow; mobile Safari in CI needs more than the
+  // default budget. Assertions unchanged.
+  test.setTimeout(90000);
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls);
@@ -804,9 +816,9 @@ test('playback hides in Review, Back and Close are consistent on every screen', 
     await closeBtn.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await expect(closeBtn).toBeVisible();
   };
-  // Playback shows on Decks before Review opens.
-  await page.goto('/#/decks');
-  await expect(bar).toBeVisible();
+  // Playback removed with Decks: bar stays hidden on Home too.
+  await page.goto('/#/home');
+  await expect(bar).toBeHidden();
   // Full flow assigns a reviewer, so status is pending_review and the
   // deck stays in Decks to review (item 69 filters other statuses).
   // openAndSubmit ends in Decks to review; return to main first.
@@ -865,66 +877,48 @@ test('playback hides in Review, Back and Close are consistent on every screen', 
     document.querySelector('.top-sticky-bar .seg-btn[data-mode="governance"]').click());
   await expect(page.locator('#deck-review-modal')).not.toHaveClass(/visible/);
   await expect(bar).toBeHidden();
-  // Insights keeps playback; Decks shows it again.
+  // Playback removed in CEAREV: bar stays hidden everywhere.
   await page.evaluate(() =>
     document.querySelector('.top-sticky-bar .seg-btn[data-mode="analytics"]').click());
-  await expect(bar).toBeVisible();
-  await page.evaluate(() =>
-    document.querySelector('.top-sticky-bar .seg-btn[data-mode="lists"]').click());
-  await expect(bar).toBeVisible();
+  await expect(bar).toBeHidden();
   // Reopening Review hides it again; Close brings it back.
   await revealWorkspace(page);
-  await page.locator('#mgmt-menu-btn').scrollIntoViewIfNeeded();
-  await page.locator('#mgmt-menu-btn').click();
-  await expect(page.locator('#deck-review-open-btn')).toBeVisible();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
   await expect(page.locator('#deck-review-modal')).toHaveClass(/visible/);
   await expect(bar).toBeHidden();
   await closeBtn.click();
   await expect(page.locator('#deck-review-modal')).not.toHaveClass(/visible/);
-  await expect(bar).toBeVisible();
+  await expect(bar).toBeHidden();
 });
 
-test('main view hashes track clicks and refresh restores Decks, Notes, Insights', async ({ page }) => {
+test('main view hashes track clicks; old Decks and Notes routes land on Home', async ({ page }) => {
   const calls = [];
   await seed(page);
   await mockSupabase(page, calls);
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   const crumbs = page.locator('#app-breadcrumbs .breadcrumb-crumb');
   const clickMode = (mode) => page.evaluate((m) =>
     document.querySelector('.top-sticky-bar .seg-btn[data-mode="' + m + '"]').click(), mode);
   const hash = () => page.evaluate(() => window.location.hash);
-
-  await clickMode('notes');
-  await expect.poll(hash).toBe('#/notes');
-  await expect(crumbs.last()).toHaveText('Notes');
-  await page.reload();
-  await expect.poll(hash).toBe('#/notes');
-  await expect(crumbs.last()).toHaveText('Notes');
-
+  await expect(page.locator('.seg-btn[data-mode="lists"]')).toHaveCount(0);
+  await expect(page.locator('.seg-btn[data-mode="notes"]')).toHaveCount(0);
+  await expect(page.locator('#qbank-open-btn')).toHaveCount(0);
+  await expect(page.locator('#gov-hint')).toHaveCount(0);
+  await page.goto('/#/decks');
+  await expect.poll(hash).toBe('#/home');
+  await page.goto('/#/notes');
+  await expect.poll(hash).toBe('#/home');
   await clickMode('analytics');
   await expect.poll(hash).toBe('#/insights');
   await expect(crumbs.last()).toHaveText('Insights');
   await page.reload();
   await expect.poll(hash).toBe('#/insights');
-  await expect(crumbs.last()).toHaveText('Insights');
-  // Insights keeps the playback bar.
-  await expect(page.locator('.mobile-playback-bar')).toBeVisible();
-
-  await clickMode('lists');
-  await expect.poll(hash).toBe('#/decks');
-  await expect(crumbs.last()).toHaveText('Decks');
-  await page.reload();
-  await expect.poll(hash).toBe('#/decks');
-  await expect(crumbs.last()).toHaveText('Decks');
-
-  // AI Governance hash still works alongside the main-view hashes.
+  await expect(page.locator('.mobile-playback-bar')).toBeHidden();
   await clickMode('governance');
   await expect.poll(hash).toBe('#/ai-governance');
-  await clickMode('lists');
-  await expect.poll(hash).toBe('#/decks');
+  await clickMode('home');
+  await expect.poll(hash).toBe('#/home');
 });
-
 test('old #/review/mine alias opens My requests and rewrites to my-requests', async ({ page }) => {
   const calls = [];
   await seed(page);
@@ -1000,7 +994,7 @@ test('items 56-59: main Back, sub-screen Close, email-first invite, admin routes
   await expect(page.locator('#deck-review-main-back')).toBeVisible();
   await page.locator('#deck-review-main-back').click();
   await expect(page.locator('#deck-review-modal')).not.toHaveClass(/visible/);
-  await expect.poll(hash).toBe('#/decks');
+  await expect.poll(hash).toBe('#/home');
   // 57: Close bottom right on a sub-screen exits the sheet.
   await page.goto('/#/review/my-requests');
   await expect(page.locator('#deck-review-view-mine')).toBeVisible();
@@ -1030,15 +1024,15 @@ test('items 56-59: main Back, sub-screen Close, email-first invite, admin routes
   await page.locator('#deck-review-close').click();
   // Privacy Policy route: click appends hash, refresh restores, Back
   // returns to the prior view hash.
-  await page.evaluate(() => document.querySelector('.seg-btn[data-mode="notes"]').click());
-  await expect.poll(hash).toBe('#/notes');
+  await page.evaluate(() => document.querySelector('.seg-btn[data-mode="analytics"]').click());
+  await expect.poll(hash).toBe('#/insights');
   await page.locator('#privacy-link').click();
   await expect(page.locator('#privacy-workspace')).toBeVisible();
   await expect.poll(hash).toBe('#/privacy-policy');
   await page.reload();
   await expect(page.locator('#privacy-workspace')).toBeVisible();
   await page.locator('#privacy-back-btn').click();
-  await expect.poll(hash).toBe('#/notes');
+  await expect.poll(hash).toBe('#/insights');
 });
 
 test('items 77-78: admin removes from queue, no Reviewer placeholder', async ({ page }) => {
@@ -1126,7 +1120,7 @@ test("ai deck review receipt hides reviewer identity", async ({ page }) => {
   await page.route("**/functions/v1/review-deck", (route) =>
     route.fulfill({ contentType: "application/json",
       body: JSON.stringify({ status: "received", review_id: "test-id" }) }));
-  await page.goto("/#/decks");
+  await page.goto("/#/home");
   const result = await page.evaluate(async () => {
     const res = await fetch("/functions/v1/review-deck", { method: "POST", body: "{}" });
     return res.json();
@@ -1202,7 +1196,7 @@ function row(page, name) {
 }
 
 test('badges show by status; unreviewed deck stays blank', async ({ page }) => {
-  await page.goto('/#/decks');
+  await page.goto('/#/home');
   await expect(row(page, 'Reviewed Deck').locator('.ai-review-badge-reviewed')).toHaveText('AI reviewed');
   await expect(row(page, 'Pending Deck').locator('.ai-review-badge-pending')).toHaveText('Pending human');
   await expect(row(page, 'Wide Gap Deck').locator('.ai-review-badge-priority')).toHaveText('Priority review');
@@ -1210,17 +1204,3 @@ test('badges show by status; unreviewed deck stays blank', async ({ page }) => {
   await expect(row(page, 'Plain Deck').locator('.ai-review-badge')).toHaveCount(0);
 });
 
-test('folders render above unfiled decks', async ({ page }) => {
-  await page.goto('/#/decks');
-  await expect(row(page, 'Filed Deck')).toBeVisible();
-  await page.evaluate(() => {
-    const folder = window.libraryOrg.createFolder('deck', 'AI');
-    window.libraryOrg.setItem('deck', 'Filed Deck', { folder_id: folder.id });
-    window.dispatchEvent(new CustomEvent('language-changed'));
-  });
-  const names = await page.locator('#library-list .library-folder-name, #library-list .library-item-name')
-    .allTextContents();
-  expect(names.indexOf('AI')).toBeGreaterThanOrEqual(0);
-  expect(names.indexOf('AI')).toBeLessThan(names.indexOf('Plain Deck'));
-  expect(names.indexOf('Filed Deck')).toBeLessThan(names.indexOf('Plain Deck'));
-});

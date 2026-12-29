@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { bootApp, revealWorkspace } = require('./helpers');
+const { bootApp, revealWorkspace, openReviewNav } = require('./helpers');
 
 // Cross-field illegal-character sweep: profile names, invite subject
 // scope, invite qualification basis, and flagged-question notes.
@@ -181,9 +181,7 @@ async function mockSupabase(page, calls) {
 async function openReview(page) {
   await bootApp(page);
   await revealWorkspace(page);
-  await page.locator('#mgmt-menu-btn').click();
-  await expect(page.locator('#deck-review-open-btn')).toBeVisible();
-  await page.locator('#deck-review-open-btn').click();
+  await openReviewNav(page);
   await expect(page.locator('#deck-review-modal')).toHaveClass(/visible/);
   await expect(page.locator('#deck-review-current')).toContainText('Test Deck');
 }

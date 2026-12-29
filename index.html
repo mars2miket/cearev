@@ -22,7 +22,7 @@
     #deck-review-modal{padding:0}
     #deck-review-modal .deck-review-card{box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;overflow-y:auto;padding:24px}
     .deck-review-field-error{color:var(--state-incorrect,#b42318);margin:2px 0 8px;font-size:.9em}
-    #pending-review-badge .pending-review-count{display:inline-block;min-width:1.4em;padding:0 .35em;border-radius:999px;background:var(--accent,#4f46c8);color:#fff;font-weight:700;text-align:center}
+    #pending-review-count[hidden]{display:none}#pending-review-badge .pending-review-count{display:inline-block;min-width:1.4em;padding:0 .35em;border-radius:999px;background:var(--accent,#4f46c8);color:#fff;font-weight:700;text-align:center}
   </style>
 
   <script src="js/theme-guard.js"></script>
@@ -51,12 +51,9 @@
         <span class="brand-name">Vault Recall</span>
       </div>
 
-      <nav class="desktop-study-nav" aria-label="Study">
+      <nav class="desktop-study-nav" aria-label="Sections">
         <div class="seg-toggle" id="seg-toggle">
           <a class="seg-btn" data-mode="home" href="#/home" data-i18n="homeNav">Home</a>
-          <a class="seg-btn active" data-mode="lists" href="#/decks" data-i18n="decks">Decks</a>
-          <a class="seg-btn" data-mode="notes" href="#/notes" data-i18n="notes">Notes</a>
-          <button id="qbank-open-btn" class="seg-btn" type="button" data-i18n="qbankBtn" data-i18n-title="questionBank">Q Bank</button>
           <a class="seg-btn" data-mode="analytics" href="#/insights" data-i18n="dashboard">Insights</a>
           <span class="seg-underline" aria-hidden="true"></span>
         </div>
@@ -82,9 +79,6 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="Sections">
       <div class="mobile-nav-row">
         <a class="mobile-nav-item mobile-nav-link" data-mode="home" href="#/home" data-i18n="homeNav">Home</a>
-        <a class="mobile-nav-item mobile-nav-link" data-mode="lists" href="#/decks" data-i18n="decks">Decks</a>
-        <a class="mobile-nav-item mobile-nav-link" data-mode="notes" href="#/notes" data-i18n="notes">Notes</a>
-        <button class="mobile-nav-item mobile-nav-link" id="mobile-nav-qbank" type="button" data-i18n="qbankBtn">Q Bank</button>
         <a class="mobile-nav-item mobile-nav-link" data-mode="analytics" href="#/insights" data-i18n="dashboard">Insights</a>
         <span class="mobile-nav-divider" aria-hidden="true"></span>
         <button id="mobile-nav-shield" class="mobile-nav-shield" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mobile-nav-menu" aria-label="Governance menu">
@@ -137,9 +131,6 @@
             <h4 data-i18n="onboardingTitle">Welcome to Vault Recall</h4>
             <p data-i18n="onboardingBody">Vault Recall helps you capture knowledge, verify it with experts and governed AI, and keep a trusted record of decisions. Build decks, get them expert-reviewed, and study with confidence. Turn any two-column list into a study deck.</p>
             <ul class="hint-list">
-              <li data-i18n="onboardingBullet0">Add a term and definition to each row in Decks.</li>
-              <li data-i18n="onboardingBullet1">Use Cards to flip through the deck and practice. Use Start Quiz when you are ready to test yourself and track what you missed.</li>
-              <li data-i18n="onboardingBullet2">Press ▶ to hear Decks or Notes read aloud.</li>
               <li data-i18n="onboardingBullet3">Guest data stays in this browser. Clearing browser storage will remove it. Signed-in users can sync after accepting the Privacy Policy.</li>
             </ul>
             <div class="hint-actions">
@@ -179,7 +170,6 @@
                 <h1 id="home-headline" class="home-headline" data-i18n="homeHeadline">AI can advise. A human decides.</h1>
                 <p class="home-sub" data-i18n="homeSub">Vault Recall helps you capture knowledge, verify it with experts and governed AI, and keep a trusted record of every decision.</p>
                 <div class="home-actions">
-                  <a id="home-start-guest" class="home-text-link" href="#/decks" data-i18n="homeStartGuest">Start studying as a guest</a>
                   <a class="home-text-link" href="#/ai-governance" data-mode="governance" data-i18n="homeViewGovernance">View Governance</a>
                 </div>
                 <ul class="home-trust">
@@ -279,8 +269,6 @@
             </div>
 
             <div class="grid-footer">
-              <button id="card-study-open-btn" class="start-test-btn card-study-open-btn" type="button" data-i18n="csStudyBtn">Cards</button>
-              <button id="start-test-btn" class="start-test-btn" type="button" data-i18n="startTestBtn" disabled>Start Quiz</button>
             </div>
           </div>
 
@@ -386,7 +374,7 @@
     </div>
 
     <!-- ══════════════════ PLAYBACK BAR (full width) ══════════════════ -->
-          <div class="mobile-playback-bar">
+          <div class="mobile-playback-bar" hidden aria-hidden="true" style="display:none">
             <button id="m-rewind-btn" class="pb-btn" data-i18n-title="rewind" aria-label="Rewind">
               <svg viewBox="0 0 24 24"><polygon points="11 6 11 18 3 12" /><polygon points="21 6 21 18 13 12" /><line x1="21" y1="6" x2="21" y2="18" /></svg>
             </button>
@@ -432,7 +420,6 @@
           <button class="launcher-item" id="launcher-dashboard" type="button" data-i18n="dashboard">Insights</button>
           <button class="launcher-item" id="launcher-governance" type="button" data-i18n="aiGovernance">Governance</button>
           <button class="launcher-item" id="launcher-help" type="button" data-i18n="showHint">Show help</button>
-          <button class="launcher-item" id="launcher-notes" type="button" data-i18n="notes">Notes</button>
         </div>
         <div class="modal-actions">
           <button class="modal-btn" id="launcher-close" type="button" data-i18n="cancel">Cancel</button>

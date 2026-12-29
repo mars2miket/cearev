@@ -37,12 +37,9 @@
     return !!(window.cloudSync && window.cloudSync.isAuthenticated &&
       window.cloudSync.isAuthenticated());
   }
-  var STUDY_NAV = '.desktop-study-nav .seg-btn, #qbank-open-btn, ' +
+  var STUDY_NAV = '.desktop-study-nav .seg-btn, ' +
     '.mobile-nav-row .mobile-nav-item[data-mode="home"], ' +
-    '.mobile-nav-row .mobile-nav-item[data-mode="lists"], ' +
-    '.mobile-nav-row .mobile-nav-item[data-mode="notes"], ' +
-    '.mobile-nav-row .mobile-nav-item[data-mode="analytics"], ' +
-    '#mobile-nav-qbank, .mobile-nav-divider';
+    '.mobile-nav-row .mobile-nav-item[data-mode="analytics"], .mobile-nav-divider';
   var STUDY_MODES = ['home', 'lists', 'notes', 'analytics'];
   function applyAuditorNav() {
     // Auditor-only accounts (audit_access, not admin) get Audit,
