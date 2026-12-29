@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist — Prototype</title>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/reset.css">
+<script src="js/theme-guard.js"></script>
+<style>
+  body{margin:0 auto;max-width:860px;padding:2rem 1.25rem 3rem;font-size:15px}
+  .brand{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem}.brand img{width:28px;height:28px}.brand-name{font-weight:800;font-size:1.05rem}
+  #back-link{color:var(--accent-light);font-weight:600;text-decoration:none}h1{font-size:2rem;margin:1rem 0 .75rem}
+  .prototype{background:var(--accent-soft);border:1px solid var(--accent-light);border-radius:12px;padding:1rem 1.25rem;font-weight:600}
+  .card{background:var(--bg-surface);border:1px solid var(--border-color);border-radius:16px;padding:1.5rem;margin:1.25rem 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.full{grid-column:1/-1}
+  label{display:block;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)}
+  input,select,textarea{width:100%;margin-top:.4rem;padding:.65rem .8rem;border:1px solid var(--control-border);border-radius:10px;background:var(--control-bg);color:var(--text-primary);font:inherit}
+  button.action{margin-top:1rem;padding:.65rem 1.1rem;border:1px solid var(--control-border);border-radius:10px;background:var(--control-bg);color:var(--text-primary);font:inherit;font-weight:600;cursor:pointer}
+  #attach-btn{background:var(--accent-mid);border-color:var(--accent-mid);color:#fff}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
+  .modal-overlay[hidden]{display:none}.modal{background:var(--bg-surface);border-radius:16px;padding:1.5rem;max-width:420px;width:100%}
+  footer{margin-top:2rem;text-align:center}footer a{color:var(--accent-light)}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}body{padding:1.25rem 1rem 2rem}}
+</style>
+</head>
+<body>
+<div class="brand"><img class="brand-icon" src="icons/icon-192.png" alt="" width="28" height="28"><span class="brand-name">Vault Recall</span></div>
+<p><a id="back-link" href="./#/ai-governance">Governance</a></p>
+<h1>Checklist</h1>
+<p class="prototype">Prototype only. This form shows how a checklist will look. Nothing is saved, uploaded, or sent.</p>
+<section class="card" aria-label="Checklist prototype form">
+<form id="checklist-form">
+<div class="grid">
+<div class="full"><label>Template title<input name="title" value="Monthly access review"></label></div>
+<div><label>Version<input name="version" value="1.0"></label></div>
+<div><label>Status<select name="status"><option>Draft</option><option>In progress</option><option>Approved</option></select></label></div>
+<div class="full"><label>Requirement<input name="requirement" value="Confirm user access is still appropriate"></label></div>
+<div class="full"><label>Description<textarea name="description" rows="3">Review each account, remove access that is no longer needed, and record the decision.</textarea></label></div>
+<div><label>Owner<input name="owner" placeholder="Owner name"></label></div>
+<div><label>Approver<input name="approver" placeholder="Approver name"></label></div>
+<div><label>Due date<input name="due" type="date"></label></div>
+<div><label>Frequency<select name="frequency"><option>Monthly</option><option>Quarterly</option><option>Annually</option><option>One time</option></select></label></div>
+<div><label>Evidence type<select name="evidence-type"><option>Document</option><option>Photo</option><option>Report</option><option>Attestation</option></select></label></div>
+<div><label>Policy reference<input name="policy" placeholder="Policy section"></label></div>
+<div><label>Risk level<select name="risk"><option>Low</option><option>Medium</option><option>High</option></select></label></div>
+<div><label>Expiry<input name="expiry" type="date"></label></div>
+<div class="full"><label>Evidence attachment</label>
+<button class="action" id="attach-btn" type="button">Attach evidence</button>
+<span id="attach-note">No file attached</span></div>
+</div>
+</form>
+</section>
+<footer><a id="privacy-link" href="./#/privacy-policy">Privacy Policy</a></footer>
+<div class="modal-overlay" id="attach-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="attach-title">
+    <h2 id="attach-title">Pretend attachment</h2>
+    <p>This is a pretend attachment function for the prototype. No file is uploaded or stored.</p>
+    <button class="action" id="attach-cancel" type="button">Cancel</button>
+  </div>
+</div>
+<script>
+(function(){'use strict';
+var modal=document.getElementById('attach-modal');
+document.getElementById('attach-btn').addEventListener('click',function(){modal.hidden=false;document.getElementById('attach-cancel').focus();});
+function close(){modal.hidden=true;document.getElementById('attach-btn').focus();}
+document.getElementById('attach-cancel').addEventListener('click',close);
+modal.addEventListener('click',function(e){if(e.target===modal)close();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)close();});
+document.getElementById('checklist-form').addEventListener('submit',function(e){e.preventDefault();});
+})();
+</script>
+</body>
+</html>

@@ -31,37 +31,6 @@
   function govDateFloor(d) {
     return (!d || String(d) < '2026-12-25') ? '2026-12-25' : d;
   }
-  // Public verification key for signed audit exports. Fetched from
-  // the export Edge Function (public endpoint, no user data) so the
-  // published key always matches the signing key. Fails quietly
-  // until the function is deployed.
-  var auditKey = null;
-  function fetchAuditKey() {
-    if (fetchAuditKey._done || typeof fetch !== 'function') return;
-    var c = window.supabaseClient;
-    var base = (c && c.supabaseUrl) || window.SUPABASE_URL;
-    if (!base) return;
-    fetchAuditKey._done = true;
-    fetch(base.replace(/\/$/, '') + '/functions/v1/export-audit-package?public-key=1')
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (data) {
-        if (data && data.public_key_jwk) {
-          auditKey = data;
-          if (window.getState && window.getState().viewMode === 'governance') renderGovernance();
-        }
-      }).catch(function () { /* key block stays hidden */ });
-  }
-  function auditKeyBlock() {
-    var wrap = el('div', 'gov-audit-key');
-    if (!auditKey) { wrap.hidden = true; return wrap; }
-    wrap.appendChild(el('p', 'gov-sub', t('govAuditKeyTitle',
-      'Audit export verification key ({id}) — auditors use this public key to verify signed decision-history exports.',
-      { id: auditKey.key_id || '' })));
-    var pre = el('pre', 'gov-audit-key-json',
-      JSON.stringify(auditKey.public_key_jwk, null, 2));
-    wrap.appendChild(pre);
-    return wrap;
-  }
   function stats() {
     return window.VR_GOVERNANCE_STATS || null;
   }
@@ -311,7 +280,6 @@
     var agg = cachedAggregates();
     var decisionTotals = cachedDecisionTotals();
     fetchCiMetrics();
-    fetchAuditKey();
     fetchDecisionTotals(false);
     if (!renderGovernance._cacheFetched && window.supabaseClient &&
         typeof window.supabaseClient.rpc === 'function') {
@@ -535,17 +503,11 @@
       ' · ' + t('govCiGreen', 'CI green') + ' ' +
       govDateFloor(ciMetrics && ciMetrics.generatedAt
         ? ciMetrics.generatedAt.slice(0, 10) : s.tests.lastGreen)));
-    var hashSection = el('section', 'gov-hash-validation');
-    hashSection.appendChild(el('h3', 'gov-title',
-      t('govHashValidationTitle', 'Hash validation')));
-    hashSection.appendChild(el('p', 'gov-sub',
-      t('govHashValidationBody', 'Cryptographic integrity verification: a daily SHA-256 hash of the decision log, exception register, user consents, and access grants is published to the public GitHub repository as tamper evidence.')));
-    var hashLink = el('a', 'gov-hash-validation-link',
-      t('govHashValidationLink', 'Open hash validation'));
-    hashLink.href = 'hash-validation.html';
-    hashSection.appendChild(hashLink);
-    container.appendChild(hashSection);
-    container.appendChild(auditKeyBlock());
+    // One line only: the detail (latest record, per-day Verify, and
+    // the audit export verification key) lives on the standalone
+    // Verify Integrity page linked in the top navigation.
+    container.appendChild(el('p', 'gov-sub',
+      t('govHashValidationBody', 'Cryptographic integrity verification: a daily SHA-256 hash of the decision log, exception register, user consents, and access grants is published to the public GitHub repository as tamper evidence — see Verify Integrity in the top navigation.')));
 
     var bar = document.querySelector('.mobile-playback-bar');
     if (bar) bar.style.display = 'none';

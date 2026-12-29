@@ -114,7 +114,13 @@ async function mockSupabase(page, calls, role) {
       result = { role, isAdmin, isAuditor, isReviewer: false };
     }
     if (name === 'list_audit_decision_records') {
+      // Mirror the RPC: audit activity is excluded server-side
+      // before the limit unless explicitly chosen in Action, and
+      // searches themselves are not logged.
+      const AUDIT_ACTIVITY = ['audit_search', 'audit_viewed',
+        'audit_exported', 'auditor_granted', 'auditor_revoked'];
       result = RECORDS.filter((r) =>
+        (body.p_action || !AUDIT_ACTIVITY.includes(r.action)) &&
         (!body.p_search || JSON.stringify(r).toLowerCase()
           .includes(String(body.p_search).toLowerCase())) &&
         (!body.p_record_type || r.record_type === body.p_record_type) &&
@@ -183,7 +189,12 @@ test('auditor sees Audit between AI Governance and Review, searches live, and st
   expect(domOrder[2]).toBe('pending-review-badge');
 
   await openAudit(page);
-  // Audit activity is logged but stays out of the default list.
+  // Audit activity stays out of the default list; searches are
+  // not logged, only record views and exports are.
+  await expect(page.locator('#audit-workspace'))
+    .toContainText('Record views and exports are logged.');
+  await expect(page.locator('#audit-workspace'))
+    .not.toContainText('Searches, record views');
   await expect(page.locator('.audit-record')).toHaveCount(3);
   await expect(page.locator('#audit-status')).toHaveText('Showing 3 records');
   await expect(page.locator('#active-item-title')).toBeHidden();
@@ -259,5 +270,5 @@ test('mobile link row and shield popup open with Audit and Review', async ({ pag
   await expect(menu).toBeVisible();
   const menuLabels = (await menu.locator('.mobile-nav-item:visible').allTextContents())
     .map((t) => t.replace('✓', '').replace(/\d+$/, '').trim());
-  expect(menuLabels).toEqual(['AI Gov', 'Audit', 'Review']);
+  expect(menuLabels).toEqual(['Checklist', 'Governance', 'Audit', 'Verify Integrity', 'Review']);
 });

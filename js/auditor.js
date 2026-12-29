@@ -1,7 +1,8 @@
 // Vault Recall — read-only auditor view.
 // Separate from Review: auditors inspect decision evidence, they never
 // approve, reject, override, invite, assign, or change records. The
-// server RPCs enforce auditor/admin access and log search/view/export.
+// server RPCs enforce auditor/admin access and log view/export.
+// Searches/filter clicks are not logged (2026-12-28).
 (function () {
   'use strict';
   var HASH = '#/audit';
@@ -111,7 +112,7 @@
     var head = el('div', 'audit-head');
     head.appendChild(el('h2', 'gov-title', t('auditTitle', 'Audit')));
     head.appendChild(el('p', 'gov-sub', t('auditIntro',
-      'Read-only decision evidence. Searches, record views, and exports are logged.')));
+      'Read-only decision evidence. Record views and exports are logged.')));
     var badge = el('span', 'audit-readonly-badge', t('auditReadOnly', 'Read-only'));
     head.appendChild(badge);
     ws.appendChild(head);
@@ -253,9 +254,9 @@
       var rows = await window.deckReview.listAuditRecords(filters());
       if (seq !== loadSeq) return;
       records = Array.isArray(rows) ? rows : [];
-      // Auditor activity stays logged and exportable, but it is not
-      // decision evidence, so it stays out of the default list. It
-      // shows when the Action filter explicitly selects it.
+      // Defense in depth: the RPC already excludes audit activity
+      // before its limit when no Action is chosen. Historical
+      // activity still shows when Action explicitly selects it.
       var chosen = document.getElementById('audit-action').value;
       if (AUDIT_ACTIVITY.indexOf(chosen) === -1) {
         records = records.filter(function (r) {
