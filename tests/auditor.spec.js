@@ -47,7 +47,7 @@ const RECORDS = [
 
 async function seed(page) {
   await page.addInitScript((user) => {
-    localStorage.setItem('vault-recall:supabase-auth', JSON.stringify({
+    localStorage.setItem('cearev:supabase-auth', JSON.stringify({
       access_token: 'test-token',
       refresh_token: 'test-refresh',
       token_type: 'bearer',
@@ -261,6 +261,12 @@ test('mobile link row and shield popup open with Audit and Review', async ({ pag
   await revealWorkspace(page);
   const row = page.locator('.mobile-nav-row .mobile-nav-item:visible');
   await expect(row).toHaveText(['Home', 'Insights']);
+  // Audit and Review visibility settle asynchronously; wait for both
+  // grant/badge checks before reading the shield menu labels.
+  await expect(page.locator('#mobile-nav-audit'))
+    .not.toHaveAttribute('hidden', '');
+  await expect(page.locator('#mobile-nav-review'))
+    .not.toHaveAttribute('hidden', '');
   const menu = page.locator('#mobile-nav-menu');
   await expect(menu).toBeHidden();
   await page.locator('#mobile-nav-shield').click();

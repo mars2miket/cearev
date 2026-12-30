@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var SESSION_KEY = 'vault-recall:supabase-auth'; // matches storageKey in supabase-client.js
+  var SESSION_KEY = 'cearev:supabase-auth'; // matches storageKey in supabase-client.js
   var LOADING_CLASS = 'cloud-loading';
   var LOADING_FAILSAFE_MS = 5000;
 
@@ -1713,6 +1713,19 @@ document.addEventListener('click', function (e) {
       });
       badge.setAttribute('aria-label', n + ' pending review' + (n === 1 ? '' : 's'));
     } catch (e) {
+      var msg = String((e && (e.message || e.code)) || '');
+      if ((e && (e.code === 'PGRST202' || e.code === 'PGRST205')) ||
+          /could not find the (function|table)/i.test(msg)) {
+        // CEAREV cleanup: deck-review RPCs do not exist in the new
+        // CEAREV database, so Review entry stays hidden instead of
+        // showing stale deck-review data or an error.
+        badge.hidden = true;
+        ['mobile-nav-review-badge', 'mobile-nav-review-count'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.hidden = true;
+        });
+        return;
+      }
       // Signed in but count unavailable (blank name or consent gate):
       // Review entry stays visible so opening it shows the gate
       // message instead of the link vanishing.
@@ -2653,7 +2666,7 @@ document.addEventListener('click', function (e) {
     try {
       var res = await window.cloudSync.deleteMyData();
       if (res && res.error) throw res.error;
-      Object.keys(localStorage).filter(function (k) { return k.indexOf('vault-recall:') === 0 && k !== 'vault-recall:supabase-auth'; })
+      Object.keys(localStorage).filter(function (k) { return k.indexOf('vault-recall:') === 0; })
         .forEach(function (k) { localStorage.removeItem(k); });
       await notice(tr('deleteDataDone', 'Your data has been deleted.'));
       window.location.reload();

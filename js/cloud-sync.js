@@ -108,6 +108,17 @@
     if (bannerEl) bannerEl.style.display = 'none';
   }
 
+  // CEAREV cleanup: the new CEAREV database has no Vault Recall study
+  // tables (decks, notes, test_results, ...). A missing study table is
+  // expected there, not a sync failure: no banner, no retry, no merge
+  // prompt. Other errors keep the existing delayed-sync message.
+  function isMissingStudyTable(err) {
+    var msg = String((err && (err.message || err.code)) || '');
+    if (err && err.code === 'PGRST205') return true;
+    return /could not find the table/i.test(msg) ||
+      /(decks|list_rows|notes|folders|tags|deck_tags|note_tags|test_results).*does not exist/i.test(msg);
+  }
+
   // ─── Timeout & Retry Wrapper ─────────────────────────────────────────────
   // NOTE: banner side-effects are handled by the *caller* on success/failure
   // of the outer call, not per-attempt, so a retry chain doesn't spuriously
@@ -131,7 +142,7 @@
         })
         .catch(function (err) {
           clearTimeout(timer);
-          if (retries > 0) {
+          if (retries > 0 && !isMissingStudyTable(err)) {
             showSyncBanner(t('cloudSyncRetrying'), false);
             setTimeout(function () {
               withTimeout(promiseFactory, retries - 1).then(resolve).catch(reject);
@@ -144,6 +155,7 @@
   }
 
   function handleQueryError(err, context) {
+    if (isMissingStudyTable(err)) { hideSyncBanner(); return; }
     console.error('[CloudSync]', context, err);
     var msg = (err && (err.message || err.code)) || '';
     if (String(msg).indexOf('JWT') !== -1 || (err && err.status === 401)) {
@@ -240,7 +252,7 @@
   async function _doHydrate(user) {
     currentUser = user;
     updateStorageBadges();
-    showSyncBanner(t('cloudSyncSyncing'), false);
+    // No "Syncing your data" banner: CEAREV has no study data to sync.
     isHydrating = true;
 
     try {
@@ -402,7 +414,14 @@
       window.dispatchEvent(new Event('cloud-hydrated'));
       hideSyncBanner();
     } catch (err) {
-      handleQueryError(err, 'initial sync');
+      if (isMissingStudyTable(err)) {
+        // Expected in CEAREV: no study tables, so no merge prompt and
+        // no delayed-sync popup. Sign-in hydration is still complete.
+        hideSyncBanner();
+        window.dispatchEvent(new Event('cloud-hydrated'));
+      } else {
+        handleQueryError(err, 'initial sync');
+      }
     } finally {
       isHydrating = false;
       if (window.__endCloudLoading__) window.__endCloudLoading__();

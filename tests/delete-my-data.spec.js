@@ -13,7 +13,7 @@ const USER = {
 
 async function setup(page, state) {
   await page.addInitScript((user) => {
-    localStorage.setItem('vault-recall:supabase-auth', JSON.stringify({
+    localStorage.setItem('cearev:supabase-auth', JSON.stringify({
       access_token: 'test', refresh_token: 'test', token_type: 'bearer',
       expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user,
     }));

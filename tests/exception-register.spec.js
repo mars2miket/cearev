@@ -55,7 +55,7 @@ const RECORDS = [
 
 async function seed(page) {
   await page.addInitScript((user) => {
-    localStorage.setItem('vault-recall:supabase-auth', JSON.stringify({
+    localStorage.setItem('cearev:supabase-auth', JSON.stringify({
       access_token: 'test-token',
       refresh_token: 'test-refresh',
       token_type: 'bearer',

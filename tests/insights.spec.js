@@ -59,54 +59,12 @@ test('Insights renders after refresh and shows the Groq judge', async ({ page })
   });
 
   await expect(page.locator('#analytics-workspace')).toContainText('Insights');
-  await expect(page.locator('#analytics-workspace')).toContainText('No quiz results yet.');
+  await expect(page.locator('#analytics-workspace')).not.toContainText('Quiz progress');
   await expect(page.locator('#analytics-workspace')).toContainText('Groq judge: 90/100 (supported)');
   await expect(page.locator('#analytics-workspace')).not.toContainText('complete term/definition row');
 });
 
-test('Insights quiz progress graph pages 20 at a time with hover labels', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('vault-recall:hintDismissed', 'true');
-    localStorage.setItem('vault-recall:onboarded', 'true');
-    localStorage.setItem('vault-recall:viewMode', JSON.stringify('analytics'));
-    localStorage.setItem('vault-recall:notes', JSON.stringify({}));
-  });
-  await page.goto('/#/insights');
-  await page.evaluate(() => {
-    const rows = [];
-    for (let i = 25; i >= 1; i--) {
-      rows.push({
-        test_title: i % 2 ? 'Deck A' : 'Deck B',
-        score_pct: String(40 + i),
-        taken_at: new Date(Date.UTC(2026, 11, i)).toISOString(),
-        ai_feedback: null
-      });
-    }
-    window.cloudSync = {
-      isAuthenticated: () => true,
-      getTestResults: () => rows
-    };
-    window.dispatchEvent(new Event('cloud-hydrated'));
-  });
-
-  const points = page.locator('.analytics-graph-point');
-  await expect(points).toHaveCount(20);
-  await points.first().hover();
-  await expect(page.locator('.analytics-graph-tooltip')).toHaveText(/Deck [AB] — \d+% ·/);
-
-  await page.getByRole('button', { name: /Older/ }).click();
-  await expect(points).toHaveCount(5);
-  await expect(page.getByRole('button', { name: /Older/ })).toBeDisabled();
-
-  await page.getByRole('button', { name: /Newer/ }).click();
-  await expect(points).toHaveCount(20);
-
-  await page.locator('.analytics-graph-deck').click();
-  await page.locator('.analytics-graph-deck-item', { hasText: 'Deck A' }).click();
-  await expect(points).toHaveCount(13);
-});
-
-test('Insights total tests and average accuracy share one tile', async ({ page }) => {
+test('Insights does not show quiz progress or test totals from leftover results', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('vault-recall:hintDismissed', 'true');
     localStorage.setItem('vault-recall:onboarded', 'true');
@@ -118,13 +76,22 @@ test('Insights total tests and average accuracy share one tile', async ({ page }
     }));
   });
   await page.goto('/#/insights');
-  const tile = page.locator('.analytics-card-combined');
-  await expect(tile).toHaveCount(1);
-  await expect(page.locator('.analytics-kpi-grid .analytics-card')).toHaveCount(1);
-  await expect(tile).toContainText('2');
-  await expect(tile).toContainText('70%');
-  await expect(tile).toContainText('Total Tests Taken');
-  await expect(tile).toContainText('Average Accuracy');
+  await page.evaluate(() => {
+    window.cloudSync = {
+      isAuthenticated: () => true,
+      getTestResults: () => [{
+        test_title: 'Deck A', score_pct: '80',
+        taken_at: '2026-12-01T00:00:00Z', ai_feedback: null
+      }]
+    };
+    window.dispatchEvent(new Event('cloud-hydrated'));
+  });
+  const ws = page.locator('#analytics-workspace');
+  await expect(ws).toContainText('Insights');
+  await expect(ws).not.toContainText('Quiz progress');
+  await expect(ws).not.toContainText('Total Tests Taken');
+  await expect(page.locator('.analytics-graph-card')).toHaveCount(0);
+  await expect(page.locator('.analytics-card-combined')).toHaveCount(0);
 });
 
 test('Insights shows Gemini and Groq token usage', async ({ page }) => {

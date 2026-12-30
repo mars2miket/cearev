@@ -42,88 +42,16 @@
     var container = document.getElementById('analytics-workspace');
     if (!container) return;
 
-    var rawText = (window.getState().notes || {})[RESULTS_KEY] || '';
-    var stats = parseTestResults(rawText);
-
     container.replaceChildren();
 
     var heading = document.createElement('h2');
     heading.className = 'analytics-title';
     heading.textContent = t('dashboard', 'Testing Analysis');
     container.appendChild(heading);
-    var hasGraph = renderProgressGraph(container, rawText);
 
-    if (stats.totalTests === 0) {
-      if (hasGraph) { renderAISection(container); return; }
-      var empty = document.createElement('p');
-      empty.className = 'analytics-empty';
-      empty.textContent = t('analyticsEmpty', 'No analytics test data found. Complete an exam to see dashboard!');
-      container.appendChild(empty);
-      renderAISection(container);
-      return;
-    }
-
-    // ─── KPI Cards ─────────────────────────────────────────────────────────
-    var kpiRow = document.createElement('div');
-    kpiRow.className = 'analytics-kpi-grid';
-
-    // One tile: total tests and average accuracy together (item 11).
-    var kpiCombined = document.createElement('div');
-    kpiCombined.className = 'analytics-card analytics-card-combined';
-    var kpiTestsVal = document.createElement('span');
-    kpiTestsVal.className = 'analytics-val';
-    kpiTestsVal.textContent = stats.totalTests;
-    var kpiTestsLbl = document.createElement('span');
-    kpiTestsLbl.className = 'analytics-lbl';
-    kpiTestsLbl.textContent = t('analyticsTotalTests', 'Total Tests Taken');
-    var kpiAccVal = document.createElement('span');
-    kpiAccVal.className = 'analytics-val';
-    kpiAccVal.textContent = stats.avgAccuracy + '%';
-    var kpiAccLbl = document.createElement('span');
-    kpiAccLbl.className = 'analytics-lbl';
-    kpiAccLbl.textContent = t('analyticsAvgAccuracy', 'Average Accuracy');
-    kpiCombined.appendChild(kpiTestsVal);
-    kpiCombined.appendChild(kpiTestsLbl);
-    kpiCombined.appendChild(kpiAccVal);
-    kpiCombined.appendChild(kpiAccLbl);
-    kpiRow.appendChild(kpiCombined);
-    container.appendChild(kpiRow);
-
-    // ─── Top Missed Items ──────────────────────────────────────────────────
-    var missedTitle = document.createElement('h3');
-    missedTitle.className = 'analytics-sub';
-    missedTitle.textContent = t('analyticsTopMissed', 'Top 5 Missed Items');
-    container.appendChild(missedTitle);
-
-    if (stats.topMissed.length === 0) {
-      var perf = document.createElement('p');
-      perf.className = 'analytics-empty';
-      perf.textContent = t('analyticsPerfect', 'Perfect score! No missed items tracked.');
-      container.appendChild(perf);
-    } else {
-      var list = document.createElement('ul');
-      list.className = 'analytics-missed-list';
-
-      stats.topMissed.forEach(function (item) {
-        var li = document.createElement('li');
-        li.className = 'analytics-missed-item';
-
-        var term = document.createElement('span');
-        term.className = 'analytics-term';
-        term.textContent = item.term;
-
-        var count = document.createElement('span');
-        count.className = 'analytics-badge';
-        count.textContent = item.count + '×';
-
-        li.appendChild(term);
-        li.appendChild(count);
-        list.appendChild(li);
-      });
-
-      container.appendChild(list);
-    }
-
+    // CEAREV cleanup: quiz progress, test totals, and missed items are
+    // Vault Recall study leftovers and no longer render here, even if
+    // old test results remain on this device.
     renderAISection(container);
   }
 

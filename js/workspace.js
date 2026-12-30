@@ -152,7 +152,10 @@
       signedIn = !!(indicator && indicator.classList.contains('signed-in'));
     }
     var mobileReview = document.getElementById('mobile-nav-review');
-    if (mobileReview) mobileReview.hidden = !signedIn;
+    // Mirror the desktop Review badge: when deck review is
+    // unavailable (CEAREV cleanup), mobile Review stays hidden too.
+    var reviewBadge = document.getElementById('pending-review-badge');
+    if (mobileReview) mobileReview.hidden = !(signedIn && reviewBadge && !reviewBadge.hidden);
     // Review badge mirrors the desktop pending count.
     var countEl = document.getElementById('pending-review-count');
     var n = countEl ? (parseInt(countEl.textContent, 10) || 0) : 0;
@@ -160,7 +163,7 @@
       var el = document.getElementById(id);
       if (!el) return;
       el.textContent = String(n);
-      el.hidden = !(signedIn && n > 0);
+      el.hidden = !(signedIn && reviewBadge && !reviewBadge.hidden && n > 0);
     });
   }
 
@@ -186,20 +189,28 @@
         shield.setAttribute('aria-expanded', 'false');
         return;
       }
-      // Audit visibility settles asynchronously (auditor.js grant
-      // check). Refresh it before showing the popup so Audit does
-      // not pop in late or stay missing on a fast open; the timeout
-      // keeps the popup from hanging if that check stalls.
+      // Audit and Review visibility settle asynchronously (auditor.js
+      // grant check, main.js pending-review badge check). Refresh both
+      // before showing the popup so neither pops in late or stays
+      // missing on a fast open; the timeout keeps the popup from
+      // hanging if a check stalls.
       var show = function () {
         syncMobileNav();
         menu.hidden = false;
         menu.classList.add('open');
         shield.setAttribute('aria-expanded', 'true');
       };
+      var checks = [];
       if (typeof window.refreshAuditAccess === 'function') {
+        checks.push(window.refreshAuditAccess());
+      }
+      if (typeof window.refreshPendingReviewBadge === 'function') {
+        checks.push(window.refreshPendingReviewBadge());
+      }
+      if (checks.length) {
         var shown = false;
         var once = function () { if (!shown) { shown = true; show(); } };
-        window.refreshAuditAccess().then(once, once);
+        Promise.all(checks).then(once, once);
         setTimeout(once, 800);
       } else {
         show();
@@ -255,6 +266,9 @@
       var indicator = document.getElementById('account-indicator');
       if (indicator) new MutationObserver(syncMobileNav).observe(indicator,
         { attributes: true, attributeFilter: ['class'] });
+      var reviewBadgeEl = document.getElementById('pending-review-badge');
+      if (reviewBadgeEl) new MutationObserver(syncMobileNav).observe(reviewBadgeEl,
+        { attributes: true, attributeFilter: ['hidden'] });
       var reviewModal = document.getElementById('deck-review-modal');
       if (reviewModal) new MutationObserver(syncMobileNav).observe(reviewModal,
         { attributes: true, attributeFilter: ['class'] });
@@ -291,7 +305,7 @@
       // identifies the account, so the first render and any early
       // toggle use the account key instead of the guest key.
       try {
-        var auth = JSON.parse(localStorage.getItem('vault-recall:supabase-auth') || 'null');
+        var auth = JSON.parse(localStorage.getItem('cearev:supabase-auth') || 'null');
         u = auth && (auth.user || (auth.currentSession && auth.currentSession.user) ||
           (auth.session && auth.session.user));
       } catch (e) { u = null; }
@@ -490,7 +504,7 @@
     if (aiReviewFetching || now - aiReviewFetchedAt < 30000) return;
     var c = window.supabaseClient;
     if (!c || typeof c.rpc !== 'function') return;
-    try { var _auth = JSON.parse(localStorage.getItem('vault-recall:supabase-auth') || 'null'); if (!_auth || !_auth.access_token) return; } catch (e) { return; }
+    try { var _auth = JSON.parse(localStorage.getItem('cearev:supabase-auth') || 'null'); if (!_auth || !_auth.access_token) return; } catch (e) { return; }
     aiReviewFetching = true;
     c.rpc('get_my_ai_deck_review_statuses').then(function (res) {
       aiReviewFetching = false;

@@ -19,7 +19,7 @@ const DECK_ID = '00000000-0000-4000-8000-000000000201';
 
 async function seed(page) {
   await page.addInitScript((user) => {
-    localStorage.setItem('vault-recall:supabase-auth', JSON.stringify({
+    localStorage.setItem('cearev:supabase-auth', JSON.stringify({
       access_token: 'test-access-token',
       refresh_token: 'test-refresh-token',
       token_type: 'bearer',

@@ -25,7 +25,7 @@
   root.setAttribute('data-lang', lang);
   root.setAttribute('lang', lang);
   try {
-    if (localStorage.getItem('vault-recall:supabase-auth')) {
+    if (localStorage.getItem('cearev:supabase-auth')) {
       root.classList.add('cloud-loading');
       // Refresh/deep link into Review: cover the homepage before first
       // paint so it does not flash while sign-in hydration restores the

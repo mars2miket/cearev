@@ -26,7 +26,7 @@ async function seedSession(page) {
       expires_at: Math.floor(Date.now() / 1000) + 3600,
       user,
     };
-    localStorage.setItem('vault-recall:supabase-auth', JSON.stringify(session));
+    localStorage.setItem('cearev:supabase-auth', JSON.stringify(session));
     localStorage.setItem('vault-recall:language', 'EN');
   }, TEST_USER);
 }

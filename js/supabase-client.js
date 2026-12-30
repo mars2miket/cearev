@@ -6,8 +6,8 @@
 (function () {
   'use strict';
 
-  var SUPABASE_URL = 'https://zzwyjyshhdvlrrqthdyp.supabase.co';
-  var SUPABASE_ANON_KEY = 'sb_publishable_y5IkNHO8fXgfspW6eZlEZg_ktVnHbyE';
+  var SUPABASE_URL = 'https://xedpnqdovxjrcaljprsc.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_RnqQskzKLz787TusZA311w_JeszFBk_';
   var TURNSTILE_SITE_KEY = ''; // Optional: Cloudflare Turnstile site key
 
   var config = Object.freeze({
@@ -57,7 +57,7 @@
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,
-        storageKey: 'vault-recall:supabase-auth'
+        storageKey: 'cearev:supabase-auth'
       }
     });
   } else {
