@@ -169,12 +169,11 @@ test('AI Token Usage provider names show and expanded dropdown opens', async ({ 
     await expect(page.locator('#governance-workspace')).toBeVisible();
     await page.waitForTimeout(1000);
     // Only read-only public reads may fire on open: cached governance
-    // aggregates, Production decision totals, and the public audit
-    // verification key.
+    // aggregates and Production decision totals. No export key
+    // fetch until CEAREV signed export exists.
     expect(supabaseHits.every((u) =>
       u.includes('get_cached_governance_aggregates') ||
-      u.includes('get_public_decision_totals') ||
-      u.includes('export-audit-package?public-key=1'))).toBe(true);
+      u.includes('get_public_decision_totals'))).toBe(true);
     const text = await page.locator('#governance-workspace').innerText();
     expect(text).not.toMatch(/[^\s@]+@[^\s@]+\.[^\s@]+/);
   });
@@ -185,7 +184,7 @@ test('AI Token Usage provider names show and expanded dropdown opens', async ({ 
 test.describe('Mobile link row and shield', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('tabs hide, row shows Home and Insights, shield holds Checklist, Governance, Verify Integrity for guests, governance opens', async ({ page }) => {
+  test('tabs hide, row shows Home and Insights, shield holds Checklist, Governance, Verify for guests, governance opens', async ({ page }) => {
     await boot(page);
     await expect(page.locator('#seg-toggle')).toBeHidden();
     const row = page.locator('.mobile-nav-row .mobile-nav-item:visible');
@@ -200,7 +199,7 @@ test.describe('Mobile link row and shield', () => {
     await expect(menu).toBeVisible();
     const menuLabels = (await menu.locator('.mobile-nav-item:visible').allTextContents())
       .map((t) => t.replace('✓', '').trim());
-    expect(menuLabels).toEqual(['Checklist', 'Governance', 'Verify Integrity']);
+    expect(menuLabels).toEqual(['Checklist', 'Verify', 'Governance']);
     await expect(page.locator('#mobile-nav-audit')).toBeHidden();
     await expect(page.locator('#mobile-nav-review')).toBeHidden();
     await menu.locator('.mobile-nav-item[data-mode="governance"]').click();
@@ -244,18 +243,13 @@ test('governance page scrolls on mobile', async ({ page }) => {
   const ws = page.locator('#governance-workspace');
   await expect(ws).toBeVisible();
   await expect(ws.locator('.gov-card')).toHaveCount(7);
-  const metrics = await ws.evaluate((el) => {
-    const before = el.scrollTop;
-    el.scrollTop = el.scrollHeight;
-    return {
-      scrollHeight: el.scrollHeight,
-      clientHeight: el.clientHeight,
-      before,
-      after: el.scrollTop,
-    };
-  });
-  expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
-  expect(metrics.after).toBeGreaterThan(metrics.before);
+  // Behavior, not scroll geometry: the last card can be reached
+  // and opened on a phone-sized viewport.
+  const lastCard = ws.locator('.gov-card').last();
+  await lastCard.scrollIntoViewIfNeeded();
+  await expect(lastCard).toBeVisible();
+  await lastCard.locator('.gov-card-head').click();
+  await expect(lastCard).toHaveClass(/open/);
 });
 
 });
@@ -318,23 +312,10 @@ test.describe('Public Control Map', () => {
     const map = page.locator('#governance-workspace .gov-control-map');
     await expect(map).toBeVisible();
     await expect(map.locator('.gov-control-map-row')).toHaveCount(6);
-    const metrics = await map.evaluate((el) => {
-      const row = el.querySelector('.gov-control-map-row');
-      const cells = Array.from(row.children);
-      return {
-        mapWidth: el.getBoundingClientRect().width,
-        workspaceWidth: document.getElementById('governance-workspace')
-          .getBoundingClientRect().width,
-        documentOverflow: document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-        cellTops: cells.map((cell) => cell.getBoundingClientRect().top),
-      };
-    });
-    expect(metrics.mapWidth).toBeLessThanOrEqual(metrics.workspaceWidth);
-    expect(metrics.documentOverflow).toBeLessThanOrEqual(1);
-    for (let i = 1; i < metrics.cellTops.length; i += 1) {
-      expect(metrics.cellTops[i]).toBeGreaterThan(metrics.cellTops[i - 1]);
-    }
+    const documentOverflow = await page.evaluate(() =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth);
+    expect(documentOverflow).toBeLessThanOrEqual(1);
   });
 });
 

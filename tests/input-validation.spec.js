@@ -129,6 +129,8 @@ async function mockSupabase(page, calls) {
     let result = null;
 
     if (name === 'is_reviewer_invite_admin') result = true;
+    if (name === 'is_admin') result = true;
+    if (name === 'is_auditor' || name === 'is_reviewer') result = false;
     if (name === 'list_assignable_deck_reviewers') result = [REVIEWER];
     if (name === 'list_reviewer_invites') result = [];
     if (name === 'list_unassigned_deck_reviews') {
@@ -196,7 +198,7 @@ test('script and illegal characters in profile names are blocked, valid name sav
   // Wait for cloud hydration (initials replace Guest) so nav.js has
   // attached the account-indicator handler before clicking; on mobile
   // the button is visible in static HTML before boot finishes.
-  await expect(page.locator('#account-indicator')).toHaveText('TU');
+  await expect(page.locator('#account-indicator')).toHaveText('TU · Admin');
   await page.locator('#account-indicator').click();
   await expect(page.locator('#role-modal')).toHaveClass(/visible/);
   await expect(page.locator('#profile-first-name')).toHaveValue('Test');

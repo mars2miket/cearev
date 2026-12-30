@@ -12,64 +12,64 @@
   color-scheme: light;
 
   /* Surfaces */
-  --bg-app:        #eef1f6;
+  --bg-app:        #e9edf2;
   --bg-surface:    #ffffff;
-  --bg-surface-2:  #f8fafc;
+  --bg-surface-2:  #f4f6f9;
   --bg-elevated:   #ffffff;
 
   /* Text */
-  --text-primary:  #1f2430;
-  --text-muted:    #55606f;
+  --text-primary:  #16202e;
+  --text-muted:    #5b6b7d;
 
   /* Borders */
-  --border-color:  #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border-color:  #d7dee8;
+  --border-strong: #b9c9da;
 
   /* Controls */
   --control-bg:     #ffffff;
-  --control-border: #cbd5e1;
+  --control-border: #b9c9da;
 
   /* Scrollbar */
-  --scrollbar-track:       #f1f5f9;
-  --scrollbar-thumb:       #cbd5e1;
-  --scrollbar-thumb-hover: #94a3b8;
+  --scrollbar-track:       #edf0f4;
+  --scrollbar-thumb:       #b9c9da;
+  --scrollbar-thumb-hover: #5b6b7d;
 
   /* Accents */
-  --accent-light: #6d5df0;
-  --accent-mid:   #4f46c8;
-  --accent-deep:  #3730a3;
-  --accent-soft:  rgba(79, 70, 200, 0.10);
-  --accent-glow:  rgba(79, 70, 200, 0.25);
+  --accent-light: #14b8a6;
+  --accent-mid:   #0f766e;
+  --accent-deep:  #12263a;
+  --accent-soft:  rgba(15, 118, 110, 0.10);
+  --accent-glow:  rgba(15, 118, 110, 0.25);
 
   /* Semantic feedback */
-  --state-correct:   #22c55e;
-  --state-incorrect: #ef4444;
-  --state-warning:   #f59e0b;
-  --state-correct-soft:   rgba(34, 197, 94, 0.12);
-  --state-incorrect-soft: rgba(239, 68, 68, 0.12);
-  --state-warning-soft:   rgba(245, 158, 11, 0.15);
+  --state-correct:   #137547;
+  --state-incorrect: #b42318;
+  --state-warning:   #b45309;
+  --state-correct-soft:   #e7f4ec;
+  --state-incorrect-soft: #fdecea;
+  --state-warning-soft:   #fdf3e3;
 
   /* Sync pill (consent pending) */
-  --sync-pill-bg:     #e7e4fb;
-  --sync-pill-text:   #4f46c8;
-  --sync-pill-border: #c9c2f5;
+  --sync-pill-bg:     #e6f4f1;
+  --sync-pill-text:   #0f766e;
+  --sync-pill-border: #99d5cc;
 
   /* Focus ring */
-  --focus-ring: #6366F1;
+  --focus-ring: #0f766e;
 
   /* Raised modal (item 81): settings, profile, help, playback.
      Light stays white, raised above the #eef1f6 page; inputs keep
      the surface-2 inset so they read as fields on the card. */
   --modal-raised-bg: #ffffff;
-  --modal-raised-input-bg: #f8fafc;
-  --modal-raised-border: #cbd5e1;
+  --modal-raised-input-bg: #f4f6f9;
+  --modal-raised-border: #b9c9da;
 
   /* Overlay */
-  --overlay-bg: rgba(15, 23, 42, 0.55);
+  --overlay-bg: rgba(18, 38, 58, 0.55);
 
   /* Shadow */
-  --shadow-popup: 0 8px 24px rgba(0, 0, 0, 0.28);
-  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.35);
+  --shadow-popup: 0 8px 24px rgba(18, 38, 58, 0.18);
+  --shadow-modal: 0 12px 32px rgba(18, 38, 58, 0.14);
 
   /* Layout */
   --sidebar-width: 280px;
@@ -98,60 +98,74 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Violet-tinted (2026-12-21): navy/slate surfaces, borders, and
-     muted text shifted slightly toward the purple buttons/folders,
-     not matching them. Light theme and accents unchanged. */
-  --bg-app:        #131020;
-  --bg-surface:    #232038;
-  --bg-surface-2:  #17142a;
-  --bg-elevated:   #353052;
+  /* CEAREV navy, teal, and slate theme from the checklist template
+     mockup. Page is darkest, cards are lighter, raised surfaces are
+     lighter still. Font is unchanged. */
+  --bg-app:        #0c131d;
+  --bg-surface:    #16202e;
+  --bg-surface-2:  #1b2839;
+  --bg-elevated:   #223146;
 
-  --text-primary:  #e6e2f2;
-  /* Item 72: brighter muted text so labels and secondary text stay
-     readable on the violet dark surfaces. */
-  --text-muted:    #b6b1d4;
+  --text-primary:  #e8eef5;
+  /* Muted slate text stays readable on the navy dark surfaces. */
+  --text-muted:    #9fb0c3;
 
-  --border-color:  #353052;
-  --border-strong: #4d4870;
+  --border-color:  #2a3a4f;
+  --border-strong: #3d5878;
 
-  --control-bg:     #232038;
-  --control-border: #4d4870;
+  --control-bg:     #1b2839;
+  --control-border: #3d5878;
 
-  --scrollbar-track:       #232038;
-  --scrollbar-thumb:       #4d4870;
-  --scrollbar-thumb-hover: #6a6390;
+  --scrollbar-track:       #16202e;
+  --scrollbar-thumb:       #3d5878;
+  --scrollbar-thumb-hover: #5b6b7d;
 
-  --sync-pill-bg:     #312e5e;
-  --sync-pill-text:   #c9c2f5;
-  --sync-pill-border: #4f46c8;
+  --accent-light: #2dd4bf;
+  --accent-mid:   #14b8a6;
+  --accent-deep:  #0f766e;
+  --accent-soft:  rgba(45, 212, 191, 0.12);
+  --accent-glow:  rgba(45, 212, 191, 0.25);
 
-  /* Raised modal (item 81): lighter violet card above the
-     #17142a page; inputs stay #232038 with a #4d4870 border. */
-  --modal-raised-bg: #2d2850;
-  --modal-raised-input-bg: #232038;
-  --modal-raised-border: #4d4870;
+  --state-correct:   #6ce9a6;
+  --state-incorrect: #fda29b;
+  --state-warning:   #fbbf24;
+  --state-correct-soft:   #123324;
+  --state-incorrect-soft: #3d1a16;
+  --state-warning-soft:   #3a2c10;
 
-  --overlay-bg: rgba(23, 18, 43, 0.65);
+  --focus-ring: #2dd4bf;
+
+  --sync-pill-bg:     #12332f;
+  --sync-pill-text:   #7ee2c0;
+  --sync-pill-border: #2c6b54;
+
+  /* Raised modal: lighter navy card above the page; inputs use
+     the card surface with a slate border. */
+  --modal-raised-bg: #1b2839;
+  --modal-raised-input-bg: #16202e;
+  --modal-raised-border: #3d5878;
+
+  --overlay-bg: rgba(10, 24, 38, 0.65);
 }
 
 
 /* Homepage (2026-12-25): hero blend, review panel, step lights. */
 :root,
 [data-theme="light"] {
-  --home-hero-glow: rgba(148, 152, 170, 0.35);
+  --home-hero-glow: rgba(15, 118, 110, 0.18);
   --home-panel-bg: var(--bg-surface);
-  --home-panel-shadow: 0 10px 30px rgba(31, 36, 48, 0.10);
-  --home-step-red: #dc2626;
-  --home-step-yellow: #d97706;
-  --home-step-green: #15803d;
+  --home-panel-shadow: 0 12px 32px rgba(18, 38, 58, 0.14);
+  --home-step-red: #b42318;
+  --home-step-yellow: #b45309;
+  --home-step-green: #137547;
 }
 [data-theme="dark"] {
-  --home-hero-glow: rgba(109, 93, 246, 0.28);
-  --home-panel-bg: #2d2850;
+  --home-hero-glow: rgba(45, 212, 191, 0.18);
+  --home-panel-bg: #16202e;
   --home-panel-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-  --home-step-red: #f87171;
+  --home-step-red: #fda29b;
   --home-step-yellow: #fbbf24;
-  --home-step-green: #4ade80;
+  --home-step-green: #6ce9a6;
 }
 
 /* Shared content padding for Review, Insights, AI Gov, and Audit. */

@@ -68,7 +68,7 @@
         selectedVoiceName: window.storage.get('voiceName', null),
         examMode: window.storage.get('examMode', 'choice'),
         examReverse: window.storage.get('examReverse', false),
-        viewMode: (['home','analytics','governance','audit','privacy'].indexOf(window.storage.get('viewMode', 'home')) !== -1 && window.location.hash !== '#/decks' && window.location.hash !== '#/notes') ? window.storage.get('viewMode', 'home') : 'home',
+        viewMode: (['home','checklist','evidence','verify','analytics','governance','audit','privacy'].indexOf(window.storage.get('viewMode', 'home')) !== -1 && window.location.hash !== '#/decks' && window.location.hash !== '#/notes') ? window.storage.get('viewMode', 'home') : 'home',
         sidebarOpen: window.storage.get('sidebarOpen', window.innerWidth > 700)
       };
       window.setState(saved);
@@ -779,7 +779,9 @@ document.addEventListener('click', function (e) {
   function renderReviewBreadcrumbs(view) {
     var nav = document.getElementById('deck-review-breadcrumbs');
     if (!nav) return;
-    nav.setAttribute('aria-label', t('breadcrumbLabel', 'Breadcrumb'));
+    nav.setAttribute('aria-label',
+      t('drReviewBtn', 'Review') + ' ' +
+      t('breadcrumbLabel', 'Breadcrumb').toLowerCase());
     var home = ['home', 'breadcrumbHome', 'Home'];
     var review = ['main', 'drReviewBtn', 'Review'];
     var admin = ['admin', 'drReviewAdmin', 'Admin actions'];
@@ -2277,7 +2279,7 @@ document.addEventListener('click', function (e) {
     lists: ['decks', 'Decks'], notes: ['notes', 'Notes'],
     analytics: ['dashboard', 'Insights'], governance: ['aiGovernance', 'Governance'],
     audit: ['auditNav', 'Audit'],
-    privacy: ['privacyPolicy', 'Privacy Policy']
+    checklist: ['checklistNav', 'Checklist'], evidence: [null, 'Evidence'], verify: ['verifyIntegrityNav', 'Verify'], privacy: ['privacyPolicy', 'Privacy Policy']
   };
   // Main views live in the hash too, same pattern as Review and AI
   // Governance: clicking Decks, Notes, or Insights appends #/decks,
@@ -2287,12 +2289,12 @@ document.addEventListener('click', function (e) {
   var HASH_BY_MODE = {
     home: '#/home',
     lists: '#/decks', notes: '#/notes',
-    analytics: '#/insights', governance: '#/ai-governance', audit: '#/audit', privacy: '#/privacy-policy'
+    checklist: '#/checklist', evidence: '#/evidence', verify: '#/verify', analytics: '#/insights', governance: '#/ai-governance', audit: '#/audit', privacy: '#/privacy-policy'
   };
   var MODE_BY_HASH = {
     '#/home': 'home',
     '#/decks': 'lists', '#/notes': 'notes',
-    '#/insights': 'analytics', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy'
+    '#/checklist': 'checklist', '#/evidence': 'evidence', '#/evidence/records': 'evidence', '#/verify': 'verify', '#/insights': 'analytics', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy'
   };
   function reviewOpen() {
     var modal = document.getElementById('deck-review-modal');
@@ -2385,9 +2387,10 @@ document.addEventListener('click', function (e) {
     if (btn) btn.click();
     else if (window.setState) window.setState({ viewMode: mode });
   }
-  function render(nav, crumbs) {
+  function render(nav, crumbs, label) {
     if (!nav) return;
-    nav.setAttribute('aria-label', t('breadcrumbLabel', 'Breadcrumb'));
+    nav.setAttribute('aria-label',
+      label || t('breadcrumbLabel', 'Breadcrumb'));
     nav.replaceChildren();
     crumbs.forEach(function (crumb, i) {
       if (i) {
@@ -2431,7 +2434,8 @@ document.addEventListener('click', function (e) {
           goHome();
         } },
       { label: t('settingsTitle', 'Settings'), mode: 'settings', onClick: function () {} }
-    ]);
+    ], t('settingsTitle', 'Settings') + ' ' +
+      t('breadcrumbLabel', 'Breadcrumb').toLowerCase());
   }
   renderApp();
   applyMainHash();

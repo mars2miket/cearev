@@ -22,12 +22,12 @@
               color var(--dur-slow) var(--ease),
               border-color var(--dur-slow) var(--ease);
 }
-.icon-btn:hover  { transform: scale(1.08); border-color: #6366F1; color: #6366F1; }
+.icon-btn:hover  { transform: scale(1.08); border-color: #0f766e; color: #0f766e; }
 .icon-btn:active { transform: scale(0.95); }
 
 .account-btn:hover {
-  border-color: #6366F1;
-  color: #6366F1;
+  border-color: #0f766e;
+  color: #0f766e;
 }
 
 #sidebar-toggle:hover,
@@ -984,8 +984,8 @@ input:focus {
 }
 .modal-btn:hover {
   background: var(--bg-surface-2);
-  border-color: #6366F1;
-  color: #6366F1;
+  border-color: #0f766e;
+  color: #0f766e;
 }
 .modal-btn.confirm {
   background: linear-gradient(135deg, var(--accent-light), var(--accent-mid) 60%, var(--accent-deep));
@@ -1105,7 +1105,7 @@ input:focus {
   width: 0;
   height: 3px;
   border-radius: 3px;
-  background: #8b7cff;
+  background: var(--accent-light);
   opacity: 0;
   pointer-events: none;
 }
@@ -1121,7 +1121,7 @@ input:focus {
   width: 100%;
   height: 3px;
   border-radius: 3px;
-  background: #8b7cff;
+  background: var(--accent-light);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.35s ease;
@@ -1339,7 +1339,7 @@ input:focus {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #6366F1; /* Indigo color for both icon and text */
+  color: #0f766e; /* Indigo color for both icon and text */
   white-space: nowrap; /* Prevent wrapping */
 }
 
@@ -1365,8 +1365,8 @@ input:focus {
 }
 
 .role-opt:hover, .role-opt.active {
-  border-color: #6366F1;
-  color: #6366F1;
+  border-color: #0f766e;
+  color: #0f766e;
 }
 
 /* ==========================================================================
@@ -2031,13 +2031,13 @@ button.deck-review-row { cursor: pointer; }
 
 .library-folder-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.library-folder-tools #library-folder-filter{grid-column:1/-1;width:100%}.library-folder-tools button{width:100%;overflow:hidden;text-overflow:ellipsis}.library-bulk-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.library-bulk-tools select{grid-column:1/-1;width:100%}.library-bulk-tools button{width:100%}
 
-#library-sort,#library-sort-dir{display:none!important}.library-folder-list,.library-move-choices{display:grid;gap:6px;margin:10px 0}.library-folder-row{width:100%;text-align:left;padding:10px;border:0;border-radius:10px;background:transparent;color:inherit;cursor:pointer}.library-folder-row.active{background:rgba(99,102,241,.18);font-weight:700}.library-folder-tools{display:block}.library-folder-tools #library-new-folder,.library-folder-tools #library-select-mode{width:auto;margin:4px 6px 4px 0}
+#library-sort,#library-sort-dir{display:none!important}.library-folder-list,.library-move-choices{display:grid;gap:6px;margin:10px 0}.library-folder-row{width:100%;text-align:left;padding:10px;border:0;border-radius:10px;background:transparent;color:inherit;cursor:pointer}.library-folder-row.active{background:rgba(15,118,110,.18);font-weight:700}.library-folder-tools{display:block}.library-folder-tools #library-new-folder,.library-folder-tools #library-select-mode{width:auto;margin:4px 6px 4px 0}
 
 #library-new-folder{display:none!important}.library-all-row{display:flex;align-items:center;gap:8px}.library-all-row .library-folder-row{flex:1}.library-add-folder{border:0;background:transparent;font-size:18px;cursor:pointer;padding:6px}
 
 .library-all-row .library-folder-row{background:transparent!important;border:0!important;min-width:0;overflow:visible}.library-folder-icon{position:relative;display:inline-block;font-size:26px;line-height:1}.library-folder-plus{position:absolute;right:-2px;bottom:-3px;font-size:15px;font-weight:800;background:var(--surface,#fff);border-radius:50%;width:15px;height:15px;display:grid;place-items:center}.library-folder-list #library-search{width:100%;margin:8px 0}.library-bulk-tools{display:block}.library-bulk-tools[hidden]{display:none}.library-move-choices{border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:10px;margin:10px 0}.library-move-heading{font-weight:700;margin-bottom:6px}.library-move-cancel{opacity:.75}#library-bulk-move{width:100%;padding:10px;border-radius:10px;margin:8px 0}
 
-.library-folder-heading{font-weight:800;padding:11px;border-radius:10px;background:rgba(99,102,241,.16);margin-bottom:8px}.library-folder-tools #library-search{width:100%;margin:8px 0}
+.library-folder-heading{font-weight:800;padding:11px;border-radius:10px;background:rgba(15,118,110,.16);margin-bottom:8px}.library-folder-tools #library-search{width:100%;margin:8px 0}
 
 .library-item-indented{padding-left:28px}
 
@@ -2236,7 +2236,7 @@ button.deck-review-row { cursor: pointer; }
 #governance-workspace { margin-top: 0.35rem; }
 .gov-top { align-items: center; margin-bottom: 0.85rem; }
 .gov-title { margin: 0; }
-.gov-refresh-btn { background: linear-gradient(135deg, #6366f1, #4f46e5 60%, #4338ca); }
+.gov-refresh-btn { background: linear-gradient(135deg, #0f766e, #4f46e5 60%, #4338ca); }
 .gov-refresh-wrap { gap: 6px; }
 
 /* AI deck-review badges (slice 2) */
@@ -2266,7 +2266,7 @@ button.deck-review-row { cursor: pointer; }
 .folder-modal h3{color:var(--text-primary)}
 .folder-modal-input{background:var(--control-bg,var(--bg-surface-2));color:var(--text-primary);border:1px solid var(--control-border,var(--border-color))}
 .folder-modal-actions button{background:var(--control-bg,var(--bg-surface-2));color:var(--text-primary);border:1px solid var(--control-border,var(--border-color));cursor:pointer}
-.folder-modal-actions button:hover{border-color:#6366F1;color:#6366F1}
+.folder-modal-actions button:hover{border-color:#0f766e;color:#0f766e}
 [data-theme="dark"] .library-add-folder{color:var(--text-primary)}
 [data-theme="dark"] .library-folder-plus{color:var(--text-primary)}
 .library-folder-svg path{stroke:currentColor}
@@ -2279,15 +2279,15 @@ button.deck-review-row { cursor: pointer; }
    summary container, submit progress, back hover, dark status contrast. */
 /* Item 36: purple status text was blending into the dark background. */
 .deck-review-status{font-weight:600}
-[data-theme="dark"] .deck-review-status{color:#c4b5fd}
+[data-theme="dark"] .deck-review-status{color:#2dd4bf}
 [data-theme="dark"] .deck-review-status.is-error{color:#fca5a5}
 /* Items 41/43: headings no longer sit right up against Back. */
 .deck-review-subhead{margin-top:16px}
 #deck-review-detail .deck-review-summary{margin-top:16px}
 /* Item 46: Back gets the same purple outline hover as Close. */
-.deck-review-back:hover{background:var(--bg-surface-2);border-color:#6366F1;color:#6366F1}
-[data-theme="dark"] .deck-review-back:hover{border-color:#a5b4fc;color:#a5b4fc}
-.deck-review-back:focus-visible{outline:2px solid #6366F1;outline-offset:2px}
+.deck-review-back:hover{background:var(--bg-surface-2);border-color:#0f766e;color:#0f766e}
+[data-theme="dark"] .deck-review-back:hover{border-color:#2dd4bf;color:#2dd4bf}
+.deck-review-back:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
 /* Items 38/40/41/42: one summary container at the top of detail. */
 .deck-review-summary{border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface);padding:14px 16px;margin-bottom:12px;display:grid;gap:4px}
 .deck-review-summary p{margin:0}
@@ -2299,9 +2299,9 @@ button.deck-review-row { cursor: pointer; }
 .deck-review-progress li{display:flex;align-items:center;gap:10px;color:var(--text-muted)}
 .deck-review-progress-mark{flex:none;width:20px;height:20px;border-radius:999px;border:2px solid var(--border-color);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 .deck-review-progress li.is-active{color:var(--text-primary);font-weight:600}
-.deck-review-progress li.is-active .deck-review-progress-mark{border-color:#6366F1;animation:deck-review-pulse 1s ease-in-out infinite}
+.deck-review-progress li.is-active .deck-review-progress-mark{border-color:#0f766e;animation:deck-review-pulse 1s ease-in-out infinite}
 .deck-review-progress li.is-done{color:var(--text-primary)}
-.deck-review-progress li.is-done .deck-review-progress-mark{border-color:#6366F1;background:#6366F1;color:#fff}
+.deck-review-progress li.is-done .deck-review-progress-mark{border-color:#0f766e;background:#0f766e;color:#fff}
 .deck-review-progress li.is-done .deck-review-progress-mark::after{content:"✓"}
 .deck-review-progress li.is-error{color:var(--state-incorrect,#b42318)}
 .deck-review-progress li.is-error .deck-review-progress-mark{border-color:var(--state-incorrect,#b42318)}
@@ -2350,7 +2350,7 @@ button.deck-review-row { cursor: pointer; }
 
 /* Breadcrumbs: where you are, each crumb clickable to that level. */
 .breadcrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px 16px;font-size:.9em}
-.breadcrumb-crumb{background:none;border:none;padding:2px 4px;color:var(--accent-mid,#7c6cf0);cursor:pointer;font:inherit;border-radius:4px}
+.breadcrumb-crumb{background:none;border:none;padding:2px 4px;color:var(--accent-mid,#0f766e);cursor:pointer;font:inherit;border-radius:4px}
 .breadcrumb-crumb:hover{text-decoration:underline}
 .breadcrumb-crumb[aria-current="page"]{color:var(--text-primary);font-weight:600;cursor:default;text-decoration:none}
 .breadcrumb-sep{color:var(--text-muted)}
@@ -2361,8 +2361,8 @@ button.deck-review-row { cursor: pointer; }
    fill a clear step lighter than the page/sheet behind it, primary
    stays purple. Text/icon buttons (crumbs, tabs, playback, library
    rows, flashcard) keep their transparent fill but share the hover. */
-:root{--btn-hover-outline:#6366F1;--btn-secondary-bg:color-mix(in srgb,var(--bg-surface) 86%,#6366F1)}
-[data-theme="dark"]{--btn-hover-outline:#a5b4fc;--btn-secondary-bg:color-mix(in srgb,var(--bg-surface) 78%,#fff)}
+:root{--btn-hover-outline:#0f766e;--btn-secondary-bg:color-mix(in srgb,var(--bg-surface) 86%,#0f766e)}
+[data-theme="dark"]{--btn-hover-outline:#2dd4bf;--btn-secondary-bg:color-mix(in srgb,var(--bg-surface) 78%,#fff)}
 /* Hover outline only on button-looking items (2026-12-21): real
    buttons keep it; top nav, breadcrumbs, left nav (except playback),
    and governance tiles do not. */
@@ -2397,7 +2397,7 @@ button.deck-review-row { cursor: pointer; }
   color:#fff;border:1px solid transparent}
 /* Breadcrumb crumbs: brighter purple in dark mode so Vault Recall and
    Review do not blend into the page. */
-[data-theme="dark"] .breadcrumb-crumb{color:#c4b5fd}
+[data-theme="dark"] .breadcrumb-crumb{color:#2dd4bf}
 [data-theme="dark"] .breadcrumb-crumb[aria-current="page"]{color:var(--text-primary)}
 
 /* Insights graph: cap width so wide screens do not stretch it. */
@@ -2468,7 +2468,7 @@ body.review-open #m-speed-popup{display:none!important}
    separation only, colors carry no meaning). Scoped to the detail
    screen so list rows elsewhere are unchanged. */
 #deck-review-detail .deck-review-summary{background:var(--bg-surface);background:color-mix(in srgb,var(--bg-surface) 88%,#fff)}
-#deck-review-detail .deck-review-preview{background:var(--bg-surface);background:color-mix(in srgb,var(--bg-surface) 84%,#fff);border-left:4px solid #6d7cff}
+#deck-review-detail .deck-review-preview{background:var(--bg-surface);background:color-mix(in srgb,var(--bg-surface) 84%,#fff);border-left:4px solid #0f766e}
 #deck-review-detail .deck-review-preview:nth-child(even){border-left-color:#14a085}
 /* Flagged keeps its orange warning border over the accent. */
 #deck-review-detail .deck-review-preview.is-flagged{border:2px solid #f97316;outline:2px solid rgba(249,115,22,.25)}
@@ -2491,7 +2491,7 @@ body.review-open #m-speed-popup{display:none!important}
 /* Light theme: --bg-surface is white, so mixing toward white left
    rows white on the white group box. Tint toward the accent instead.
    Dark theme keeps the lighter-than-group mix. */
-#deck-review-assigned .deck-review-row{background:var(--bg-surface);background:color-mix(in srgb,var(--bg-surface) 93%,#6d7cff);border-left:4px solid #6d7cff}
+#deck-review-assigned .deck-review-row{background:var(--bg-surface);background:color-mix(in srgb,var(--bg-surface) 93%,#0f766e);border-left:4px solid #0f766e}
 [data-theme="dark"] #deck-review-assigned .deck-review-row{background:color-mix(in srgb,var(--bg-surface) 78%,#fff)}
 #deck-review-assigned .deck-review-row:nth-child(even){border-left-color:#14a085}
 #deck-review-assigned .deck-review-row:hover{outline:none!important;box-shadow:none!important}
@@ -2503,7 +2503,7 @@ body.review-open #m-speed-popup{display:none!important}
 
 /* Folder polish (2026-12-21): tighter rows, purple folders,
    shadow under Organize row only. */
-.library-select-row{padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--border-color);box-shadow:0 6px 8px -6px rgba(90,61,240,.35)}
+.library-select-row{padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--border-color);box-shadow:0 6px 8px -6px rgba(15,118,110,.35)}
 .library-folder-heading{gap:3px;padding:4px 4px}
 .library-folder-triangle{width:9px}
 .library-folder-list{gap:2px}
@@ -2522,15 +2522,15 @@ body.review-open #m-speed-popup{display:none!important}
    the violet palette are unchanged. */
 [data-theme="dark"] #deck-review-modal .deck-review-group,
 [data-theme="dark"] #deck-review-modal .deck-review-submit-box,
-[data-theme="dark"] #deck-review-modal .deck-review-invite-box{background:#2a2645;border-color:#4d4870}
+[data-theme="dark"] #deck-review-modal .deck-review-invite-box{background:#1b2839;border-color:#3d5878}
 [data-theme="dark"] #deck-review-modal .deck-review-group .deck-review-row{background:#332e55}
 [data-theme="dark"] #deck-review-assigned .deck-review-row{background:#38325e}
 [data-theme="dark"] #deck-review-modal .ctrl-input,
-[data-theme="dark"] #deck-review-modal .ctrl-select{background:#17142a;color:#f2effc;border-color:#655e8f}
+[data-theme="dark"] #deck-review-modal .ctrl-select{background:#0c131d;color:#e8eef5;border-color:#3d5878}
 [data-theme="dark"] #deck-review-modal .ctrl-input::placeholder{color:#bdb7da;opacity:1}
-[data-theme="dark"] #deck-review-modal .ctrl-label{color:#ddd8f2;font-weight:600}
+[data-theme="dark"] #deck-review-modal .ctrl-label{color:#e8eef5;font-weight:600}
 [data-theme="dark"] #deck-review-modal .deck-review-muted,
-[data-theme="dark"] #deck-review-intro{color:#c6c1e0}
+[data-theme="dark"] #deck-review-intro{color:#9fb0c3}
 #deck-review-intro{color:var(--text-muted)}
 /* Read-only admin controls for non-admins look disabled, not broken. */
 #deck-review-modal button:disabled,
@@ -2642,10 +2642,10 @@ a.library-item-main{text-decoration:none;font-family:inherit}
 #governance-workspace::before,#analytics-workspace::before{
   content:"";position:sticky;top:0;display:block;height:14px;
   margin-bottom:-14px;z-index:3;pointer-events:none;
-  background:linear-gradient(to bottom,rgba(90,61,240,.28),rgba(90,61,240,0))}
+  background:linear-gradient(to bottom,rgba(15,118,110,.28),rgba(15,118,110,0))}
 [data-theme="dark"] #governance-workspace::before,
 [data-theme="dark"] #analytics-workspace::before{
-  background:linear-gradient(to bottom,rgba(90,61,240,.5),rgba(90,61,240,0))}
+  background:linear-gradient(to bottom,rgba(15,118,110,.5),rgba(15,118,110,0))}
 /* Type-name delete: the confirm input sits above the actions. */
 #confirm-modal-input{width:100%;box-sizing:border-box;margin:0 0 12px}
 #confirm-modal-ok:disabled{opacity:.45;cursor:not-allowed}
@@ -2695,7 +2695,7 @@ a.library-item-main{text-decoration:none;font-family:inherit}
    title and content down. The list padding still lets the bottom
    deck or note scroll clear of the playback bar when open. */
 .library-move-dest{display:flex;align-items:center;gap:8px}
-.library-move-dest .library-folder-svg{color:#6d5df6;flex:0 0 auto}
+.library-move-dest .library-folder-svg{color:#14b8a6;flex:0 0 auto}
 @media (max-width:700px){
   .library-list{padding-bottom:96px}
   #library-sidebar.library-collapsed{padding-bottom:0}
@@ -2738,14 +2738,14 @@ a.library-item-main{text-decoration:none;font-family:inherit}
 /* Public Control Map: full-width proof above the governance tiles.
    Compass artwork fades in from the right like the other tile art, and
    type reuses the governance label/detail scale. */
-.gov-control-map{position:relative;overflow:hidden;margin:0 0 1rem;padding:1.25rem;border:1px solid rgba(109,93,246,.35);border-radius:16px;background-color:#f8f7ff;background-image:linear-gradient(90deg,rgba(255,255,255,.98),rgba(255,255,255,.93) 55%,rgba(255,255,255,.68) 82%,rgba(255,255,255,.42)),url('../assets/gov-control-map.webp');background-size:cover;background-position:center right;color:#241b3a;box-shadow:0 10px 28px rgba(76,55,160,.12);box-sizing:border-box}
+.gov-control-map{position:relative;overflow:hidden;margin:0 0 1rem;padding:1.25rem;border:1px solid rgba(45,212,191,.35);border-radius:16px;background-color:#f8f7ff;background-image:linear-gradient(90deg,rgba(255,255,255,.98),rgba(255,255,255,.93) 55%,rgba(255,255,255,.68) 82%,rgba(255,255,255,.42)),url('../assets/gov-control-map.webp');background-size:cover;background-position:center right;color:#241b3a;box-shadow:0 10px 28px rgba(76,55,160,.12);box-sizing:border-box}
 .gov-control-map-intro{margin-bottom:1rem}
 .gov-control-map-intro-text{min-width:0;max-width:72%}
 .gov-control-map-title{margin:0;font-size:.8rem;font-weight:700;line-height:1.5;letter-spacing:.05em;text-transform:uppercase;color:#5a5078}
 .gov-control-map-subtitle{margin:.45rem 0 0;color:#4a4066;font-size:.95rem;line-height:1.5}
 .gov-control-map-table-wrap{overflow-x:auto}
 .gov-control-map-table{width:100%;border-collapse:collapse;font-size:.95rem;line-height:1.5}
-.gov-control-map-table th,.gov-control-map-table td{padding:.72rem .65rem;border-top:1px solid rgba(109,93,246,.2);text-align:left;vertical-align:top}
+.gov-control-map-table th,.gov-control-map-table td{padding:.72rem .65rem;border-top:1px solid rgba(45,212,191,.2);text-align:left;vertical-align:top}
 .gov-control-map-table thead th{border-top:0;color:#5a5078;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .gov-control-map-table tbody th{font-weight:750;color:#241b3a}
 .gov-control-map-table td{color:#443a61}
@@ -2753,7 +2753,7 @@ a.library-item-main{text-decoration:none;font-family:inherit}
 .gov-control-map-status-live{background:#dcfce7;color:#166534}
 .gov-control-map-status-testing{background:#fef3c7;color:#92400e}
 .gov-control-map-status-verifying{background:#ffedd5;color:#9a3412}
-.gov-control-map-status-verified{background:#e0e7ff;color:#3730a3}
+.gov-control-map-status-verified{background:#e0e7ff;color:#12263a}
 
 /* Consolidated library New action: one button, context menu. */
 .library-new-action-wrap{position:relative;flex:0 0 auto;margin-left:auto}
@@ -2761,7 +2761,7 @@ a.library-item-main{text-decoration:none;font-family:inherit}
 .library-new-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:180px;padding:6px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface-2,#fff);box-shadow:0 14px 36px rgba(0,0,0,.18)}
 .library-new-menu[hidden]{display:none}
 .library-new-menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;cursor:pointer;font-size:.92em;white-space:nowrap}
-.library-new-menu button:hover,.library-new-menu button:focus-visible{background:rgba(99,102,241,.16);outline:none}
+.library-new-menu button:hover,.library-new-menu button:focus-visible{background:rgba(15,118,110,.16);outline:none}
 /* AI Governance: cap and center the whole section on desktop so the
    control map and tiles do not stretch across wide monitors.
    Mobile keeps its existing full-width layout. */
@@ -2781,7 +2781,7 @@ a.library-item-main{text-decoration:none;font-family:inherit}
 [data-theme="dark"] .deck-review-status-text-changes_requested{color:#fcd34d}
 [data-theme="dark"] .deck-review-status-removed_from_queue .deck-review-group-head,
 [data-theme="dark"] #deck-review-detail .deck-review-status-removed-from-queue,
-[data-theme="dark"] .deck-review-status-text-removed_from_queue{color:#c4b5fd}
+[data-theme="dark"] .deck-review-status-text-removed_from_queue{color:#2dd4bf}
 .deck-review-override .deck-review-group-head{margin:0}
 
 /* Override/sign-out/popup bundle (2026-12-24).
@@ -2838,12 +2838,12 @@ a.library-item-main{text-decoration:none;font-family:inherit}
 .decision-log-load-more[hidden]{display:none}
 @media (max-width:700px){.decision-log-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.decision-log-controls{grid-template-columns:1fr}}
 .access-matrix th{background:#332a5e;color:#fff}
-.access-matrix td{background:#443a78;color:#f7f4ff}
-.access-matrix th,.access-matrix td{border-color:#655e8f}
-[data-theme="dark"] .mobile-nav-menu{background:#443a78;border-color:#7b6fc0;color:#f7f4ff;box-shadow:0 14px 36px rgba(0,0,0,.45)}
-[data-theme="dark"] .mobile-nav-item{color:#f7f4ff;border-bottom-color:#655e8f}
+.access-matrix td{background:#1b2839;color:#e8eef5}
+.access-matrix th,.access-matrix td{border-color:#3d5878}
+[data-theme="dark"] .mobile-nav-menu{background:#1b2839;border-color:#3d5878;color:#e8eef5;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+[data-theme="dark"] .mobile-nav-item{color:#e8eef5;border-bottom-color:#3d5878}
 [data-theme="dark"] .mobile-nav-item:hover,[data-theme="dark"] .mobile-nav-item:focus-visible{background:#55498f;outline:none}
-[data-theme="dark"] .mobile-nav-item.active{color:#ddd6fe}
+[data-theme="dark"] .mobile-nav-item.active{color:#e6f4f1}
 /* Audit export + decision-log button arrow stays on one line */
 #deck-review-decision-log-section .mgmt-btn{white-space:nowrap}
 .decision-log-export-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
@@ -2858,14 +2858,14 @@ a.library-item-main{text-decoration:none;font-family:inherit}
    governance layout is unchanged below 701px. */
 [data-view-mode="audit"] #audit-workspace{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;width:min(1100px,100%);max-width:1100px;margin-left:auto;margin-right:auto;align-self:center;box-sizing:border-box;padding:0 4px 24px}
 .audit-head{position:relative;margin-top:.35rem}
-.audit-readonly-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--accent,#4f46c8);color:#fff;font-size:.8rem;font-weight:700}
+.audit-readonly-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--accent,#0f766e);color:#fff;font-size:.8rem;font-weight:700}
 .audit-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
 .audit-field{display:grid;gap:4px;font-weight:600;color:var(--text-primary)}
 .audit-export-row,.audit-access-actions,.audit-disabled-actions{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .audit-layout{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:16px;align-items:start}
 .audit-list{display:grid;gap:8px}
 .audit-record{display:grid;gap:2px;text-align:left;padding:12px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface-2);color:var(--text-primary);cursor:pointer}
-.audit-record.is-selected{outline:2px solid var(--accent,#4f46c8)}
+.audit-record.is-selected{outline:2px solid var(--accent,#0f766e)}
 .audit-detail{padding:16px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-surface-2);color:var(--text-primary);overflow-wrap:anywhere}
 .audit-detail-row{display:grid;grid-template-columns:180px minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid var(--border-color)}
 .audit-detail-label{font-weight:700;color:var(--text-muted)}
@@ -3084,7 +3084,7 @@ a.library-item-main{text-decoration:none;font-family:inherit}
 .mobile-nav-link.active{color:var(--text-primary);font-weight:700}
 .mobile-nav-link.active::after,.mobile-nav-shield.active::after{
   content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
-  border-radius:3px;background:#8b7cff}
+  border-radius:3px;background:var(--accent-light)}
 .mobile-nav-divider{flex:0 0 auto;width:1px;height:18px;background:var(--border-strong)}
 .mobile-nav-shield{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
@@ -3093,7 +3093,7 @@ a.library-item-main{text-decoration:none;font-family:inherit}
 .mobile-nav-shield.active{color:var(--text-primary)}
 .mobile-nav-review-badge{
   position:absolute;top:0;right:-2px;min-width:1.3em;padding:0 .3em;
-  border-radius:999px;background:var(--accent-mid,#4f46c8);color:#fff;
+  border-radius:999px;background:var(--accent-mid,#0f766e);color:#fff;
   font-size:10px;font-weight:700;line-height:1.5;text-align:center}
 .mobile-nav-review-badge[hidden]{display:none}
 /* Shield popup matches the other popups (library +New, playback):
@@ -3112,13 +3112,13 @@ a.library-item-main{text-decoration:none;font-family:inherit}
   text-decoration:none;cursor:pointer}
 .mobile-nav-menu-item[hidden]{display:none}
 .mobile-nav-menu-item:hover,.mobile-nav-menu-item:focus-visible{
-  background:rgba(99,102,241,.16);outline:none}
+  background:rgba(15,118,110,.16);outline:none}
 .mobile-nav-menu-item.active{font-weight:700;color:var(--text-primary)}
 .mobile-nav-check{margin-left:auto;visibility:hidden;color:var(--accent-mid)}
 .mobile-nav-menu-item.active .mobile-nav-check{visibility:visible}
 .mobile-nav-review-count{
   min-width:1.4em;padding:0 .35em;border-radius:999px;
-  background:var(--accent-mid,#4f46c8);color:#fff;font-size:11px;
+  background:var(--accent-mid,#0f766e);color:#fff;font-size:11px;
   font-weight:700;text-align:center}
 .mobile-nav-review-count[hidden]{display:none}
 [data-theme="dark"] .mobile-nav-menu{
@@ -3136,3 +3136,123 @@ a.library-item-main{text-decoration:none;font-family:inherit}
    below the scrolling homepage content. */
 [data-view-mode="home"] .input-workspace{padding-bottom:0}
 [data-view-mode="home"] .workspace-footer-link{margin-top:0;padding:18px clamp(20px,5vw,72px) 20px}
+
+.account-indicator.signed-in{background:var(--bg-surface-2);border:1px solid var(--border-color);border-radius:999px;padding:7px 12px;color:var(--text-primary);text-decoration:none}
+
+.route-workspace{display:none}
+[data-view-mode="checklist"] #checklist-workspace,[data-view-mode="evidence"] #evidence-workspace,[data-view-mode="verify"] #verify-workspace{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;width:min(880px,100%);margin-inline:auto;padding:24px 20px 48px;box-sizing:border-box}
+[data-view-mode="checklist"] .library-sidebar,[data-view-mode="evidence"] .library-sidebar,[data-view-mode="verify"] .library-sidebar{display:none!important}
+.route-workspace h1{font-size:28px;margin:0 0 12px}.route-workspace .card,#evidence-submit-form,.evidence-card{background:var(--bg-surface);border:1px solid var(--border-color);border-radius:14px;padding:20px;margin:16px 0}
+.route-workspace label{display:block;margin:14px 0 6px;font-weight:600}.route-workspace input,.route-workspace select,.route-workspace textarea{width:100%;box-sizing:border-box;padding:10px 12px;background:var(--control-bg);color:var(--text-primary);border:1px solid var(--control-border);border-radius:10px}
+.route-workspace .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.route-workspace .full{grid-column:1/-1}
+.evidence-purpose{color:var(--text-muted);line-height:1.5}.evidence-counts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.evidence-pill{background:var(--bg-surface-2);border:1px solid var(--border-color);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600}
+.evidence-links{display:flex;gap:22px;border-bottom:1px solid var(--border-color);padding-bottom:10px}.evidence-links a{color:var(--text-muted);font-weight:600;text-decoration:none;padding-bottom:7px}.evidence-links a.active{color:var(--text-primary);font-weight:700;border-bottom:3px solid var(--accent-mid)}
+.hash-value{word-break:break-all;font-family:monospace}.route-workspace table{width:100%;border-collapse:collapse}.route-workspace th,.route-workspace td{text-align:left;padding:8px;border-bottom:1px solid var(--border-color)}
+.workspace-footer-link{display:block;flex:0 0 auto;margin-top:auto;padding:18px 20px 20px;text-align:center}
+
+/* One-page audit routes. #sidebar-wrapper also contains the main
+   workspace, so hide only the library and study actions inside it. */
+[data-view-mode="checklist"] #sidebar-wrapper,
+[data-view-mode="evidence"] #sidebar-wrapper,
+[data-view-mode="verify"] #sidebar-wrapper {
+  display:flex!important;
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  width:100%;
+}
+[data-view-mode="checklist"] #library-sidebar,
+[data-view-mode="evidence"] #library-sidebar,
+[data-view-mode="verify"] #library-sidebar,
+[data-view-mode="checklist"] .view-row,
+[data-view-mode="evidence"] .view-row,
+[data-view-mode="verify"] .view-row { display:none!important; }
+html[data-view-mode="checklist"] #sidebar-wrapper .input-workspace,
+html[data-view-mode="evidence"] #sidebar-wrapper .input-workspace,
+html[data-view-mode="verify"] #sidebar-wrapper .input-workspace {
+  display:flex!important;
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  width:100%;
+  max-width:none;
+  overflow-y:auto!important;
+  visibility:visible!important;
+}
+[data-view-mode="checklist"] #checklist-workspace,
+[data-view-mode="evidence"] #evidence-workspace,
+[data-view-mode="verify"] #verify-workspace {
+  display:block!important;
+  visibility:visible!important;
+  flex:0 0 auto!important;
+  width:min(1100px,100%);
+  height:auto!important;
+  overflow:visible!important;
+}
+.account-indicator.signed-in{width:auto!important;min-width:30px;height:30px;padding:0 10px!important;white-space:nowrap;border-radius:6px;background:var(--control-bg);border:1px solid var(--control-border);color:var(--text-primary);font-size:12px}
+
+/* Route consistency: Governance, Insights, and Audit breadcrumbs use
+   the same 16px side padding as Checklist, Evidence, and Verify.
+   Home, Governance, Insights, and Audit also scroll the whole main
+   workspace, so Privacy Policy follows the content instead of staying
+   pinned under an internally scrolling workspace. */
+html[data-view-mode="analytics"] #app-breadcrumbs,
+html[data-view-mode="governance"] #app-breadcrumbs,
+html[data-view-mode="audit"] #app-breadcrumbs {
+  padding-left:16px;
+  padding-right:16px;
+}
+html[data-view-mode="home"] #sidebar-wrapper .input-workspace,
+html[data-view-mode="analytics"] #sidebar-wrapper .input-workspace,
+html[data-view-mode="governance"] #sidebar-wrapper .input-workspace,
+html[data-view-mode="audit"] #sidebar-wrapper .input-workspace {
+  display:flex;
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+html[data-view-mode="home"] #home-workspace,
+html[data-view-mode="analytics"] #analytics-workspace,
+html[data-view-mode="governance"] #governance-workspace,
+html[data-view-mode="audit"] #audit-workspace {
+  flex:0 0 auto;
+  min-height:0;
+  height:auto;
+  max-height:none;
+  overflow:visible;
+}
+
+/* Audit page: slightly lighter theme surface, status on its own line,
+   and no bordered placeholder before a record is selected. */
+html[data-view-mode="audit"] #sidebar-wrapper .input-workspace {
+  background:var(--bg-app);
+}
+html[data-view-mode="audit"] #audit-workspace {
+  background:transparent;
+}
+#audit-status {
+  display:block;
+  clear:both;
+  margin:14px 0 16px;
+}
+.audit-layout {
+  grid-template-columns:minmax(260px,720px);
+}
+.audit-layout.has-detail {
+  grid-template-columns:minmax(260px,380px) minmax(0,1fr);
+}
+.audit-detail[hidden] {
+  display:none!important;
+}
+#audit-workspace > h3 {
+  margin-top:28px;
+}
+@media (max-width:900px){
+  .audit-layout,
+  .audit-layout.has-detail {
+    grid-template-columns:1fr;
+  }
+}
+

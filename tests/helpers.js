@@ -42,15 +42,19 @@ async function bootApp(page, path = '/#/home', options = {}) {
 // desktop badge is display:none on mobile, where Review lives in
 // the shield popup. Waits for sign-in to unhide the badge first.
 async function openReviewNav(page) {
-  await expect(page.locator('#pending-review-badge'))
-    .not.toHaveAttribute('hidden', '');
   const shield = page.locator('#mobile-nav-shield');
   if (await shield.isVisible().catch(() => false)) {
+    // Mobile: Review lives in the shield popup. Wait for the async
+    // grant check to unhide that item, not the desktop badge.
+    await expect(page.locator('#mobile-nav-review'))
+      .not.toHaveAttribute('hidden', '');
     await shield.click();
     const item = page.locator('#mobile-nav-review');
     await expect(item).toBeVisible();
     await item.click();
   } else {
+    await expect(page.locator('#pending-review-badge'))
+      .not.toHaveAttribute('hidden', '');
     await page.locator('#pending-review-badge').click();
   }
 }

@@ -37,7 +37,7 @@
     return !!(window.cloudSync && window.cloudSync.isAuthenticated &&
       window.cloudSync.isAuthenticated());
   }
-  var STUDY_NAV = '.desktop-study-nav .seg-btn, ' +
+  var STUDY_NAV = '.desktop-study-nav .seg-btn:not(#audit-nav-btn), ' +
     '.mobile-nav-row .mobile-nav-item[data-mode="home"], ' +
     '.mobile-nav-row .mobile-nav-item[data-mode="analytics"], .mobile-nav-divider';
   var STUDY_MODES = ['home', 'lists', 'notes', 'analytics'];
@@ -59,11 +59,25 @@
     }
   }
   async function refreshAccess() {
-    if (!signedIn() || !window.deckReview || !window.deckReview.getAuditAccess) {
+    var user = signedIn() && window.cloudSync.getUser
+      ? window.cloudSync.getUser() : null;
+    if (!user || !user.id || !window.supabaseClient) {
       access = null; setNavVisible(false); applyAuditorNav(); return null;
     }
     try {
-      access = await window.deckReview.getAuditAccess();
+      // CEAREV has is_admin and is_auditor, not the copied Vault
+      // Recall get_my_audit_access function.
+      var results = await Promise.all([
+        window.supabaseClient.rpc('is_admin', { p_user_id: user.id }),
+        window.supabaseClient.rpc('is_auditor', { p_user_id: user.id })
+      ]);
+      var isAdmin = !!(results[0] && results[0].data === true);
+      var isAuditor = !!(results[1] && results[1].data === true);
+      access = {
+        role: isAdmin ? 'admin' : (isAuditor ? 'auditor' : 'user'),
+        isAdmin: isAdmin,
+        isAuditor: isAuditor
+      };
     } catch (e) { access = null; }
     var visible = !!(access && (access.isAuditor || access.isAdmin));
     setNavVisible(visible);
@@ -109,7 +123,7 @@
     var head = el('div', 'audit-head');
     head.appendChild(el('h2', 'gov-title', t('auditTitle', 'Audit')));
     head.appendChild(el('p', 'gov-sub', t('auditIntro',
-      'Read-only decision evidence. Record views and exports are logged.')));
+      'Read-only decision evidence. Record views are logged.')));
     var badge = el('span', 'audit-readonly-badge', t('auditReadOnly', 'Read-only'));
     head.appendChild(badge);
     ws.appendChild(head);
@@ -123,7 +137,7 @@
     }
     var search = el('input', 'ctrl-input');
     search.id = 'audit-search'; search.type = 'search';
-    search.placeholder = t('auditSearchPlaceholder', 'Deck, person, action');
+    search.placeholder = t('auditSearchPlaceholder', 'Evidence, person, action');
     controls.appendChild(field('auditSearch', 'Search', search));
 
     function select(id, options) {
@@ -140,25 +154,21 @@
     ])));
     controls.appendChild(field('auditAction', 'Action', select('audit-action', [
       ['', t('auditAllActions', 'All actions')],
-      ['approved', 'Approved'], ['rejected', 'Rejected'],
+      ['submitted', 'Submitted'], ['approved', 'Approved'],
+      ['rejected', 'Rejected'],
       ['changes_requested', 'Changes requested'],
-      ['human_override', 'Human override'],
-      ['question_flagged', 'Question flagged'],
-      ['assigned', 'Assigned'], ['audit_exported', 'Audit exported'],
-      ['audit_search', 'Audit search'], ['audit_viewed', 'Audit viewed'],
+      ['audit_viewed', 'Audit viewed'],
+      ['audit_exported', 'Audit exported'],
       ['auditor_granted', 'Auditor granted'],
       ['auditor_revoked', 'Auditor revoked'],
       ['exception_created', 'Exception created'],
-      ['exception_closed', 'Exception closed'],
-      ['exception_renewed', 'Exception renewed'],
-      ['exception_expired', 'Exception expired'],
+      ['exception_approved', 'Exception approved'],
     ])));
     controls.appendChild(field('auditOutcome', 'Outcome', select('audit-outcome', [
       ['', t('auditAllOutcomes', 'All outcomes')],
       ['approved', t('auditOutcomeApproved', 'Approved')],
       ['rejected', t('auditOutcomeRejected', 'Rejected')],
       ['changes_requested', t('auditOutcomeChanges', 'Changes requested')],
-      ['human_override', t('auditOutcomeOverride', 'Override')],
     ])));
     controls.appendChild(field('auditDate', 'Date', select('audit-date', [
       ['', t('auditAllDates', 'All dates')],
@@ -168,24 +178,13 @@
     ])));
     ws.appendChild(controls);
 
-    var exportRow = el('div', 'audit-export-row');
-    [['test', 'drExportAuditTest', 'Export Audit Package (Test)'],
-     ['production', 'drExportAuditProduction', 'Export Audit Package (Production)']
-    ].forEach(function (pair) {
-      var btn = el('button', 'mgmt-btn', t(pair[1], pair[2]));
-      btn.type = 'button'; btn.id = 'audit-export-' + pair[0];
-      btn.addEventListener('click', function () { downloadExport(pair[0], btn); });
-      exportRow.appendChild(btn);
-    });
-    ws.appendChild(exportRow);
-    var status = el('p', 'deck-review-muted'); status.id = 'audit-status';
+    var status = el('p', 'deck-review-muted audit-status'); status.id = 'audit-status';
     status.setAttribute('role', 'status'); ws.appendChild(status);
 
     var layout = el('div', 'audit-layout');
     var list = el('div', 'audit-list'); list.id = 'audit-list';
     var detail = el('section', 'audit-detail'); detail.id = 'audit-detail';
-    detail.appendChild(el('p', 'deck-review-muted',
-      t('auditSelectRecord', 'Select a record to inspect its evidence.')));
+    detail.hidden = true;
     layout.appendChild(list); layout.appendChild(detail);
     ws.appendChild(layout);
     var excHead = el('h3', '', t('exceptionTitle', 'Exception register'));
@@ -235,10 +234,14 @@
       }
       rows.forEach(function (x) {
         var row = el('div', 'audit-record' + (x.status === 'expired' ? ' is-expired' : ''));
-        row.appendChild(el('strong', '', (x.deck_name || '') + ' — ' + x.status));
-        row.appendChild(el('span', '', x.risk_accepted || ''));
+        row.appendChild(el('strong', '',
+          (x.title || x.risk_accepted || 'Exception') + ' — ' + x.status));
+        row.appendChild(el('span', '', x.reason || ''));
         row.appendChild(el('span', 'deck-review-muted',
-          [x.owner, x.review_due, x.reason].filter(Boolean).join(' · ')));
+          [x.evidence_title || x.deck_name, x.owner_name || x.owner,
+           (x.expires_at || x.review_due)
+             ? 'Expires ' + fmtDate(x.expires_at || x.review_due) : '']
+            .filter(Boolean).join(' · ')));
         list.appendChild(row);
       });
     } catch (e) { /* exceptions are best effort beside decision records */ }
@@ -281,7 +284,7 @@
       var btn = el('button', 'audit-record' + (r.id === selectedId ? ' is-selected' : ''));
       btn.type = 'button'; btn.dataset.auditRecordId = r.id;
       btn.appendChild(el('strong', '', actionLabel(r.action)));
-      btn.appendChild(el('span', '', r.deck_name || t('auditNoDeck', 'No deck named')));
+      btn.appendChild(el('span', '', r.evidence_title || t('auditNoEvidence', 'No evidence named')));
       btn.appendChild(el('span', 'deck-review-muted',
         [r.record_type, r.actor_name || r.actor_role, fmtDate(r.created_at)]
           .filter(Boolean).join(' · ')));
@@ -292,6 +295,8 @@
   async function openRecord(id) {
     selectedId = id; renderList();
     var detail = document.getElementById('audit-detail');
+    detail.hidden = false;
+    detail.parentElement.classList.add('has-detail');
     detail.replaceChildren(el('p', 'deck-review-muted',
       t('auditLoadingDetail', 'Loading evidence…')));
     try {
@@ -306,72 +311,48 @@
     var r = data.record || data;
     var related = Array.isArray(data.related) ? data.related : [];
     var detail = document.getElementById('audit-detail');
+    detail.hidden = false;
+    if (detail.parentElement) detail.parentElement.classList.add('has-detail');
     detail.replaceChildren();
     detail.appendChild(el('h3', '', actionLabel(r.action)));
-    var ai = findAiEvidence(r.evidence, 0);
-    detail.appendChild(detailRow(t('auditAiRecommended', 'What AI recommended'),
-      ai == null ? null : (typeof ai === 'string' ? ai : JSON.stringify(ai))));
     detail.appendChild(detailRow(t('auditEvidence', 'Evidence'),
-      r.comment || r.question_front || r.reason_code || null));
-    detail.appendChild(detailRow(t('auditDecidedBy', 'Who decided'),
+      r.evidence_title || null));
+    detail.appendChild(detailRow(
+      t('auditRequirement', 'Requirement or control reference'),
+      r.requirement_ref || null));
+    detail.appendChild(detailRow(t('auditDescription', 'Description'),
+      r.description || null));
+    detail.appendChild(detailRow(t('auditSubmitter', 'Submitted by'),
+      r.submitter_name || null));
+    detail.appendChild(detailRow(t('auditActor', 'Actor'),
       [r.actor_name, r.actor_role].filter(Boolean).join(' · ') || null));
-    detail.appendChild(detailRow(t('auditDeck', 'Deck'), r.deck_name));
-    detail.appendChild(detailRow(t('auditRecordType', 'Record type'), r.record_type));
+    detail.appendChild(detailRow(t('auditReason', 'Reason'),
+      r.comment || r.reason_code || null));
+    detail.appendChild(detailRow(t('auditEvidenceStatus', 'Evidence status'),
+      r.evidence_status ? actionLabel(r.evidence_status) : null));
+    detail.appendChild(detailRow(t('auditRecordType', 'Record type'),
+      r.record_type || null));
     detail.appendChild(detailRow(t('auditWhen', 'When'), fmtDate(r.created_at)));
-    detail.appendChild(detailRow(t('auditStatusChange', 'Status change'),
-      [r.previous_status, r.new_status].filter(Boolean).join(' → ') || null));
-    detail.appendChild(detailRow(t('auditContentHash', 'Content hash'), r.content_hash));
+    detail.appendChild(detailRow(t('auditExpiry', 'Expiry or review date'),
+      r.expires_at ? fmtDate(r.expires_at) : null));
+    detail.appendChild(detailRow(t('auditContentHash', 'Content hash'),
+      r.content_hash || null));
     detail.appendChild(detailRow(t('auditVerification', 'Verification'),
       t('auditVerificationNote',
-        'Record hashes are created in the signed export package; use Export and the verifier to check them.')));
+        'This entry is in the append-only decision log. Record views are logged.')));
 
-    var overrides = related.filter(function (x) { return x.action === 'human_override'; });
-    detail.appendChild(el('h4', '', t('auditOverrideHistory', 'Override history')));
-    if (!overrides.length) {
+    detail.appendChild(el('h4', '', t('auditRelated', 'Related decision history')));
+    if (!related.length) {
       detail.appendChild(el('p', 'deck-review-muted',
-        t('auditNoOverrides', 'No override recorded for this request.')));
+        t('auditNoRelated', 'No related decision history.')));
     } else {
-      overrides.forEach(function (o) {
+      related.forEach(function (x) {
         detail.appendChild(el('p', 'audit-history-row',
-          [fmtDate(o.created_at), o.actor_name || o.actor_role, o.comment]
+          [fmtDate(x.created_at), actionLabel(x.action),
+           x.actor_name || x.actor_role, x.comment]
             .filter(Boolean).join(' · ')));
       });
     }
-    detail.appendChild(el('h4', '', t('auditRelated', 'Related decision history')));
-    related.forEach(function (x) {
-      detail.appendChild(el('p', 'audit-history-row',
-        [fmtDate(x.created_at), actionLabel(x.action),
-         x.actor_name || x.actor_role].filter(Boolean).join(' · ')));
-    });
-
-    var actions = el('div', 'audit-disabled-actions');
-    ['auditApprove', 'auditReject', 'auditOverride', 'auditInvite'].forEach(function (key, i) {
-      var labels = ['Approve', 'Reject', 'Override', 'Invite'];
-      var btn = el('button', 'mgmt-btn', t(key, labels[i]));
-      btn.type = 'button'; btn.disabled = true;
-      btn.title = t('auditReadOnlyTitle', 'Auditors are read-only.');
-      actions.appendChild(btn);
-    });
-    detail.appendChild(actions);
-  }
-  async function downloadExport(recordType, btn) {
-    btn.disabled = true;
-    setStatus(t('drExportAuditWorking', 'Building signed audit package…'));
-    try {
-      var pkg = await window.deckReview.exportAuditPackage(recordType);
-      var blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'vault-recall-audit-' + recordType + '-' +
-        new Date().toISOString().slice(0, 10) + '.json';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      setStatus(t('drExportAuditDone',
-        'Audit package downloaded. The export itself was recorded in the decision log.'));
-    } catch (e) {
-      setStatus((e && e.message) || t('drExportAuditFailed', 'Audit export failed.'));
-    } finally { btn.disabled = false; }
   }
   async function openAudit() {
     var current = await refreshAccess();

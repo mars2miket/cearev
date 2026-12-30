@@ -7,8 +7,8 @@
 // desktop nav is visible in every project.
 import { test, expect } from '@playwright/test';
 
-const GUEST_NAV = ['Home', 'Insights', 'Checklist', 'Governance', 'Verify Integrity'];
-const MOBILE_ROW = GUEST_NAV.slice(0, 2);
+const GUEST_NAV = ['Home', 'Checklist', 'Verify', 'Governance', 'Insights'];
+const MOBILE_ROW = ['Home', 'Insights'];
 
 function isMobile(page) {
   const size = page.viewportSize();
@@ -17,7 +17,7 @@ function isMobile(page) {
 
 async function expectMobileGuestNav(page) {
   // Student links stay in the row; Checklist, Governance, and
-  // Verify Integrity sit behind the shield.
+  // Verify sit behind the shield.
   // Audit and Review are role-only and stay hidden for guests.
   const row = page.locator('.mobile-nav-row .mobile-nav-item:visible');
   const labels = (await row.allTextContents()).map((t) => t.trim());
@@ -29,7 +29,7 @@ async function expectMobileGuestNav(page) {
   const menuItems = page.locator('#mobile-nav-menu .mobile-nav-item:visible');
   const menuLabels = (await menuItems.allTextContents())
     .map((t) => t.replace('✓', '').trim());
-  expect(menuLabels).toEqual(['Checklist', 'Governance', 'Verify Integrity']);
+  expect(menuLabels).toEqual(['Checklist', 'Verify', 'Governance']);
   await expect(page.locator('#mobile-nav-audit')).toBeHidden();
   await expect(page.locator('#mobile-nav-review')).toBeHidden();
   await page.keyboard.press('Escape');
@@ -92,7 +92,7 @@ test.describe('homepage', () => {
 
 
 
-  test('mobile nav row lists Home first, shield holds Checklist, Governance, Verify Integrity only for guests', async ({ page }) => {
+  test('mobile nav row lists Home and Insights, shield holds Checklist, Governance, Verify only for guests', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/#/home');
     await expectMobileGuestNav(page);

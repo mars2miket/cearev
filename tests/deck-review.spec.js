@@ -111,6 +111,9 @@ async function mockSupabase(page, calls, reviewers = [REVIEWER], isAdmin = true,
     let result = null;
 
     if (name === 'is_reviewer_invite_admin') result = isAdmin;
+    if (name === 'is_admin') result = isAdmin;
+    if (name === 'is_auditor') result = false;
+    if (name === 'is_reviewer') result = true;
     if (name === 'list_assignable_deck_reviewers') result = reviewers;
     if (name === 'list_reviewer_invites') result = [];
     if (name === 'list_unassigned_deck_reviews') {
@@ -772,14 +775,12 @@ test('main header stays usable in Review, Help shows and dismisses', async ({ pa
   await page.locator('#settings-toggle').click();
   await expect(page.locator('#onboarding-hint')).toBeHidden();
   await expect(page.locator('#settings-modal')).not.toHaveClass(/visible/);
-  // Long URLs wrap inside their cell instead of widening the grid.
+  // Long URLs must not widen the page into horizontal scrolling.
   await page.keyboard.press('Escape');
-  const wrap = await page.evaluate(() => {
-    const cell = document.querySelector('.spreadsheet-grid .data-cell');
-    if (!cell) return null;
-    return getComputedStyle(cell).overflowWrap;
-  });
-  if (wrap !== null) expect(wrap).toBe('anywhere');
+  const documentOverflow = await page.evaluate(() =>
+    document.documentElement.scrollWidth -
+    document.documentElement.clientWidth);
+  expect(documentOverflow).toBeLessThanOrEqual(1);
 });
 
 test('playback removed, Back and Close are consistent on every screen', async ({ page }) => {

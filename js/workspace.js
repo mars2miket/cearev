@@ -8,13 +8,30 @@
   var toggle, viewSelect, vsBtn, vsList;
   var LOCKED = ['__MISSED_QUESTIONS__', '__TEST_RESULTS__'];
   var PRIVACY_RETURN_KEY = 'vault-recall:privacyReturnMode';
-  var PRIVACY_RETURN_MODES = ['home', 'lists', 'notes', 'analytics', 'governance', 'audit'];
+  var PRIVACY_RETURN_HASH_KEY = 'vault-recall:privacyReturnHash';
+  var PRIVACY_RETURN_MODES = ['home', 'lists', 'notes', 'checklist', 'evidence', 'verify', 'analytics', 'governance', 'audit'];
+  var PRIVACY_RETURN_HASHES = {
+    home: '#/home',
+    checklist: '#/checklist',
+    evidence: '#/evidence',
+    verify: '#/verify',
+    analytics: '#/insights',
+    governance: '#/ai-governance',
+    audit: '#/audit'
+  };
   var privacyReturnModeValue = null;
+  var privacyReturnHashValue = null;
 
-  function rememberPrivacyReturnMode(mode) {
+  function rememberPrivacyReturnMode(mode, hash) {
     if (PRIVACY_RETURN_MODES.indexOf(mode) === -1) mode = 'lists';
     privacyReturnModeValue = mode;
-    try { sessionStorage.setItem(PRIVACY_RETURN_KEY, mode); } catch (e) { /* ignore */ }
+    privacyReturnHashValue = mode === 'evidence' && hash === '#/evidence/records'
+      ? hash
+      : (PRIVACY_RETURN_HASHES[mode] || '');
+    try {
+      sessionStorage.setItem(PRIVACY_RETURN_KEY, mode);
+      sessionStorage.setItem(PRIVACY_RETURN_HASH_KEY, privacyReturnHashValue);
+    } catch (e) { /* ignore */ }
     return mode;
   }
 
@@ -23,6 +40,15 @@
     var mode = null;
     try { mode = sessionStorage.getItem(PRIVACY_RETURN_KEY); } catch (e) { /* ignore */ }
     return PRIVACY_RETURN_MODES.indexOf(mode) === -1 ? 'lists' : mode;
+  }
+
+  function privacyReturnHash(mode) {
+    var hash = privacyReturnHashValue;
+    if (!hash) {
+      try { hash = sessionStorage.getItem(PRIVACY_RETURN_HASH_KEY); } catch (e) { /* ignore */ }
+    }
+    if (mode === 'evidence' && hash === '#/evidence/records') return hash;
+    return PRIVACY_RETURN_HASHES[mode] || '';
   }
 
   // ─── Custom dropdown ─────────────────────────────────────────────────────
@@ -117,7 +143,7 @@
     if (/^#\/review(-queue|\/|$)/.test(window.location.hash)) return 'review';
     var modal = document.getElementById('deck-review-modal');
     if (modal && modal.classList.contains('visible')) return 'review';
-    var hashModes = { '#/home': 'home', '#/decks': 'lists', '#/notes': 'notes', '#/insights': 'analytics', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy' };
+    var hashModes = { '#/home': 'home', '#/decks': 'lists', '#/notes': 'notes', '#/checklist': 'checklist', '#/evidence': 'evidence', '#/evidence/records': 'evidence', '#/verify': 'verify', '#/insights': 'analytics', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy' };
     var itemMatch = window.location.hash.match(/^#\/(decks|notes)\//);
     if (itemMatch) return itemMatch[1] === 'notes' ? 'notes' : 'lists';
     return hashModes[window.location.hash] ||
@@ -151,6 +177,10 @@
       var indicator = document.getElementById('account-indicator');
       signedIn = !!(indicator && indicator.classList.contains('signed-in'));
     }
+    var evidenceBtn = document.getElementById('evidence-nav-btn');
+    if (evidenceBtn) evidenceBtn.hidden = !signedIn;
+    var mobileEvidence = document.getElementById('mobile-nav-evidence');
+    if (mobileEvidence) mobileEvidence.hidden = !signedIn;
     var mobileReview = document.getElementById('mobile-nav-review');
     // Mirror the desktop Review badge: when deck review is
     // unavailable (CEAREV cleanup), mobile Review stays hidden too.
@@ -1229,11 +1259,12 @@
         // which sent Back to Decks. Remember after setMode so
         // setMode's state-based capture cannot overwrite this.
         var visibleMode = document.body.getAttribute('data-view-mode');
-        var fromMode = window.location.hash === '#/home' ? 'home'
+        var fromHash = window.location.hash;
+        var fromMode = fromHash === '#/home' ? 'home'
           : (PRIVACY_RETURN_MODES.indexOf(visibleMode) !== -1 ? visibleMode
             : window.getState().viewMode);
         setMode('privacy');
-        rememberPrivacyReturnMode(fromMode);
+        rememberPrivacyReturnMode(fromMode, fromHash);
       });
     }
 
@@ -1254,6 +1285,13 @@
           // so a state/attribute divergence cannot keep Home hidden.
           document.documentElement.setAttribute('data-view-mode', 'home');
           document.body.setAttribute('data-view-mode', 'home');
+        }
+        var returnHash = privacyReturnHash(returnMode);
+        if (returnHash) {
+          try { window.history.replaceState(null, '', returnHash); } catch (e) { /* hash stays */ }
+          if (returnHash === '#/evidence/records') {
+            window.dispatchEvent(new HashChangeEvent('hashchange'));
+          }
         }
       });
     }

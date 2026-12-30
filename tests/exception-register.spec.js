@@ -13,10 +13,14 @@ const USER = {
 const EXCEPTIONS = [
   { id: 'exc-1', deck_name: 'Vietnamese Basics', status: 'expired',
     risk_accepted: 'Outdated source accepted', owner: 'Mike Tran',
-    reason: 'Override reason', review_due: '2026-12-20', record_type: 'test' },
+    reason: 'Override reason', review_due: '2026-12-20', record_type: 'test',
+    title: 'Outdated source accepted', evidence_title: 'Vietnamese Basics',
+    owner_name: 'Mike Tran', expires_at: '2026-12-20T00:00:00Z' },
   { id: 'exc-2', deck_name: 'Other Deck', status: 'open',
     risk_accepted: 'Minor gap accepted', owner: 'Mike Tran',
-    reason: 'Override reason', review_due: '2027-01-25', record_type: 'test' },
+    reason: 'Override reason', review_due: '2027-01-25', record_type: 'test',
+    title: 'Minor gap accepted', evidence_title: 'Other Deck',
+    owner_name: 'Mike Tran', expires_at: '2027-01-25T00:00:00Z' },
 ];
 const RECORDS = [
   {
@@ -115,9 +119,9 @@ async function mockSupabase(page, calls, role) {
     const isAdmin = role === 'admin';
     const isAuditor = role === 'auditor';
     if (name === 'is_reviewer_invite_admin') result = isAdmin;
-    if (name === 'get_my_audit_access') {
-      result = { role, isAuditor, isAdmin };
-    }
+    if (name === 'is_admin') result = isAdmin;
+    if (name === 'is_auditor') result = isAuditor;
+    if (name === 'is_reviewer') result = false;
     if (name === 'get_my_access_capabilities') {
       result = { role, isAdmin, isAuditor, isReviewer: false };
     }
@@ -226,8 +230,8 @@ test('privacy policy discloses auditor access and logging', async ({ page }) => 
   await expect(page.locator('#privacy-workspace'))
     .toContainText('Authorized auditors');
   await expect(page.locator('#privacy-workspace'))
-    .toContainText('Auditor record views and exports are logged.');
+    .toContainText('Auditor record views are logged.');
   await expect(page.locator('#privacy-workspace'))
-    .not.toContainText('searches, record views, and exports are logged');
+    .not.toContainText('searches');
   await expect(page.locator('#privacy-workspace')).toContainText('2026-12.5');
 });

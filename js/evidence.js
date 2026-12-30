@@ -1,0 +1,248 @@
+// evidence.js — Evidence submit, list, and review.
+// Record workflow only: no file upload yet. Decisions go through
+// decide_evidence() so status and decision_log stay in step.
+// Auditors are read-only; only assigned reviewers decide, and
+// submitters cannot review their own item even if also reviewers.
+(function () {
+  'use strict';
+  var msg = document.getElementById('evidence-status-msg');
+  var list = document.getElementById('evidence-list');
+  var form = document.getElementById('evidence-submit-form');
+  var user = null;
+  var isAuditor = false;
+  var isReviewer = false;
+  var isAdmin = false;
+  var resubmitItem = null;
+
+  function showSection() {
+    var records = window.location.hash === '#/evidence/records';
+    var submitPanel = document.getElementById('submit-evidence');
+    var recordsPanel = document.getElementById('evidence-records');
+    if (submitPanel) submitPanel.hidden = records;
+    if (recordsPanel) recordsPanel.hidden = !records;
+    document.querySelectorAll('.evidence-links a').forEach(function (a) { a.classList.toggle('active', (a.getAttribute('href') === '#/evidence/records') === records); });
+  }
+  window.addEventListener('hashchange', showSection);
+  showSection();
+
+  function say(text) { if (msg) msg.textContent = text; }
+  function client() { return window.supabaseClient; }
+
+  function statusLabel(status) {
+    return {
+      submitted: 'Submitted', in_review: 'In review', approved: 'Approved',
+      rejected: 'Rejected', changes_requested: 'Changes requested'
+    }[status] || status;
+  }
+
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function labeled(tag, label, value) {
+    var node = document.createElement(tag);
+    var strong = document.createElement('strong');
+    strong.textContent = label + ': ';
+    node.appendChild(strong);
+    node.appendChild(document.createTextNode(value));
+    return node;
+  }
+
+  function decide(item, action, comment) {
+    if ((action === 'rejected' || action === 'changes_requested') && !comment.trim()) {
+      say('A reason is required to reject or send back for changes.');
+      return;
+    }
+    client().rpc('decide_evidence', {
+      p_evidence_id: item.id, p_action: action, p_comment: comment.trim() || null
+    }).then(function (res) {
+      if (res.error) { say('Decision failed: ' + res.error.message); return; }
+      say('Decision recorded: ' + statusLabel(action) + '.');
+      load();
+    });
+  }
+
+  function render(items) {
+    var counts = { awaiting: 0, changes: 0, approved: 0 };
+    items.forEach(function (item) {
+      if (item.status === 'submitted' || item.status === 'in_review') counts.awaiting++;
+      if (item.status === 'changes_requested') counts.changes++;
+      if (item.status === 'approved') counts.approved++;
+    });
+    var setCount = function (id, label, value) { var n = document.getElementById(id); if (n) n.textContent = label + ': ' + value; };
+    setCount('count-awaiting', 'Awaiting review', counts.awaiting);
+    setCount('count-changes', 'Changes requested', counts.changes);
+    setCount('count-approved', 'Approved', counts.approved);
+    list.textContent = '';
+    if (!items.length) {
+      list.appendChild(el('p', 'No evidence items yet.'));
+      return;
+    }
+    items.forEach(function (item) {
+      var card = el('article');
+      card.className = 'evidence-card';
+      card.setAttribute('data-evidence-id', item.id);
+      card.appendChild(labeled('h3', 'Title', item.title));
+      var status = el('p', 'Status: ' + statusLabel(item.status));
+      status.className = 'evidence-status';
+      card.appendChild(status);
+      if (item.requirement_ref) card.appendChild(labeled('p', 'Requirement or control reference', item.requirement_ref));
+      if (item.description) card.appendChild(labeled('p', 'Description', item.description));
+      if (item.expires_at) {
+        card.appendChild(labeled('p', 'Expiry or review date', String(item.expires_at).slice(0, 10)));
+      }
+      var mine = user && item.owner_id === user.id;
+      var submitter = item.submitter_name || 'Name not set';
+      card.appendChild(labeled('p', 'Submitted by', submitter + (mine ? ' (you).' : '.')));
+      if (item.created_at) {
+        card.appendChild(labeled('p', 'Submitted on', String(item.created_at).slice(0, 10) + '.'));
+      }
+      if (item.decision_action) {
+        var reviewer = item.reviewer_name || 'Name not set';
+        var decision = 'Decision: ' + statusLabel(item.decision_action) +
+          ' by ' + reviewer;
+        if (item.decision_at) decision += ' on ' + String(item.decision_at).slice(0, 10);
+        card.appendChild(el('p', decision + '.'));
+        if (item.decision_comment) {
+          card.appendChild(el('p', 'Reason: ' + item.decision_comment));
+        }
+      }
+
+      if (!isAuditor && isReviewer && !mine && (item.status === 'submitted' || item.status === 'in_review')) {
+        var reason = document.createElement('input');
+        reason.type = 'text';
+        reason.placeholder = 'Reason (required to reject or send back)';
+        reason.setAttribute('aria-label', 'Decision reason');
+        reason.className = 'evidence-reason';
+        card.appendChild(reason);
+        [['approved', 'Approve'], ['rejected', 'Reject'],
+         ['changes_requested', 'Send back for changes']].forEach(function (pair) {
+          var btn = el('button', pair[1]);
+          btn.type = 'button';
+          btn.setAttribute('data-evidence-action', pair[0]);
+          btn.addEventListener('click', function () { decide(item, pair[0], reason.value); });
+          card.appendChild(btn);
+        });
+      }
+      if (!isAuditor && mine && (item.status === 'changes_requested' || item.status === 'rejected')) {
+        var again = el('button', 'Resubmit');
+        again.type = 'button';
+        again.setAttribute('data-evidence-action', 'resubmit');
+        again.addEventListener('click', function () { openResubmit(item); });
+        card.appendChild(again);
+      }
+      list.appendChild(card);
+    });
+  }
+
+  function openResubmit(item) {
+    var dialog = document.getElementById('evidence-resubmit-dialog');
+    if (!dialog) return;
+    resubmitItem = item;
+    document.getElementById('evidence-resubmit-reason').textContent =
+      item.decision_comment ? 'Reviewer reason: ' + item.decision_comment : '';
+    document.getElementById('evidence-resubmit-title').value = item.title || '';
+    document.getElementById('evidence-resubmit-requirement').value =
+      item.requirement_ref || '';
+    document.getElementById('evidence-resubmit-description').value =
+      item.description || '';
+    document.getElementById('evidence-resubmit-expires').value =
+      item.expires_at ? String(item.expires_at).slice(0, 10) : '';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  function load() {
+    client().rpc('list_evidence').then(function (res) {
+      if (res.error) { say('Could not load evidence: ' + res.error.message); return; }
+      render(res.data || []);
+      say(isAuditor ? 'Read-only auditor view.' : (isAdmin ? '' : ''));
+    });
+  }
+
+  function init() {
+    if (!client() || !client().auth) { say('Sign in to view evidence.'); return; }
+    client().auth.getSession().then(function (res) {
+      var session = res.data && res.data.session;
+      if (!session) {
+        say('Sign in to view evidence.');
+        return;
+      }
+      user = session.user;
+      Promise.all([
+        client().rpc('is_auditor', { p_user_id: user.id }),
+        client().rpc('is_reviewer', { p_user_id: user.id }),
+        client().rpc('is_admin', { p_user_id: user.id })
+      ]).then(function (res) {
+        isAuditor = !!(res[0] && res[0].data);
+        isReviewer = !!(res[1] && res[1].data);
+        isAdmin = !!(res[2] && res[2].data);
+        if (form) form.hidden = isAuditor;
+        if (isAuditor) {
+          var root = document.getElementById('breadcrumb-root');
+          if (root) { root.href = 'index.html#/audit'; root.textContent = 'Audit'; }
+        }
+        load();
+      });
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var title = document.getElementById('evidence-title').value.trim();
+      if (!title) { say('Title is required.'); return; }
+      var expires = document.getElementById('evidence-expires').value;
+      client().rpc('submit_evidence', {
+        p_title: title,
+        p_description: document.getElementById('evidence-description').value.trim() || null,
+        p_requirement_ref: document.getElementById('evidence-requirement').value.trim() || null,
+        p_expires_at: expires ? new Date(expires + 'T00:00:00Z').toISOString() : null
+      }).then(function (res) {
+        if (res.error) { say('Submit failed: ' + res.error.message); return; }
+        form.reset();
+        say('Evidence submitted.');
+        load();
+      });
+    });
+  }
+
+  var resubmitForm = document.getElementById('evidence-resubmit-form');
+  if (resubmitForm) {
+    resubmitForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!resubmitItem) return;
+      var title = document.getElementById('evidence-resubmit-title').value.trim();
+      if (!title) { say('Title is required.'); return; }
+      var expires = document.getElementById('evidence-resubmit-expires').value;
+      client().rpc('resubmit_evidence', {
+        p_evidence_id: resubmitItem.id,
+        p_title: title,
+        p_description:
+          document.getElementById('evidence-resubmit-description').value.trim() || null,
+        p_requirement_ref:
+          document.getElementById('evidence-resubmit-requirement').value.trim() || null,
+        p_expires_at: expires ? new Date(expires + 'T00:00:00Z').toISOString() : null
+      }).then(function (res) {
+        if (res.error) { say('Resubmit failed: ' + res.error.message); return; }
+        var dialog = document.getElementById('evidence-resubmit-dialog');
+        if (dialog && typeof dialog.close === 'function') dialog.close();
+        resubmitItem = null;
+        say('Evidence resubmitted.');
+        load();
+      });
+    });
+  }
+  var resubmitCancel = document.getElementById('evidence-resubmit-cancel');
+  if (resubmitCancel) {
+    resubmitCancel.addEventListener('click', function () {
+      var dialog = document.getElementById('evidence-resubmit-dialog');
+      if (dialog && typeof dialog.close === 'function') dialog.close();
+      resubmitItem = null;
+    });
+  }
+
+  init();
+})();

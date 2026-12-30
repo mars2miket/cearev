@@ -153,6 +153,7 @@ async function mockSupabase(page, calls, state) {
     calls.push({ name, body });
     let result = null;
     if (name === 'is_reviewer_invite_admin') result = false;
+    if (name === 'is_admin' || name === 'is_auditor' || name === 'is_reviewer') result = false;
     if (name.startsWith('list_')) result = [];
     await route.fulfill({
       status: 200, contentType: 'application/json', body: JSON.stringify(result),
@@ -178,7 +179,7 @@ test('sign-out clears the profile and the next account never sees the old name',
   await bootApp(page);
 
   // Account A is hydrated and named.
-  await expect(page.locator('#account-indicator')).toHaveText('AA');
+  await expect(page.locator('#account-indicator')).toHaveText('AA · User');
   await page.locator('#account-indicator').click();
   await expect(page.locator('#role-modal')).toHaveClass(/visible/);
   await expect(page.locator('#account-email')).toHaveText(USER_A.email);
@@ -213,7 +214,7 @@ test('sign-out clears the profile and the next account never sees the old name',
   await expect(page.locator('#account-email')).toHaveText(USER_B.email);
   await expect(page.locator('#profile-first-name')).toHaveValue('');
   await expect(page.locator('#profile-last-name')).toHaveValue('');
-  await expect(page.locator('#account-indicator')).not.toHaveText('AA');
+  await expect(page.locator('#account-indicator')).not.toHaveText('AA · User');
 
   // Cloud hydration for B has not run while the name is missing.
   expect(cloudReadsFor(calls, USER_B.id)).toEqual([]);
@@ -223,7 +224,7 @@ test('sign-out clears the profile and the next account never sees the old name',
   await page.locator('#profile-last-name').fill('Baker');
   await page.locator('#profile-save').click();
   await expect(page.locator('#role-modal')).not.toHaveClass(/visible/);
-  await expect(page.locator('#account-indicator')).toHaveText('BB');
+  await expect(page.locator('#account-indicator')).toHaveText('BB · User');
 
   const write = calls.find((c) => c.name === 'profiles-write');
   expect(write.body.user_id).toBe(USER_B.id);
@@ -282,7 +283,7 @@ test('blank-name account is blocked from cloud and review but local use stays op
   await page.locator('#profile-last-name').fill('Baker');
   await page.locator('#profile-save').click();
   await expect(page.locator('#role-modal')).not.toHaveClass(/visible/);
-  await expect(page.locator('#account-indicator')).toHaveText('BB');
+  await expect(page.locator('#account-indicator')).toHaveText('BB · User');
   await expect.poll(() => cloudReadsFor(calls, USER_B.id).length)
     .toBeGreaterThan(0);
 });
@@ -316,7 +317,7 @@ test('invalid stored name keeps the gate closed until a valid name is saved', as
   await page.locator('#profile-last-name').fill('Baker');
   await page.locator('#profile-save').click();
   await expect(page.locator('#role-modal')).not.toHaveClass(/visible/);
-  await expect(page.locator('#account-indicator')).toHaveText('BB');
+  await expect(page.locator('#account-indicator')).toHaveText('BB · User');
   await expect.poll(() => cloudReadsFor(calls, USER_B.id).length)
     .toBeGreaterThan(0);
 });

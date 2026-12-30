@@ -327,13 +327,38 @@
       }
       var profile = authed && window.cloudSync.getProfile ? window.cloudSync.getProfile() : null;
       if (profileFields) profileFields.hidden = !authed;
-      if (profileFirst && (!profile || document.activeElement !== profileFirst)) profileFirst.value = profile && profile.first_name || '';
-      if (profileLast && (!profile || document.activeElement !== profileLast)) profileLast.value = profile && profile.last_name || '';
+      // Never wipe a name the user is typing: a refresh with no
+      // saved profile yet (audit-access-changed fires often) used
+      // to clear both fields before Save was clicked.
+      if (profileFirst && document.activeElement !== profileFirst &&
+          !profileFirst.dataset.dirty) {
+        profileFirst.value = profile && profile.first_name || '';
+      }
+      if (profileLast && document.activeElement !== profileLast &&
+          !profileLast.dataset.dirty) {
+        profileLast.value = profile && profile.last_name || '';
+      }
       if (accountIndicator) {
         var initials = profile && (profile.first_name || profile.last_name)
           ? ((profile.first_name || '').charAt(0) + (profile.last_name || '').charAt(0)).toUpperCase()
           : (authed && user && user.email ? user.email.charAt(0).toUpperCase() : 'Guest');
         accountIndicator.textContent = initials;
+        if (authed && window.supabaseClient && user && user.id) {
+          (async function () {
+            // Grant tables are not readable by authenticated users.
+            // The security-definer role functions are the supported
+            // check, matching Evidence.
+            var checks = [['is_admin','Admin'],['is_auditor','Auditor'],['is_reviewer','Reviewer']];
+            var results = await Promise.all(checks.map(function (check) {
+              return window.supabaseClient.rpc(check[0], { p_user_id: user.id });
+            }));
+            var role = 'User';
+            for (var i = 0; i < checks.length; i++) {
+              if (results[i] && results[i].data === true) { role = checks[i][1]; break; }
+            }
+            accountIndicator.textContent = initials + ' \u00b7 ' + role;
+          })().catch(function () {});
+        }
         accountIndicator.classList.toggle('signed-in', authed);
         accountIndicator.title = authed && user && user.email ? user.email + ' · Signed in' : 'Guest · Local only';
         accountIndicator.setAttribute('aria-label', accountIndicator.title);
@@ -347,19 +372,31 @@
     }
 
     // ─── Account toggle opens account modal ───
+    window.addEventListener('audit-access-changed', refreshAccountState);
+    setTimeout(refreshAccountState, 1500);
     if (accountIndicator) accountIndicator.addEventListener('click', function () {
       refreshAccountState();
       openModal(accountModal);
     });
+    function setProfileStatus(text, isError) {
+      if (!profileStatus) return;
+      profileStatus.textContent = text;
+      profileStatus.style.color = isError ? '#f87171' : '';
+    }
+    [profileFirst, profileLast].forEach(function (field) {
+      if (field) field.addEventListener('input', function () {
+        field.dataset.dirty = '1';
+      });
+    });
     if (profileSave) profileSave.addEventListener('click', async function () {
       var namePattern = /^[\p{L}][\p{L} .'-]{0,49}$/u;
       if (!profileFirst.value.trim() || !profileLast.value.trim()) {
-        if (profileStatus) profileStatus.textContent = 'First and last name are required.';
+        setProfileStatus('First and last name are required.', true);
         (profileFirst.value.trim() ? profileLast : profileFirst).focus();
         return;
       }
       if (!namePattern.test(profileFirst.value.trim()) || !namePattern.test(profileLast.value.trim())) {
-        if (profileStatus) profileStatus.textContent = 'Names may use letters, spaces, hyphens, apostrophes, and periods only (50 characters max).';
+        setProfileStatus('Names may use letters, spaces, hyphens, apostrophes, and periods only (50 characters max).', true);
         (!namePattern.test(profileFirst.value.trim()) ? profileFirst : profileLast).focus();
         return;
       }
@@ -367,7 +404,11 @@
       var ok = window.cloudSync && window.cloudSync.saveProfile
         ? await window.cloudSync.saveProfile({ firstName: profileFirst.value, lastName: profileLast.value })
         : false;
-      if (profileStatus) profileStatus.textContent = ok ? 'Profile saved.' : 'Could not save profile.';
+      if (ok) {
+        if (profileFirst) delete profileFirst.dataset.dirty;
+        if (profileLast) delete profileLast.dataset.dirty;
+      }
+      setProfileStatus(ok ? 'Profile saved.' : 'Could not save profile.', !ok);
       profileSave.disabled = false;
       refreshAccountState();
       if (ok) closeModal(accountModal);

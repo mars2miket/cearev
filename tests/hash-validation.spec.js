@@ -55,7 +55,7 @@ test('appendRecord adds once per date and migration keeps history', () => {
   expect(second.added).toBe(false);
 });
 
-test('hash validation page: latest card, previous records, per-day Verify, collapsed key', async ({ page }) => {
+test('hash validation page: latest card, previous records, per-day Verify, no export key', async ({ page }) => {
   const older = { date: '2026-12-28', record_count: 1, chain_head_hash: 'old123',
     key_id: 'vault-recall-audit-2026-12', record_hash: 'a'.repeat(64) };
   const entry = { date: '2026-12-29', record_count: 16, chain_head_hash: 'abc123',
@@ -66,13 +66,12 @@ test('hash validation page: latest card, previous records, per-day Verify, colla
   await page.route('**/hash-record.json', (route) => route.fulfill({
     contentType: 'application/json', body: JSON.stringify(doc),
   }));
-  await page.route('**/export-audit-package*', (route) => route.fulfill({
-    contentType: 'application/json',
-    body: JSON.stringify({ key_id: 'vault-recall-audit-2026-12',
-      public_key_jwk: { kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
-        x: 'test-public-key-value' } }),
-  }));
-  await page.goto('/hash-validation.html');
+  // GitHub copy is the same doc, so Verify is deterministic offline.
+  await page.route('https://raw.githubusercontent.com/mars2miket/cearev/main/hash-record.json',
+    (route) => route.fulfill({
+      contentType: 'application/json', body: JSON.stringify(doc),
+    }));
+  await page.goto('/#/verify');
   // Latest record card
   await expect(page.locator('#latest-date')).toHaveText('2026-12-29');
   await expect(page.locator('#latest-hash')).toHaveText(entry.record_hash);
@@ -81,9 +80,12 @@ test('hash validation page: latest card, previous records, per-day Verify, colla
   await expect(page.locator('#hash-record-body')).toContainText('2026-12-28');
   await expect(page.locator('#hash-record-view'))
     .toHaveAttribute('href', /github\.com\/mars2miket\/cearev\/blob\/main\/hash-record\.json/);
-  await expect(page.getByText(/Decks|Notes/)).toHaveCount(0);
+  await expect(page.locator('.desktop-study-nav .seg-btn:visible, .mobile-nav-row .mobile-nav-item:visible')
+    .filter({ hasText: /^(Decks|Notes)$/ })).toHaveCount(0);
   await expect(page.locator('.brand-icon')).toHaveAttribute('src','icons/icon-192.png');
-  await expect(page.locator('#back-link')).toHaveText('Governance');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true })).toContainText('Home');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true })).toContainText('Verify');
+  await expect(page.locator('#back-link')).toHaveCount(0);
   await expect(page.locator('#hash-record-view')).toHaveAttribute('target','_blank');
   await expect(page.locator('#privacy-link')).toHaveText('Privacy Policy');
   await expect(page.locator('body')).not.toContainText(/anchors/i);
@@ -97,21 +99,16 @@ test('hash validation page: latest card, previous records, per-day Verify, colla
   await expect(page.locator('#day-verify-result .match')).toHaveText('Match');
   await expect(page.locator('#day-verify-result'))
     .toContainText('a'.repeat(64));
-  // Audit export verification key: summary shown, full key collapsed
-  await expect(page.locator('#audit-key-summary'))
-    .toContainText('vault-recall-audit-2026-12');
-  await expect(page.locator('#audit-key-json')).toBeHidden();
-  await page.getByText('Show full key').click();
-  await expect(page.locator('#audit-key-json')).toBeVisible();
-  await expect(page.locator('#audit-key-json')).toContainText('Ed25519');
+  // No CEAREV signed export yet, so no export key card or fetch.
+  await expect(page.locator('#audit-key-card')).toHaveCount(0);
 });
 
-test('top nav Verify Integrity link sits after Audit; Governance has no key block', async ({ page }) => {
+test('top nav Verify link sits after Audit; Governance has no key block', async ({ page }) => {
   await page.goto('/');
   const audit = page.locator('#audit-nav-btn');
   const verify = page.locator('#verify-integrity-nav-btn');
-  await expect(verify).toHaveText('Verify Integrity');
-  await expect(verify).toHaveAttribute('href', 'hash-validation.html');
+  await expect(verify).toHaveText('Verify');
+  await expect(verify).toHaveAttribute('href', '#/verify');
   const order = await page.evaluate(() => {
     const a = document.getElementById('audit-nav-btn');
     const v = document.getElementById('verify-integrity-nav-btn');
@@ -120,6 +117,6 @@ test('top nav Verify Integrity link sits after Audit; Governance has no key bloc
   });
   expect(order).toBe(true);
   await expect(page.locator('#mobile-nav-verify-integrity'))
-    .toHaveAttribute('href', 'hash-validation.html');
+    .toHaveAttribute('href', '#/verify');
   expect(audit).toBeTruthy();
 });
