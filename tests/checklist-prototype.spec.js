@@ -1,6 +1,23 @@
 import { test, expect } from '@playwright/test';
 
+test.use({ serviceWorkers: 'block' });
+
 test('checklist template form: source and control sections, publish validation, countdown', async ({ page }) => {
+  // Publish validation lives in Supabase; mock the RPC with the same rules.
+  await page.route('**/rest/v1/rpc/validate_checklist_publish*', async (route) => {
+    const body = route.request().postDataJSON() || {};
+    const missing = [];
+    if (!body.p_frequency) missing.push('frequency');
+    if (!body.p_owner) missing.push('owner');
+    if (!body.p_reviewer) missing.push('reviewer');
+    if (!body.p_due_date) missing.push('due date');
+    const blockers = [];
+    if (missing.length) blockers.push('To publish: select ' + missing.join(', ') + '.');
+    if (body.p_owner && body.p_reviewer && body.p_owner === body.p_reviewer) {
+      blockers.push('Owner and reviewer cannot be the same person.');
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(blockers) });
+  });
   await page.goto('/#/checklist');
   const ws = page.locator('#checklist-workspace');
   await expect(page.getByText(/Prototype only/)).toBeVisible();
@@ -21,7 +38,8 @@ test('checklist template form: source and control sections, publish validation, 
   await expect(ws.locator('input[type="file"]')).toHaveCount(0);
 
   const publish = ws.getByRole('button', { name: 'Publish' });
-  await expect(publish).toBeDisabled();
+  await expect(publish).toBeEnabled();
+  await publish.click();
   await expect(ws.locator('#checklist-blockers')).toContainText('To publish: select frequency, owner, reviewer, due date.');
 
   await ws.getByLabel('Frequency').selectOption('Quarterly');
@@ -33,8 +51,8 @@ test('checklist template form: source and control sections, publish validation, 
   await ws.getByLabel('Due date').dispatchEvent('input');
   await ws.getByLabel('Due date').dispatchEvent('change');
   await expect(ws.locator('#checklist-countdown')).toContainText('Due in 16 days');
+  await publish.click();
   await expect(ws.locator('#checklist-blockers')).toContainText('Owner and reviewer cannot be the same person.');
-  await expect(publish).toBeDisabled();
 
   await ws.getByLabel('Reviewer').selectOption({ index: 2 });
   await expect(publish).toBeEnabled();

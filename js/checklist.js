@@ -10,7 +10,7 @@
   var note = document.getElementById('checklist-note');
   if (!due || !countdown || !frequency || !owner || !reviewer || !publish || !blockers) return;
 
-  function refresh() {
+  function refreshCountdown() {
     if (due.value) {
       var today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -24,26 +24,10 @@
       countdown.textContent = '';
       countdown.classList.remove('is-overdue');
     }
-
-    var missing = [];
-    if (!frequency.value) missing.push('frequency');
-    if (!owner.value) missing.push('owner');
-    if (!reviewer.value) missing.push('reviewer');
-    if (!due.value) missing.push('due date');
-
-    var message = '';
-    if (missing.length) message = 'To publish: select ' + missing.join(', ') + '.';
-    if (owner.value && reviewer.value && owner.value === reviewer.value) {
-      message += (message ? ' ' : '') + 'Owner and reviewer cannot be the same person.';
-    }
-    blockers.textContent = message;
-    blockers.hidden = !message;
-    publish.disabled = !!message;
   }
 
-  [due, frequency, owner, reviewer].forEach(function (field) {
-    field.addEventListener('change', refresh);
-  });
+  due.addEventListener('change', refreshCountdown);
+  due.addEventListener('input', refreshCountdown);
 
   document.getElementById('checklist-form').addEventListener('submit', function (event) {
     event.preventDefault();
@@ -51,9 +35,41 @@
   document.getElementById('checklist-save-draft').addEventListener('click', function () {
     note.textContent = 'Prototype only. Draft was not saved.';
   });
+
+  // Publish validation is enforced in Supabase (validate_checklist_publish).
+  // This file only sends the values and displays the blockers returned.
   publish.addEventListener('click', function () {
-    note.textContent = 'Prototype only. Template was not published.';
+    blockers.textContent = '';
+    blockers.hidden = true;
+    note.textContent = '';
+    if (!window.supabaseClient) {
+      blockers.textContent = 'Sign in to publish.';
+      blockers.hidden = false;
+      return;
+    }
+    publish.disabled = true;
+    window.supabaseClient.rpc('validate_checklist_publish', {
+      p_frequency: frequency.value || null,
+      p_owner: owner.value || null,
+      p_reviewer: reviewer.value || null,
+      p_due_date: due.value || null
+    }).then(function (res) {
+      publish.disabled = false;
+      if (res.error) {
+        blockers.textContent = 'Publish check failed. Sign in and try again.';
+        blockers.hidden = false;
+        return;
+      }
+      var messages = res.data || [];
+      if (messages.length) {
+        blockers.textContent = messages.join(' ');
+        blockers.hidden = false;
+        return;
+      }
+      note.textContent = 'Prototype only. Template was not published.';
+    });
   });
 
-  refresh();
+  publish.disabled = false;
+  refreshCountdown();
 })();
