@@ -3580,3 +3580,11 @@ html[data-theme="dark"] .gov-bg-judge, html[data-theme="dark"] .gov-bg-eval {
 .gov-attempt-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border-color);padding:8px 0;font-size:.9rem}
 .gov-attempt-kind{color:var(--text-muted)}
 .gov-attempt-row strong{color:var(--accent,#0f766e)}
+
+.checklist-list-row{padding:8px 0;border-top:1px solid var(--border-color)}
+
+.checklist-countdown{color:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(45,212,191,.45);outline-offset:1px}
+
+.evidence-attachment{font-weight:600}
+#evidence-file,#evidence-resubmit-file{display:block;margin:6px 0 12px}

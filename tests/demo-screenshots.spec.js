@@ -50,6 +50,17 @@ async function mockDemo(page) {
     if (name === 'is_admin' || name === 'is_auditor' || name === 'is_reviewer') result = false;
     if (name === 'validate_evidence_action') result = [];
     if (name === 'submit_evidence') result = { id: 'demo-ev-1', status: 'submitted' };
+    if (name === 'get_my_demo_status') result = [{ is_demo: true, expires_at: '2027-01-07T00:00:00Z' }];
+    if (name === 'log_blocked_attempt') result = null;
+    if (name === 'get_governance_metrics') result = [{ blocked_attempts: 1, decisions_logged: 1 }];
+    if (name === 'get_blocked_attempts') result = [{ kind: 'self_approval', created_at: '2026-12-31T18:31:00Z' }];
+    if (name === 'decide_evidence') {
+      await route.fulfill({
+        status: 400, contentType: 'application/json',
+        body: JSON.stringify({ message: 'Self-approval is not allowed' }),
+      });
+      return;
+    }
     if (name === 'list_evidence') {
       result = [{
         id: 'demo-ev-1', owner_id: USER.id, title: 'Quarterly access review',
@@ -84,6 +95,14 @@ test('capture demo step screenshots', async ({ page }) => {
   await page.locator('#evidence-requirement').fill('AC-2');
   await shot(page, '03-submit-evidence.png');
   await page.locator('#evidence-submit-btn').click();
+
+  // Negative authorization: demo modal runs the forbidden call.
+  await expect(page.getByRole('button', { name: 'Run forbidden call' })).toBeVisible();
+  await shot(page, '03b-forbidden-call-modal.png');
+  await page.getByRole('button', { name: 'Run forbidden call' }).click();
+  await expect(page.locator('#forbidden-result')).toContainText('Blocked');
+  await shot(page, '03c-forbidden-call-blocked.png');
+  await page.getByRole('button', { name: 'Close' }).click();
 
   await page.getByRole('link', { name: 'Evidence Records' }).click();
   await expect(page.locator('[data-evidence-id="demo-ev-1"]')).toContainText('Approved');

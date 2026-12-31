@@ -18,9 +18,14 @@ test('checklist template form: source and control sections, publish validation, 
     }
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(blockers) });
   });
+  await page.route('**/rest/v1/rpc/publish_checklist*', route =>
+    route.fulfill({ json: [{ id: 'c1', version: 1, status: 'published' }] }));
+  await page.route('**/rest/v1/rpc/save_checklist_draft*', route =>
+    route.fulfill({ json: [{ id: 'c1', version: 0, status: 'draft' }] }));
+  await page.route('**/rest/v1/rpc/list_checklist_items*', route =>
+    route.fulfill({ json: [] }));
   await page.goto('/#/checklist');
   const ws = page.locator('#checklist-workspace');
-  await expect(page.getByText(/Prototype only/)).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true })).toContainText('Home');
   await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true })).toContainText('Checklist');
   await expect(page.getByRole('link', { name: 'Back' })).toHaveCount(0);
@@ -57,10 +62,10 @@ test('checklist template form: source and control sections, publish validation, 
   await ws.getByLabel('Reviewer').selectOption({ index: 2 });
   await expect(publish).toBeEnabled();
   await publish.click();
-  await expect(ws.locator('#checklist-note')).toContainText('Prototype only. Template was not published.');
+  await expect(ws.locator('#checklist-note')).toContainText('Published version 1.');
 
   await ws.getByRole('button', { name: 'Save draft' }).click();
-  await expect(ws.locator('#checklist-note')).toContainText('Prototype only. Draft was not saved.');
+  await expect(ws.locator('#checklist-note')).toContainText('Draft saved.');
 });
 
 test('top nav Checklist link opens prototype page', async ({ page }) => {

@@ -49,8 +49,36 @@
   document.getElementById('checklist-form').addEventListener('submit', function (event) {
     event.preventDefault();
   });
+  function formValues() {
+    return {
+      p_title: document.getElementById('checklist-title').value.trim(),
+      p_requirement: document.getElementById('checklist-requirement').value.trim(),
+      p_policy_ref: document.getElementById('checklist-policy').value.trim() || null,
+      p_frequency: frequency.value || null,
+      p_owner: owner.value || null,
+      p_reviewer: reviewer.value || null,
+      p_due_date: due.value || null,
+      p_valid_through: validThrough && validThrough.value ? validThrough.value : null
+    };
+  }
+  function loadList() {
+    var host = document.getElementById('checklist-list');
+    if (!host || !window.supabaseClient) return;
+    window.supabaseClient.rpc('list_checklist_items').then(function (res) {
+      if (res.error || !Array.isArray(res.data)) return;
+      host.innerHTML = res.data.map(function (row) {
+        return '<div class="checklist-list-row"><strong>' + row.title + '</strong> · v' +
+          row.version + ' · ' + row.status + ' · Owner: ' + (row.owner || '—') +
+          ' · Reviewer: ' + (row.reviewer || '—') + ' · Due: ' + (row.due_date || '—') + '</div>';
+      }).join('') || '<p>No published controls yet.</p>';
+    }).catch(function () {});
+  }
   document.getElementById('checklist-save-draft').addEventListener('click', function () {
-    note.textContent = 'Prototype only. Draft was not saved.';
+    if (!window.supabaseClient) { note.textContent = 'Sign in to save.'; return; }
+    window.supabaseClient.rpc('save_checklist_draft', formValues()).then(function (res) {
+      note.textContent = res.error ? 'Save failed: ' + res.error.message : 'Draft saved.';
+      loadList();
+    });
   });
 
   // Publish validation is enforced in Supabase (validate_checklist_publish).
@@ -83,11 +111,36 @@
         blockers.hidden = false;
         return;
       }
-      note.textContent = 'Prototype only. Template was not published.';
+      window.supabaseClient.rpc('publish_checklist', formValues()).then(function (pub) {
+        if (pub.error) {
+          blockers.textContent = 'Publish failed: ' + pub.error.message;
+          blockers.hidden = false;
+          return;
+        }
+        var row = Array.isArray(pub.data) ? pub.data[0] : pub.data;
+        note.textContent = 'Published version ' + (row && row.version) + '.';
+        loadList();
+      });
     });
   });
 
   publish.disabled = false;
   refreshCountdown();
   refreshValidCountdown();
+  loadList();
+  if (window.supabaseClient) {
+    window.supabaseClient.rpc('get_latest_checklist_draft').then(function (res) {
+      var row = Array.isArray(res.data) ? res.data[0] : null;
+      if (!row) return;
+      document.getElementById('checklist-title').value = row.title || '';
+      document.getElementById('checklist-requirement').value = row.requirement || '';
+      document.getElementById('checklist-policy').value = row.policy_ref || '';
+      frequency.value = row.frequency || '';
+      owner.value = row.owner || '';
+      reviewer.value = row.reviewer || '';
+      due.value = row.due_date || '';
+      if (validThrough) validThrough.value = row.valid_through || '';
+      refreshCountdown(); refreshValidCountdown();
+    }).catch(function () {});
+  }
 })();

@@ -1,5 +1,6 @@
 // evidence.js — Evidence submit, list, and review.
-// Record workflow only: no file upload yet. Decisions go through
+// Attachment upload to private storage, hash recorded at upload.
+// Decisions go through
 // decide_evidence() so status and decision_log stay in step.
 // Auditors are read-only; only assigned reviewers decide, and
 // submitters cannot review their own item even if also reviewers.
@@ -60,6 +61,51 @@
     });
   }
 
+
+  var MAX_FILE = 10 * 1024 * 1024;
+  function checkFile(file) {
+    if (!file) return null;
+    if (file.size > MAX_FILE) return 'Attachment is over 10 MB.';
+    if (!/\.(pdf|png|jpe?g|txt|csv)$/i.test(file.name)) return 'Attachment must be PDF, image, text, or CSV.';
+    return null;
+  }
+  function sha256(file) {
+    return file.arrayBuffer().then(function (buf) {
+      return crypto.subtle.digest('SHA-256', buf);
+    }).then(function (hash) {
+      return Array.from(new Uint8Array(hash)).map(function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    });
+  }
+  // Upload after the record exists; attach RPC checks ownership.
+  function uploadAttachment(evidenceId, file) {
+    if (!file) return Promise.resolve(null);
+    var safe = file.name.replace(/[^A-Za-z0-9._-]/g, '_');
+    var path = user.id + '/' + Date.now() + '-' + safe;
+    return sha256(file).then(function (hash) {
+      return client().storage.from('evidence').upload(path, file).then(function (res) {
+        if (res.error) throw res.error;
+        return client().rpc('attach_evidence_file', {
+          p_evidence_id: evidenceId, p_path: path, p_name: file.name,
+          p_hash: hash, p_size: file.size, p_type: file.type || null
+        });
+      }).then(function (res) {
+        if (res.error) throw res.error;
+        return null;
+      });
+    });
+  }
+  function findItemId(title, data) {
+    if (typeof data === 'string') return Promise.resolve(data);
+    if (data && data.id) return Promise.resolve(data.id);
+    return client().rpc('list_evidence').then(function (res) {
+      var items = (res && res.data) || [];
+      var item = items.filter(function (i) { return i.title === title; })[0] || items[0];
+      return item ? item.id : null;
+    });
+  }
+
   function decide(item, action, comment, warn) {
     validate(action, null, comment.trim()).then(function (blockers) {
       if (blockers.length) { if (warn) { warn.textContent = blockers.join(' '); warn.hidden = false; } else say(blockers.join(' ')); return; }
@@ -107,6 +153,27 @@
       card.appendChild(labeled('p', 'Submitted by', submitter + (mine ? ' (you).' : '.')));
       if (item.created_at) {
         card.appendChild(labeled('p', 'Submitted on', String(item.created_at).slice(0, 10) + '.'));
+      }
+
+      if (item.attachment_name) {
+        var att = labeled('p', 'Attachment', item.attachment_name +
+          (item.attachment_size ? ' (' + Math.max(1, Math.round(item.attachment_size / 1024)) + ' KB)' : ''));
+        att.className = 'evidence-attachment';
+        card.appendChild(att);
+        if (item.attachment_hash) {
+          card.appendChild(labeled('p', 'Attachment hash', String(item.attachment_hash).slice(0, 16) + '...'));
+        }
+        var open = el('button', 'Open attachment');
+        open.type = 'button';
+        open.className = 'evidence-action-btn';
+        open.addEventListener('click', function () {
+          client().storage.from('evidence').createSignedUrl(item.attachment_path, 300)
+            .then(function (res) {
+              if (res.error || !res.data) { say('Could not open attachment.'); return; }
+              window.open(res.data.signedUrl, '_blank');
+            });
+        });
+        card.appendChild(open);
       }
       if (item.decision_action) {
         var reviewer = item.reviewer_name || 'Name not set';
@@ -212,6 +279,10 @@
       event.preventDefault();
       var title = document.getElementById('evidence-title').value.trim();
       var expires = document.getElementById('evidence-expires').value;
+      var fileInput = document.getElementById('evidence-file');
+      var file = fileInput && fileInput.files[0];
+      var fileError = checkFile(file);
+      if (fileError) { say(fileError); return; }
       validate('submitted', title, null).then(function (blockers) {
         if (blockers.length) { say(blockers.join(' ')); return; }
         client().rpc('submit_evidence', {
@@ -221,10 +292,17 @@
         p_expires_at: expires ? new Date(expires + 'T00:00:00Z').toISOString() : null
         }).then(function (res) {
           if (res.error) { say('Submit failed: ' + res.error.message); return; }
-          form.reset();
-          say('Evidence submitted.');
-          load();
-          maybeDemoForbiddenCall(title);
+          findItemId(title, res.data).then(function (id) {
+            return id ? uploadAttachment(id, file) : null;
+          }).then(function () {
+            form.reset();
+            say(file ? 'Evidence submitted with attachment.' : 'Evidence submitted.');
+            load();
+            maybeDemoForbiddenCall(title);
+          }).catch(function (err) {
+            say('Evidence submitted, attachment failed: ' + (err.message || err));
+            load();
+          });
         });
       });
     });
@@ -282,6 +360,11 @@
       if (!resubmitItem) return;
       var title = document.getElementById('evidence-resubmit-title').value.trim();
       var expires = document.getElementById('evidence-resubmit-expires').value;
+      var rFileInput = document.getElementById('evidence-resubmit-file');
+      var rFile = rFileInput && rFileInput.files[0];
+      var rError = checkFile(rFile);
+      if (rError) { say(rError); return; }
+      var rId = resubmitItem.id;
       validate('submitted', title, null).then(function (blockers) {
         if (blockers.length) { say(blockers.join(' ')); return; }
         client().rpc('resubmit_evidence', {
@@ -294,11 +377,16 @@
         p_expires_at: expires ? new Date(expires + 'T00:00:00Z').toISOString() : null
         }).then(function (res) {
           if (res.error) { say('Resubmit failed: ' + res.error.message); return; }
-          var dialog = document.getElementById('evidence-resubmit-dialog');
-          if (dialog && typeof dialog.close === 'function') dialog.close();
-          resubmitItem = null;
-          say('Evidence resubmitted.');
-          load();
+          uploadAttachment(rId, rFile).then(function () {
+            var dialog = document.getElementById('evidence-resubmit-dialog');
+            if (dialog && typeof dialog.close === 'function') dialog.close();
+            resubmitItem = null;
+            say(rFile ? 'Evidence resubmitted with attachment.' : 'Evidence resubmitted.');
+            load();
+          }).catch(function (err) {
+            say('Evidence resubmitted, attachment failed: ' + (err.message || err));
+            load();
+          });
         });
       });
     });

@@ -39,6 +39,10 @@ async function mockEvidence(page, calls, isAuditor, isReviewer, isAdmin) {
     status: 200, contentType: 'application/json',
     body: JSON.stringify([{ policy_version: '2026-12.5' }]),
   }));
+  await page.route('**/storage/v1/**', (route) => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ Key: 'evidence/mock', signedURL: '/mock' }),
+  }));
   await page.route('**/rest/v1/rpc/*', async (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop();
     const body = route.request().postDataJSON() || {};
@@ -54,6 +58,8 @@ async function mockEvidence(page, calls, isAuditor, isReviewer, isAdmin) {
           requirement_ref: 'AC-2', description: 'Quarterly export.',
           status: 'submitted', expires_at: '2027-01-31T00:00:00Z',
           created_at: '2026-12-30T12:00:00Z', submitter_name: 'Sam Submitter',
+          attachment_path: OTHER + '/access-review.pdf', attachment_name: 'access-review.pdf',
+          attachment_hash: 'a'.repeat(64), attachment_size: 2048, attachment_type: 'application/pdf',
         },
         {
           id: 'ev-4', owner_id: USER.id, title: 'My submitted item',
@@ -118,6 +124,10 @@ test('assigned reviewer submits evidence and reviews another user item', async (
     .toContainText('Expiry or review date: 2027-01-31');
   await expect(page.locator('[data-evidence-id="ev-1"]')).toContainText('Submitted');
   await expect(page.locator('[data-evidence-id="ev-1"]'))
+    .toContainText('Attachment: access-review.pdf (2 KB)');
+  await expect(page.locator('[data-evidence-id="ev-1"]'))
+    .toContainText('Attachment hash: ' + 'a'.repeat(16));
+  await expect(page.locator('[data-evidence-id="ev-1"]'))
     .toContainText('Submitted by: Sam Submitter.');
   await expect(page.locator('[data-evidence-id="ev-2"]'))
     .toContainText('Submitted by: Evidence Tester (you).');
@@ -149,7 +159,14 @@ test('assigned reviewer submits evidence and reviews another user item', async (
   await page.getByRole('link', { name: 'Submit Evidence' }).click();
   await page.locator('#evidence-title').fill('Vendor SOC report');
   await page.locator('#evidence-requirement').fill('VM-4');
+  await page.locator('#evidence-file').setInputFiles({
+    name: 'soc-report.pdf', mimeType: 'application/pdf',
+    buffer: Buffer.from('mock pdf'),
+  });
   await page.locator('#evidence-submit-btn').click();
+  await expect.poll(() => calls.some((c) => c.name === 'attach_evidence_file' &&
+    c.body.p_name === 'soc-report.pdf' && /^[0-9a-f]{64}$/.test(c.body.p_hash)))
+    .toBe(true);
   await expect.poll(() => calls.some((c) => c.name === 'submit_evidence' &&
     c.body.p_title === 'Vendor SOC report' && c.body.p_requirement_ref === 'VM-4'))
     .toBe(true);

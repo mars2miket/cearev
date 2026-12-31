@@ -297,6 +297,7 @@
 </div>
 <p class="checklist-blockers" id="checklist-blockers" role="status" aria-live="polite"></p>
 <p class="checklist-note" id="checklist-note" role="status" aria-live="polite"></p>
+<section class="checklist-panel" aria-label="Published controls"><h2 class="checklist-panel-title">Published controls</h2><div id="checklist-list"></div></section>
 </form>
 </section>
           <section id="evidence-workspace" class="route-workspace">
@@ -317,6 +318,8 @@
         <textarea id="evidence-description" rows="4" maxlength="4000"></textarea>
         <label for="evidence-expires">Expiry or review date</label>
         <input id="evidence-expires" type="date">
+        <label for="evidence-file">Attachment (PDF, image, text, or CSV, up to 10 MB)</label>
+        <input id="evidence-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv">
         <button type="submit" id="evidence-submit-btn">Submit evidence</button>
       </form>
     </section>
@@ -337,6 +340,8 @@
       <textarea id="evidence-resubmit-description" rows="4" maxlength="4000"></textarea>
       <label for="evidence-resubmit-expires">Expiry or review date</label>
       <input id="evidence-resubmit-expires" type="date">
+      <label for="evidence-resubmit-file">Attachment (PDF, image, text, or CSV, up to 10 MB)</label>
+      <input id="evidence-resubmit-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv">
       <button type="submit" id="evidence-resubmit-btn">Resubmit evidence</button>
       <button type="button" id="evidence-resubmit-cancel">Cancel</button>
     </form>
