@@ -223,9 +223,11 @@
   }
   async function loadExceptions() {
     var list = document.getElementById('audit-exceptions');
-    if (!list || !window.deckReview.listExceptionsAuditor) return;
+    if (!list || !window.supabaseClient) return;
     try {
-      var rows = await window.deckReview.listExceptionsAuditor();
+      var res = await window.supabaseClient.rpc('list_exceptions_auditor');
+      if (res.error) throw res.error;
+      var rows = res.data;
       list.replaceChildren();
       if (!rows || !rows.length) {
         list.appendChild(el('p', 'deck-review-muted',
@@ -251,7 +253,14 @@
     var seq = ++loadSeq;
     setStatus(t('auditLoading', 'Loading decision records…'));
     try {
-      var rows = await window.deckReview.listAuditRecords(filters());
+      var f = filters();
+      var res = await window.supabaseClient.rpc('list_audit_decision_records', {
+        p_search: f.search, p_record_type: f.recordType,
+        p_action: f.action, p_outcome: f.outcome,
+        p_from: f.from, p_limit: f.limit,
+      });
+      if (res.error) throw res.error;
+      var rows = res.data;
       if (seq !== loadSeq) return;
       records = Array.isArray(rows) ? rows : [];
       // Defense in depth: the RPC already excludes audit activity
@@ -300,7 +309,9 @@
     detail.replaceChildren(el('p', 'deck-review-muted',
       t('auditLoadingDetail', 'Loading evidence…')));
     try {
-      var data = await window.deckReview.getAuditRecord(id);
+      var res = await window.supabaseClient.rpc('get_audit_decision_record', { p_id: id });
+      if (res.error) throw res.error;
+      var data = res.data;
       renderDetail(data || {});
     } catch (e) {
       detail.replaceChildren(el('p', 'deck-review-muted',

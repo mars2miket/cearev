@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+test.use({ serviceWorkers: 'block' });
+
 let recordHash, appendRecord, verifyRecord, migrateLegacyDoc;
 test.beforeAll(async () => {
   const mod = await import(pathToFileURL(

@@ -40,11 +40,9 @@ test.describe('homepage', () => {
   test('headline, hero, and guest nav with Home first', async ({ page }) => {
     await page.goto('/#/home');
     await expect(page.getByRole('heading', {
-      name: 'AI can advise. A human decides.'
+      name: 'Provable audit readiness.'
     })).toBeVisible();
-    await expect(page.locator('.home-hero-img')).toBeVisible();
-    await expect(page.locator('.home-hero-svg')).toBeVisible();
-    await expect(page.getByText('Guests never touch an AI endpoint')).toBeVisible();
+    await expect(page.getByText('Quarterly access review')).toBeVisible();
 
     if (isMobile(page)) {
       // Desktop nav is hidden on mobile; the link row plus shield
@@ -74,20 +72,16 @@ test.describe('homepage', () => {
     await expect(page.locator('#governance-workspace .gov-refresh-btn')).toBeVisible();
   });
 
-  test('deck review wording and public proof strip', async ({ page }) => {
+  test('cearev sections, accordions, and chain demo', async ({ page }) => {
     await page.goto('/#/home');
-    await expect(page.getByRole('heading', {
-      name: 'AI assisted deck review process'
-    })).toBeVisible();
-    await expect(page.getByText('One AI reviews the deck.')).toBeVisible();
-    await expect(page.getByText(
-      "Two AIs score the review. A wide gap between scores raises the deck's priority."
-    )).toBeVisible();
-    await expect(page.getByText('A human expert makes the final decision.')).toBeVisible();
-    await expect(page.getByText('AI panel disagreed')).toHaveCount(0);
-    await expect(page.getByRole('heading', {
-      name: 'Public proof. Private records.'
-    })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Start from requirements you already have' })).toBeVisible();
+    await expect(page.getByText('New requirements never rewrite old evidence.')).toBeVisible();
+    const acc = page.locator('.cearev-accordion').first();
+    await expect(acc).not.toHaveAttribute('open', '');
+    await acc.locator('summary').click();
+    await expect(acc).toHaveAttribute('open', '');
+    await page.locator('#home-try-alter').click();
+    await expect(page.locator('#home-chain-status')).toContainText('Chain broken');
   });
 
 

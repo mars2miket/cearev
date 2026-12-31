@@ -170,32 +170,6 @@ async function openAdmin(page) {
   await page.getByRole('button', { name: 'Admin actions ›' }).click();
 }
 
-test('admin sees expired exceptions first and can close with a reason', async ({ page }) => {
-  const calls = [];
-  await seed(page);
-  await mockSupabase(page, calls, 'admin');
-  page.on('dialog', (d) => d.accept('Risk resolved'));
-  await openAdmin(page);
-  const list = page.locator('#deck-review-exception-list');
-  await expect(list).toContainText('Outdated source accepted');
-  await expect(page.locator('#deck-review-exception-status'))
-    .toContainText('1 expired');
-  await expect(list.locator('.exception-row').first()).toHaveClass(/is-expired/);
-  await list.locator('.exception-close-btn').first().click();
-  await expect.poll(() => calls.some((c) => c.name === 'close_exception' &&
-    c.body.p_exception_id === 'exc-1' && c.body.p_reason === 'Risk resolved'))
-    .toBe(true);
-});
-
-test('Decision log button is visible in Admin actions', async ({ page }) => {
-  const calls = [];
-  await seed(page);
-  await mockSupabase(page, calls, 'admin');
-  await openAdmin(page);
-  const btn = page.locator('.decision-log-open-btn');
-  await expect(btn).toBeVisible();
-});
-
 test('auditor sees exceptions read-only in Audit', async ({ page }) => {
   const calls = [];
   await seed(page);

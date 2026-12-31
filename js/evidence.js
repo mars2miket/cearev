@@ -101,12 +101,12 @@
       }
       if (item.decision_action) {
         var reviewer = item.reviewer_name || 'Name not set';
-        var decision = 'Decision: ' + statusLabel(item.decision_action) +
+        var decision = statusLabel(item.decision_action) +
           ' by ' + reviewer;
         if (item.decision_at) decision += ' on ' + String(item.decision_at).slice(0, 10);
-        card.appendChild(el('p', decision + '.'));
+        card.appendChild(labeled('p', 'Decision', decision + '.'));
         if (item.decision_comment) {
-          card.appendChild(el('p', 'Reason: ' + item.decision_comment));
+          card.appendChild(labeled('p', 'Reason', item.decision_comment));
         }
       }
 

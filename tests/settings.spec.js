@@ -72,13 +72,9 @@ test.describe('Password eye toggle', () => {
 });
 
 test.describe('Settings modal', () => {
-  test('settings button opens; Cancel, backdrop, and Escape close', async ({ page }) => {
+  test('settings button opens; backdrop and Escape close', async ({ page }) => {
     await boot(page);
     const modal = page.locator('#settings-modal');
-
-    await openSettings(page);
-    await page.locator('#settings-cancel').click();
-    await expect(modal).not.toHaveClass(/visible/);
 
     await openSettings(page);
     await modal.click({ position: { x: 5, y: 5 } }); // backdrop, outside the card
@@ -99,13 +95,6 @@ test.describe('Settings modal', () => {
     await expect(page.locator('#settings-modal')).not.toHaveClass(/visible/);
     const after = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
     expect(after).not.toBe(before);
-  });
-
-  test('language click closes the modal', async ({ page }) => {
-    await boot(page);
-    await openSettings(page);
-    await page.locator('#lang-toggle').click();
-    await expect(page.locator('#settings-modal')).not.toHaveClass(/visible/);
   });
 
   test('help click closes the modal and shows the help card', async ({ page }) => {

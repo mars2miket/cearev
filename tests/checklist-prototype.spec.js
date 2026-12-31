@@ -1,22 +1,48 @@
 import { test, expect } from '@playwright/test';
 
-test('checklist prototype: fields shown, pretend attachment modal, nothing uploads', async ({ page }) => {
+test('checklist template form: source and control sections, publish validation, countdown', async ({ page }) => {
   await page.goto('/#/checklist');
+  const ws = page.locator('#checklist-workspace');
   await expect(page.getByText(/Prototype only/)).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true })).toContainText('Home');
   await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true })).toContainText('Checklist');
   await expect(page.getByRole('link', { name: 'Back' })).toHaveCount(0);
-  for (const label of ['Template title','Version','Requirement','Description','Owner','Approver','Due date','Frequency','Evidence type','Policy reference','Risk level','Status','Expiry']) {
-    await expect(page.locator('#checklist-workspace').getByLabel(label, { exact: false })).toBeVisible();
+
+  await expect(ws.getByText('Version: assigned when published')).toBeVisible();
+  await expect(ws.getByText('Rule type: Final · binding')).toBeVisible();
+  await expect(ws.getByText('Link to official rules')).toBeVisible();
+  await expect(ws.getByLabel('Title')).toHaveValue('OCC cybersecurity notification');
+  for (const label of ['Requirement', 'Policy reference', 'Frequency', 'Owner', 'Reviewer', 'Due date', 'Evidence valid through']) {
+    await expect(ws.getByLabel(label, { exact: false })).toBeVisible();
   }
-  await expect(page.locator('#checklist-workspace input[type="file"]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Attach evidence' }).click();
-  await expect(page.getByText(/pretend attachment function/)).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.locator('#attach-modal')).toBeHidden();
-  await page.getByRole('button', { name: 'Attach evidence' }).click();
-  await page.locator('#attach-modal').click({ position: { x: 5, y: 5 } });
-  await expect(page.locator('#attach-modal')).toBeHidden();
+  await expect(ws.getByLabel('Version', { exact: true })).toHaveCount(0);
+  await expect(ws.getByLabel('Approver', { exact: false })).toHaveCount(0);
+  await expect(ws.getByLabel('Expiry', { exact: true })).toHaveCount(0);
+  await expect(ws.locator('input[type="file"]')).toHaveCount(0);
+
+  const publish = ws.getByRole('button', { name: 'Publish' });
+  await expect(publish).toBeDisabled();
+  await expect(ws.locator('#checklist-blockers')).toContainText('To publish: select frequency, owner, reviewer, due date.');
+
+  await ws.getByLabel('Frequency').selectOption('Quarterly');
+  await ws.getByLabel('Owner').selectOption({ index: 1 });
+  await ws.getByLabel('Reviewer').selectOption({ index: 1 });
+  const d = new Date(); d.setDate(d.getDate() + 16);
+  const future = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  await ws.getByLabel('Due date').fill(future);
+  await ws.getByLabel('Due date').dispatchEvent('input');
+  await ws.getByLabel('Due date').dispatchEvent('change');
+  await expect(ws.locator('#checklist-countdown')).toContainText('Due in 16 days');
+  await expect(ws.locator('#checklist-blockers')).toContainText('Owner and reviewer cannot be the same person.');
+  await expect(publish).toBeDisabled();
+
+  await ws.getByLabel('Reviewer').selectOption({ index: 2 });
+  await expect(publish).toBeEnabled();
+  await publish.click();
+  await expect(ws.locator('#checklist-note')).toContainText('Prototype only. Template was not published.');
+
+  await ws.getByRole('button', { name: 'Save draft' }).click();
+  await expect(ws.locator('#checklist-note')).toContainText('Prototype only. Draft was not saved.');
 });
 
 test('top nav Checklist link opens prototype page', async ({ page }) => {

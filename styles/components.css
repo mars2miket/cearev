@@ -3301,3 +3301,194 @@ html[data-view-mode="audit"] #audit-workspace {
 .verify-result.is-match{background:var(--accent-bg,#e6f4f1);border-radius:8px;padding:10px 12px}
 .verify-result.is-mismatch{background:rgba(248,113,113,.14);border-radius:8px;padding:10px 12px}
 [data-theme="dark"] .verify-result.is-match{background:#12332f}
+
+/* Checklist template form */
+#checklist-workspace .checklist-eyebrow{font-size:11px;letter-spacing:.14em;color:#0f766e;font-weight:700;margin:0 0 8px}
+#checklist-workspace .checklist-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+#checklist-workspace .checklist-chip{background:#e6f4f1;color:#0f766e;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+#checklist-workspace .checklist-chip.is-gray{background:rgba(127,127,127,.14);color:inherit}
+#checklist-workspace .checklist-chip.is-amber{background:#fff7e6;color:#7a5a12}
+#checklist-workspace .checklist-panel{border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:16px;margin-bottom:14px}
+#checklist-workspace .checklist-panel.is-source{background:rgba(127,127,127,.08)}
+#checklist-workspace .checklist-panel-title{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px}
+#checklist-workspace .checklist-panel-title span{opacity:.65;font-weight:500;letter-spacing:0;text-transform:none}
+#checklist-workspace .checklist-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#checklist-workspace .checklist-grid .full{grid-column:1/-1}
+#checklist-workspace label,#checklist-workspace .checklist-label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+#checklist-workspace input,#checklist-workspace select,#checklist-workspace textarea{width:100%;box-sizing:border-box;border:1px solid rgba(127,127,127,.45);border-radius:8px;padding:9px 10px;font:inherit;font-size:14px;background:var(--bg-surface-2);color:var(--text-primary)}
+#checklist-workspace .checklist-title-input{font-size:18px;font-weight:700}
+#checklist-workspace .checklist-readonly{font-size:14px;padding:9px 10px;border:1px dashed rgba(127,127,127,.45);border-radius:8px}
+#checklist-workspace .checklist-readonly a{color:#0f766e}
+#checklist-workspace .checklist-countdown{font-size:12px;font-weight:600;color:#0f766e;margin-top:4px;min-height:16px}
+#checklist-workspace .checklist-countdown.is-overdue{color:#b42318}
+#checklist-workspace .checklist-actions{display:flex;gap:10px;flex-wrap:wrap}
+#checklist-workspace .checklist-btn{border-radius:8px;padding:10px 16px;font-weight:600;font-size:14px;border:1px solid #0f766e;cursor:pointer}
+#checklist-workspace .checklist-btn.is-primary{background:#0f766e;color:#fff}
+#checklist-workspace .checklist-btn.is-ghost{background:transparent;color:#0f766e}
+#checklist-workspace .checklist-btn[disabled]{background:rgba(127,127,127,.25);border-color:transparent;color:inherit;opacity:.65;cursor:not-allowed}
+#checklist-workspace .checklist-blockers{background:#fff7e6;border:1px solid #f0d9a8;color:#7a5a12;border-radius:8px;padding:9px 11px;font-size:13px;margin-top:12px}
+#checklist-workspace .checklist-note{font-size:13px;margin-top:10px}
+@media(max-width:640px){#checklist-workspace .checklist-grid{grid-template-columns:1fr}}
+
+/* CEAREV homepage */
+#home-workspace .cearev-home{max-width:1080px;margin:0 auto;padding:24px 32px 48px;box-sizing:border-box}
+#home-workspace .cearev-home-h1{font-size:clamp(29px,4vw,42px);font-weight:600;margin:0 0 18px}
+#home-workspace .cearev-home-hero{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+#home-workspace .cearev-home-lede{font-size:17px;line-height:1.55}
+#home-workspace .cearev-section{margin-top:36px}
+#home-workspace .cearev-section h2{font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:0 0 12px}
+#home-workspace .cearev-card{border:1px solid rgba(127,127,127,.35);border-radius:14px;padding:18px;background:rgba(127,127,127,.07);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+#home-workspace .cearev-card-title{font-size:17px;font-weight:600;margin:0 0 12px}
+#home-workspace .cearev-card-foot{display:flex;gap:10px;align-items:center;margin-top:14px;border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:12px;background:rgba(127,127,127,.07);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+#home-workspace .cearev-example{opacity:.7;font-size:13px}
+#home-workspace .cearev-checks{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+#home-workspace .cearev-checks li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+#home-workspace .cearev-check{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#0b3b36;color:#2dd4bf;font-weight:700;animation:cearev-check-cycle 8s linear infinite;animation-delay:var(--d,0s)}
+#home-workspace .cearev-check.is-warn{background:#3a2a08;color:#fbbf24;animation:none}
+@keyframes cearev-check-cycle{0%,24%{background:#450a0a;color:#f87171}25%,49%{background:#431407;color:#fb923c}50%,74%{background:#422006;color:#facc15}75%,100%{background:#0b3b36;color:#2dd4bf}}
+@media(prefers-reduced-motion:reduce){#home-workspace .cearev-check{animation:none}}
+#home-workspace .cearev-btn{border:1px solid rgba(127,127,127,.5);border-radius:10px;padding:10px 16px;background:transparent;color:inherit;font-weight:600;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+#home-workspace .cearev-chain{margin-left:12px;color:#22c55e;font-weight:600}
+#home-workspace .cearev-chain.is-broken{color:#ef4444}
+#home-workspace .cearev-accordion{margin-top:22px;border:1px solid rgba(127,127,127,.35);border-radius:14px;padding:16px 18px;background:rgba(127,127,127,.07);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+#home-workspace .cearev-accordion summary{font-size:clamp(19px,2.4vw,23px);font-weight:600;cursor:pointer}
+#home-workspace .cearev-accordion .cearev-checks{margin-top:14px}
+@media(max-width:760px){#home-workspace .cearev-home-hero{grid-template-columns:1fr}#home-workspace .cearev-home{padding-left:22px;padding-right:22px}}
+
+/* Homepage fidelity fix */
+#home-workspace .cearev-card{position:relative;background:#16222e;border-color:rgba(45,212,191,.25)}
+#home-workspace .cearev-review-progress{position:absolute;top:-28px;right:-18px;background:#1b2a3a;border:1px solid rgba(45,212,191,.3);border-radius:14px;padding:14px 18px;box-shadow:0 16px 36px rgba(0,0,0,.45);z-index:2}
+#home-workspace .cearev-progress{height:8px;border-radius:99px;background:#334155;margin:8px 0;overflow:hidden}
+#home-workspace .cearev-progress span{display:block;height:100%;width:66%;background:#2dd4bf;border-radius:99px}
+#home-workspace .cearev-check{background:#0b3b36;color:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.12);animation:cearev-seq 8s linear infinite;animation-delay:var(--d,0s)}
+@keyframes cearev-seq{0%{background:#dc2626;color:#fff;box-shadow:0 0 18px rgba(220,38,38,.8)}12%{background:#ea580c;color:#fff;box-shadow:0 0 18px rgba(234,88,12,.8)}25%{background:#facc15;color:#111;box-shadow:0 0 18px rgba(250,204,21,.85)}37%,100%{background:#0b3b36;color:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.12)}}
+@media(max-width:760px){#home-workspace .cearev-review-progress{position:static;margin-bottom:14px}}
+
+#home-workspace .cearev-two{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+#home-workspace .cearev-row{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid rgba(127,127,127,.3);border-radius:12px;padding:16px 18px;margin-top:12px;background:#1a2836;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+#home-workspace .cearev-flag{justify-content:flex-start}
+#home-workspace .cearev-pill{border-radius:99px;padding:4px 12px;background:#26384c;font-size:13px;font-weight:600}
+#home-workspace .cearev-pill.is-live{background:#0b3b36;color:#2dd4bf}
+#home-workspace .cearev-hash{margin-left:auto;opacity:.75;font-family:monospace;text-align:right}
+#home-workspace .cearev-accordions{margin-top:36px}
+#home-workspace .cearev-accordion{margin-top:0}
+@media(max-width:760px){#home-workspace .cearev-two{grid-template-columns:1fr}}
+
+[data-view-mode="home"] .input-workspace{flex-direction:column}
+[data-view-mode="home"] .workspace-footer-link{width:100%;text-align:center}
+#home-workspace .cearev-chain{display:inline-block;margin-top:10px}
+#home-workspace .cearev-checks{--n:3}
+#home-workspace .cearev-home-hero .cearev-checks{--n:4}
+#home-workspace .cearev-check{animation-duration:calc(var(--n,3)*2s)}
+
+[data-view-mode="home"] #home-workspace{flex:0 0 auto;min-height:auto;overflow:visible}
+[data-view-mode="home"] .input-workspace{overflow-y:auto}
+
+/* Homepage width fix: #sidebar-wrapper collapsed to 0px on desktop
+   once .input-workspace became a column, squeezing the homepage
+   into a 100px strip. Give the wrapper the full row width. */
+[data-view-mode="home"] #sidebar-wrapper{flex:1 1 auto;min-width:0;width:100%}
+[data-view-mode="home"] .input-workspace{flex:1 1 auto;min-width:0;width:100%}
+
+/* Homepage footer fix: .workspace-footer-link is a sibling of
+   #sidebar-wrapper in the row-flex .app-layout-container, so
+   width:100% on it starved the wrapper to 0px. Stack the
+   container in home mode instead: content fills, footer below. */
+[data-view-mode="home"] .app-layout-container{flex-direction:column}
+[data-view-mode="home"] #sidebar-wrapper{flex:1 1 auto;min-height:0;width:100%}
+[data-view-mode="home"] .workspace-footer-link{flex:0 0 auto;width:100%;text-align:center}
+
+/* Homepage check phases: each section's checks start at a
+   different point in the red-orange-yellow-green cycle so
+   sections never light in sync. Within a section the sequence
+   and timing are unchanged. */
+#home-workspace .cearev-check{animation-delay:calc(var(--d,0s) - var(--phase,0s))}
+#home-workspace .cearev-home-hero>div:not(.cearev-card) .cearev-checks{--phase:0s}
+#home-workspace .cearev-home-hero .cearev-card .cearev-checks{--phase:1.1s}
+#home-workspace .cearev-home>section:nth-of-type(1) .cearev-checks{--phase:2.3s}
+#home-workspace .cearev-home>section:nth-of-type(2) .cearev-checks{--phase:3.7s}
+#home-workspace .cearev-home>section:nth-of-type(3)>div:not(.cearev-card) .cearev-checks{--phase:0.6s}
+#home-workspace .cearev-home>section:nth-of-type(3) .cearev-card .cearev-checks{--phase:4.9s}
+#home-workspace .cearev-accordions details:first-child .cearev-checks{--phase:1.8s}
+#home-workspace .cearev-accordions details:last-child .cearev-checks{--phase:5.4s}
+
+/* Homepage accordions: no disclosure arrows, matching the mockup. */
+#home-workspace .cearev-accordion summary{list-style:none}
+#home-workspace .cearev-accordion summary::-webkit-details-marker{display:none}
+
+/* Route pages scroll and footer: same container stacking as home.
+   The row-flex container clipped route content (no scroll) and
+   left Privacy Policy as a right-side column. Stack it: workspace
+   fills and scrolls, footer below at bottom center. */
+[data-view-mode="checklist"] .app-layout-container,
+[data-view-mode="evidence"] .app-layout-container,
+[data-view-mode="verify"] .app-layout-container,
+[data-view-mode="analytics"] .app-layout-container,
+[data-view-mode="governance"] .app-layout-container,
+[data-view-mode="audit"] .app-layout-container{flex-direction:column}
+[data-view-mode="checklist"] #sidebar-wrapper,
+[data-view-mode="evidence"] #sidebar-wrapper,
+[data-view-mode="verify"] #sidebar-wrapper,
+[data-view-mode="analytics"] #sidebar-wrapper,
+[data-view-mode="governance"] #sidebar-wrapper,
+[data-view-mode="audit"] #sidebar-wrapper{flex:0 0 auto;min-height:0;width:100%}
+[data-view-mode="checklist"] #checklist-workspace,
+[data-view-mode="evidence"] #evidence-workspace,
+[data-view-mode="verify"] #verify-workspace,
+[data-view-mode="analytics"] #analytics-workspace,
+[data-view-mode="governance"] #governance-workspace,
+[data-view-mode="audit"] #audit-workspace{flex:1 1 0!important;min-height:0;overflow-y:auto!important}
+[data-view-mode="checklist"] .workspace-footer-link,
+[data-view-mode="evidence"] .workspace-footer-link,
+[data-view-mode="verify"] .workspace-footer-link,
+[data-view-mode="analytics"] .workspace-footer-link,
+[data-view-mode="governance"] .workspace-footer-link,
+[data-view-mode="audit"] .workspace-footer-link{flex:0 0 auto;width:100%;text-align:center}
+
+/* Checklist, Evidence, Verify: scrollbar at the far right edge.
+   The workspace spans the full width as the scroller; the
+   content column stays centered through side padding. */
+[data-view-mode="checklist"] #checklist-workspace,
+[data-view-mode="evidence"] #evidence-workspace,
+[data-view-mode="verify"] #verify-workspace{
+  width:100%;max-width:none;margin-inline:0;box-sizing:border-box;
+  padding-left:max(20px,calc((100% - 1100px)/2));
+  padding-right:max(20px,calc((100% - 1100px)/2))}
+
+/* Footer follows content, not sticky: the whole container
+   scrolls (scrollbar at the far right edge), the workspace
+   takes its natural height, and Privacy Policy sits after
+   the content on every page. */
+[data-view-mode="home"] .app-layout-container,
+[data-view-mode="checklist"] .app-layout-container,
+[data-view-mode="evidence"] .app-layout-container,
+[data-view-mode="verify"] .app-layout-container,
+[data-view-mode="analytics"] .app-layout-container,
+[data-view-mode="governance"] .app-layout-container,
+[data-view-mode="audit"] .app-layout-container{overflow-y:auto;overflow-x:hidden}
+[data-view-mode="home"] #sidebar-wrapper,
+[data-view-mode="checklist"] #sidebar-wrapper,
+[data-view-mode="evidence"] #sidebar-wrapper,
+[data-view-mode="verify"] #sidebar-wrapper,
+[data-view-mode="analytics"] #sidebar-wrapper,
+[data-view-mode="governance"] #sidebar-wrapper,
+[data-view-mode="audit"] #sidebar-wrapper{flex:0 0 auto}
+[data-view-mode="home"] .input-workspace{overflow:visible}
+[data-view-mode="home"] #home-workspace{flex:0 0 auto!important;height:auto;overflow:visible}
+[data-view-mode="checklist"] #checklist-workspace,
+[data-view-mode="evidence"] #evidence-workspace,
+[data-view-mode="verify"] #verify-workspace,
+[data-view-mode="analytics"] #analytics-workspace,
+[data-view-mode="governance"] #governance-workspace,
+[data-view-mode="audit"] #audit-workspace{flex:0 0 auto!important;height:auto;overflow:visible!important}
+
+/* Privacy page: same stacking as other routes so text is not
+   clipped on the left, footer follows content. */
+[data-view-mode="privacy"] .app-layout-container{flex-direction:column;overflow-y:auto;overflow-x:hidden}
+[data-view-mode="privacy"] #sidebar-wrapper{flex:0 0 auto;min-height:0;width:100%}
+[data-view-mode="privacy"] #privacy-workspace{flex:0 0 auto!important;height:auto;overflow:visible!important;width:100%;max-width:900px;margin-inline:auto;box-sizing:border-box}
+[data-view-mode="privacy"] .workspace-footer-link{flex:0 0 auto;width:100%;text-align:center}
+
+/* Evidence submit: real button, clear of the date field. */
+#evidence-submit-btn{display:inline-block;margin-top:18px;padding:11px 22px;border:1px solid var(--accent-mid);border-radius:10px;background:var(--accent-mid);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#evidence-submit-btn:hover{background:var(--accent-deep)}

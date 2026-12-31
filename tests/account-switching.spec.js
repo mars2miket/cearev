@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { bootApp, revealWorkspace, openReviewNav } = require('./helpers');
+const { bootApp, revealWorkspace } = require('./helpers');
 
 // Account switching and the required-profile-name gate.
 // Auth is stateful and fully mocked: sign-out and sign-in swap the
@@ -234,7 +234,7 @@ test('sign-out clears the profile and the next account never sees the old name',
     .toBeGreaterThan(0);
 });
 
-test('blank-name account is blocked from cloud and review but local use stays open', async ({ page }) => {
+test('blank-name account is blocked from cloud but local use stays open', async ({ page }) => {
   const calls = [];
   const state = {
     currentUser: USER_B,
@@ -261,22 +261,7 @@ test('blank-name account is blocked from cloud and review but local use stays op
   );
   expect(localLists).toContain('Term one');
 
-  // Review refuses with the name-gate message and sends nothing.
-  await openReviewNav(page);
-  await expect(page.locator('#deck-review-modal')).toHaveClass(/visible/);
-  await expect(page.locator('#deck-review-status')).toContainText(
-    'Add your first and last name to finish setting up your account before using review.',
-  );
-  await page.locator('#deck-review-submit').click();
-  await expect(page.locator('#deck-review-status')).toContainText(
-    'Add your first and last name',
-  );
-  expect(calls.some((c) => c.name === 'submit_deck_review')).toBe(false);
-  expect(cloudReadsFor(calls, USER_B.id)).toEqual([]);
-
   // Saving a valid name through the account modal unblocks cloud.
-  await page.locator('#deck-review-close').click();
-  await expect(page.locator('#deck-review-modal')).not.toHaveClass(/visible/);
   await page.locator('#account-indicator').click();
   await expect(page.locator('#role-modal')).toHaveClass(/visible/);
   await page.locator('#profile-first-name').fill('Beth');

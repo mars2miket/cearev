@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://xedpnqdovxjrcaljprsc.supabase.co wss://xedpnqdovxjrcaljprsc.supabase.co https://raw.githubusercontent.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vault Recall</title>
+  <title>CEAREV</title>
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
   <link rel="manifest" href="manifest.json">
@@ -48,7 +48,7 @@
       <div class="brand">
 
         <img class="brand-icon" src="icons/icon-192.png" alt="" width="28" height="28">
-        <span class="brand-name">Vault Recall</span>
+        <span class="brand-name">CEAREV</span>
       </div>
 
       <nav class="desktop-study-nav" aria-label="Sections">
@@ -166,83 +166,86 @@
           <h2 id="active-item-title" class="active-item-title"></h2>
           <!-- ═══════════════ HOME WORKSPACE ═══════════════ -->
           <section id="home-workspace" aria-labelledby="home-headline">
-            <div class="home-hero">
-              <div class="home-hero-copy">
-                <p class="home-kicker" data-i18n="homeKicker">Governed AI, human accountability</p>
-                <h1 id="home-headline" class="home-headline" data-i18n="homeHeadline">AI can advise. A human decides.</h1>
-                <p class="home-sub" data-i18n="homeSub">Vault Recall helps you capture knowledge, verify it with experts and governed AI, and keep a trusted record of every decision.</p>
-                <div class="home-actions">
-                  <a class="home-text-link" href="#/ai-governance" data-mode="governance" data-i18n="homeViewGovernance">View Governance</a>
-                </div>
-                <ul class="home-trust">
-                  <li data-i18n="homeTrustNoSignup">No sign-up. Guest data stays on this device.</li>
-                </ul>
-                <p class="home-trust-ai" data-i18n="homeTrustNoAi">Guests never touch an AI endpoint</p>
-              </div>
-              <div class="home-hero-art">
-                <img class="home-hero-img" src="assets/vault-hero.png" alt="" data-i18n-alt="homeHeroAlt" width="1256" height="800">
-                <svg class="home-hero-svg" viewBox="0 0 1256 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-                  <defs>
-                    <clipPath id="home-slot-clip"><polygon points="-35,-232 1940,803 1484,1751 -491,716"/></clipPath>
-                    <!-- Foreground occluders: clipped copies of the artwork
-                         drawn above the documents. Only the FRONT gate
-                         pillar and FRONT press leg are clipped here; the
-                         rear legs stay in the base artwork below the
-                         documents, so each document travels between the
-                         legs: in front of the rear leg, behind the front
-                         leg. The press clip covers the leg's full
-                         silhouette including its side face, so no
-                         document tip shows through the leg. Only the
-                         plinth end cap past the slot is in front; the
-                         slot cover below hides the document as it
-                         shrinks into the slot opening. -->
-                    <clipPath id="home-gate-front-clip"><polygon points="460,318 505,300 545,325 580,365 580,440 612,470 612,610 620,650 560,675 500,620 510,580 510,400 495,375 460,355"/></clipPath>
-                    <clipPath id="home-press-leg-clip"><polygon points="795,270 852,272 868,285 868,480 878,495 878,522 820,542 765,515 765,490 800,475 800,295"/></clipPath>
-                    <clipPath id="home-plinth-clip"><polygon points="985,300 1018,312 1018,342 985,335"/></clipPath>
-                  </defs>
-                  <g clip-path="url(#home-slot-clip)">
-                    <g class="home-doc"><polygon class="home-doc-body" points="-52,2 12,-24 52,-2 -12,24"/><path class="home-doc-lines" d="M-30,-2 L18,-21 M-18,10 L30,-9"/><path class="home-doc-check" d="M-14,8 L-4,16 L18,-2"/></g>
-                    <g class="home-doc"><polygon class="home-doc-body" points="-52,2 12,-24 52,-2 -12,24"/><path class="home-doc-lines" d="M-30,-2 L18,-21 M-18,10 L30,-9"/><path class="home-doc-check" d="M-14,8 L-4,16 L18,-2"/></g>
-                    <g class="home-doc"><polygon class="home-doc-body" points="-52,2 12,-24 52,-2 -12,24"/><path class="home-doc-lines" d="M-30,-2 L18,-21 M-18,10 L30,-9"/><path class="home-doc-check" d="M-14,8 L-4,16 L18,-2"/></g>
-                  </g>
-                  <image class="home-hero-occluder" href="assets/vault-hero.png" x="0" y="0" width="1256" height="800" clip-path="url(#home-gate-front-clip)"/>
-                  <image class="home-hero-occluder" href="assets/vault-hero.png" x="0" y="0" width="1256" height="800" clip-path="url(#home-press-leg-clip)"/>
-                  <image class="home-hero-occluder" href="assets/vault-hero.png" x="0" y="0" width="1256" height="800" clip-path="url(#home-plinth-clip)"/>
-                  <line id="home-scan-line" x1="452" y1="348" x2="452" y2="538"/>
-                  <g id="home-press">
-                    <rect id="home-press-rod" x="732" y="292" width="9" height="58"/>
-                    <g id="home-press-plate">
-                      <polygon class="home-press-side" points="688,372 746,398 746,420 688,394"/>
-                      <polygon class="home-press-side" points="746,398 800,372 800,394 746,420"/>
-                      <polygon class="home-press-top" points="688,372 742,348 800,372 746,398"/>
-                    </g>
-                  </g>
-                  <polygon id="home-slot" points="908,262 992,306 992,322 908,278"/>
-                </svg>
-              </div>
-            </div>
+<div class="cearev-home">
+<h1 id="home-headline" class="cearev-home-h1">Provable audit readiness.</h1>
+<div class="cearev-home-hero">
+<div>
+<p class="cearev-home-lede">CEAREV turns the checklist your company already approves into <strong>evidence, review, and a signed record</strong> — built for teams that need to demonstrate value.</p>
+<ul class="cearev-checks">
+<li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span>Start from your own requirements — no new process to invent.</span></li>
+<li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span>Evidence attached to the item it proves.</span></li>
+<li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span>Missing evidence and expired exceptions flagged by business rules.</span></li>
+<li><span class="cearev-check" style="--d:6s" aria-hidden="true">✓</span><span>Every decision documented into tamper-evident logs.</span></li>
+</ul>
+</div>
+<div class="cearev-card">
+<div class="cearev-review-progress"><strong>Review progress</strong><div class="cearev-progress"><span></span></div><small>2 of 3 items decided</small></div>
+<h2 class="cearev-card-title">Quarterly Access Review</h2>
+<p class="cearev-example">Template v3 · Q4 2026 · Owner: IT Operations</p>
+<ul class="cearev-checks">
+<li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span><strong>User access list exported and reviewed</strong><br><small>Evidence: access-export-q4.pdf</small></span></li>
+<li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span><strong>Dormant accounts disabled</strong><br><small>Evidence: disabled-accounts.csv · 14 accounts</small></span></li>
+<li><span class="cearev-check is-warn" aria-hidden="true">!</span><span><strong>Exception: vendor account still active</strong><br><small>Reason recorded · expires Jan 31, 2027</small></span></li>
+</ul>
+<div class="cearev-card-foot"><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span><strong>Audit evidence</strong><br><small>Hash chain verified</small></span></div>
+<p class="cearev-example">Example checklist, shown to illustrate the format.</p>
+</div>
+</div>
+<section class="cearev-section cearev-two">
+<div><h2>Start from requirements you already have</h2>
+<p>The checklist, policy, or control list you already work from becomes a <strong>versioned template</strong>. No control library to adopt, no framework to migrate to.</p>
+<ul class="cearev-checks">
+<li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span>Requirements changed? Publish a new version.</span></li>
+<li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span>New requirements never rewrite old evidence.</span></li>
+<li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span>Every publish is logged: who, when, what changed.</span></li>
+</ul></div>
+<div class="cearev-card"><h3 class="cearev-card-title">Access Review template</h3><p class="cearev-example">Example version history</p>
+<div class="cearev-row"><span><strong>v3</strong> Effective Q4 2026</span><span class="cearev-pill is-live">In force</span></div>
+<div class="cearev-row"><span><strong>v2</strong> Q1 – Q3 2026</span><span class="cearev-pill">On record</span></div>
+<div class="cearev-row"><span><strong>v1</strong> 2025</span><span class="cearev-pill">On record</span></div>
+</div></section>
+<section class="cearev-section cearev-two">
+<div class="cearev-card"><h3 class="cearev-card-title">Checks that run the same way, every time</h3><p class="cearev-example">Example flags from fixed rules</p>
+<div class="cearev-row cearev-flag"><span class="cearev-check is-warn">!</span><span><strong>Evidence missing</strong><br><small>“Backup restore tested” has no file attached.</small></span></div>
+<div class="cearev-row cearev-flag"><span class="cearev-check is-warn">!</span><span><strong>Exception expiring</strong><br><small>Vendor account exception ends soon, owner notified before it lapses.</small></span></div>
+<div class="cearev-row cearev-flag"><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span><strong>Ready for review</strong><br><small>All other items have evidence in place.</small></span></div>
+</div>
+<div><h2>Evidence in place, gaps flagged before the auditor finds them</h2>
+<p>Files go on the item they prove, not in a shared folder nobody can find six months later. Fixed rules flag <strong>missing evidence and expired exceptions</strong> — the same result every time, for every reviewer.</p>
+<ul class="cearev-checks">
+<li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span>Evidence is never rewritten after upload.</span></li>
+<li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span>Flags explain themselves in plain language.</span></li>
+<li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span>Reviewers approve, send back with a reason, or record an exception.</span></li>
+</ul></div></section>
+<section class="cearev-section cearev-two">
+<div><h2>A decision log that shows if it was altered</h2>
+<p>Each approval, send-back, and exception is written to an <strong>append-only, hash-chained log</strong>. Change an earlier record and every hash after it breaks — <a href="#/verify">try it</a>.</p>
+<ul class="cearev-checks">
+<li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span>Cryptographic integrity verification.</span></li>
+<li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span>Auditors get read-only access to the record.</span></li>
+<li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span>The signed package exports for the audit file.</span></li>
+</ul></div>
+<div class="cearev-card"><h3 class="cearev-card-title">Decision log</h3><p class="cearev-example">Example entries — alter one and watch the chain</p>
+<ul class="cearev-checks">
+<li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span><strong>Checklist submitted for review</strong></span><small class="cearev-hash">hash 9f2c…a41b · links to previous record</small></li>
+<li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span><strong>Exception recorded, expires Jan 31, 2027</strong></span><small class="cearev-hash">hash 77de…03c9 · links to 9f2c…a41b</small></li>
+<li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span><strong>Approved and signed by named reviewer</strong></span><small class="cearev-hash">hash c815…6f20 · links to 77de…03c9</small></li>
+</ul>
+<button class="cearev-btn" id="home-try-alter" type="button">Try altering a record</button>
+<span class="cearev-chain" id="home-chain-status" role="status">Chain verified — record intact.</span>
+</div></section>
+<div class="cearev-two cearev-accordions">
+<details class="cearev-accordion"><summary>What the auditor receives</summary>
+<ul class="cearev-checks"><li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span>Evidence tied to the requirement it proves.</span></li><li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span>Decision history with named reviewers.</span></li><li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span>Cryptographic integrity verification.</span></li></ul></details>
+<details class="cearev-accordion"><summary>What CEAREV doesn't do</summary>
+<ul class="cearev-checks"><li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span>It doesn't rewrite evidence.</span></li><li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span>It doesn't approve anything automatically.</span></li><li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span>It doesn't replace your existing process.</span></li></ul></details>
+</div>
+</div>
+</section>
 
-            <section class="home-review" aria-labelledby="home-review-title">
-              <h2 id="home-review-title" data-i18n="homeReviewTitle">AI assisted deck review process</h2>
-              <p class="home-review-intro" data-i18n="homeReviewIntro">AI assists the review. A person stays accountable for the outcome.</p>
-              <ol class="home-steps">
-                <li data-home-step><span class="home-step-num" aria-hidden="true">1</span><div><h3 data-i18n="homeStepGate">Gate</h3><p data-i18n="homeStepGateBody">Consent and input checks run before any AI review.</p></div></li>
-                <li data-home-step><span class="home-step-num" aria-hidden="true">2</span><div><h3 data-i18n="homeStepGenerate">Generate</h3><p data-i18n="homeStepGenerateBody">One AI reviews the deck.</p></div></li>
-                <li data-home-step><span class="home-step-num" aria-hidden="true">3</span><div><h3 data-i18n="homeStepGrade">Grade</h3><p data-i18n="homeStepGradeBody">Two AIs score the review and a wide gap in AI panel review flags the case and escalates it to a human expert.</p></div></li>
-                <li data-home-step><span class="home-step-num" aria-hidden="true">4</span><div><h3 data-i18n="homeStepAudit">Audit</h3><p data-i18n="homeStepAuditBody">The evidence and decision are recorded for audit.</p></div></li>
-                <li data-home-step><span class="home-step-num" aria-hidden="true">5</span><div><h3 data-i18n="homeStepDecide">Decide</h3><p data-i18n="homeStepDecideBody">A human expert makes the final decision.</p></div></li>
-              </ol>
-            </section>
 
-            <section class="home-proof" aria-labelledby="home-proof-title">
-              <h2 id="home-proof-title" data-i18n="homeProofTitle">Public proof. Private records.</h2>
-              <div class="home-proof-grid">
-                <div><h3 data-i18n="homeProofPublic">Public proof</h3><p data-i18n="homeProofPublicBody">Controls, evidence, and verification anyone can check.</p></div>
-                <div><h3 data-i18n="homeProofPrivate">Private records</h3><p data-i18n="homeProofPrivateBody">Decision details stay with the people authorized to see them.</p></div>
-              </div>
-            </section>
-          </section>
-
+</div>
+</section>
           <!-- ═══════════════ ANALYTICS WORKSPACE ═══════════════ -->
           <div id="analytics-workspace"></div>
 
@@ -254,38 +257,47 @@
 
 
           <section id="checklist-workspace" class="route-workspace">
-<h1>Checklist</h1>
-<p class="prototype">Prototype only. This form shows how a checklist will look. Nothing is saved, uploaded, or sent.</p>
-<section class="card" aria-label="Checklist prototype form">
-<form id="checklist-form">
-<div class="grid">
-<div class="full"><label>Template title<input name="title" value="Monthly access review"></label></div>
-<div><label>Version<input name="version" value="1.0"></label></div>
-<div><label>Status<select name="status"><option>Draft</option><option>In progress</option><option>Approved</option></select></label></div>
-<div class="full"><label>Requirement<input name="requirement" value="Confirm user access is still appropriate"></label></div>
-<div class="full"><label>Description<textarea name="description" rows="3">Review each account, remove access that is no longer needed, and record the decision.</textarea></label></div>
-<div><label>Owner<input name="owner" placeholder="Owner name"></label></div>
-<div><label>Approver<input name="approver" placeholder="Approver name"></label></div>
-<div><label>Due date<input name="due" type="date"></label></div>
-<div><label>Frequency<select name="frequency"><option>Monthly</option><option>Quarterly</option><option>Annually</option><option>One time</option></select></label></div>
-<div><label>Evidence type<select name="evidence-type"><option>Document</option><option>Photo</option><option>Report</option><option>Attestation</option></select></label></div>
-<div><label>Policy reference<input name="policy" placeholder="Policy section"></label></div>
-<div><label>Risk level<select name="risk"><option>Low</option><option>Medium</option><option>High</option></select></label></div>
-<div><label>Expiry<input name="expiry" type="date"></label></div>
-<div class="full"><label>Evidence attachment</label>
-<button class="action" id="attach-btn" type="button">Attach evidence</button>
-<span id="attach-note">No file attached</span></div>
+<p class="checklist-eyebrow">CEAREV · CHECKLIST TEMPLATE · ADMIN ONLY</p>
+<p class="prototype">Prototype only. This form shows how a checklist template will look. Nothing is saved, uploaded, or sent.</p>
+<div class="checklist-meta">
+<span class="checklist-chip is-gray">Status: Draft</span>
+<span class="checklist-chip is-gray">Version: assigned when published</span>
+<span class="checklist-chip is-amber">Rule type: Final · binding</span>
+<span class="checklist-chip">Imported by daily scan · Dec 30, 2026</span>
 </div>
+<form id="checklist-form">
+<section class="checklist-panel is-source" aria-label="Source">
+<h2 class="checklist-panel-title">Source <span>· Federal Register</span></h2>
+<div class="checklist-grid">
+<div><span class="checklist-label">Control reference</span><div class="checklist-readonly">OCC Rule 213</div></div>
+<div><span class="checklist-label">Agency and docket</span><div class="checklist-readonly">SEC · SR-OCC-2026-010</div></div>
+<div><span class="checklist-label">Rule type</span><div class="checklist-readonly">Final · binding</div></div>
+<div><span class="checklist-label">Published</span><div class="checklist-readonly">Dec 4, 2026</div></div>
+<div><span class="checklist-label">Effective date</span><div class="checklist-readonly">On approval</div></div>
+<div><span class="checklist-label">Link to official rules</span><div class="checklist-readonly"><a href="https://www.federalregister.gov" target="_blank" rel="noopener noreferrer">federalregister.gov</a></div></div>
+</div>
+</section>
+<section class="checklist-panel" aria-label="Control">
+<h2 class="checklist-panel-title">Control</h2>
+<div class="checklist-grid">
+<div class="full"><label for="checklist-title">Title</label><input id="checklist-title" class="checklist-title-input" name="title" value="OCC cybersecurity notification"></div>
+<div class="full"><label for="checklist-requirement">Requirement</label><textarea id="checklist-requirement" name="requirement" rows="3">Notify OCC of cybersecurity events and follow major system event and reconnection procedures.</textarea></div>
+<div><label for="checklist-policy">Policy reference</label><input id="checklist-policy" name="policy" value="POL-SEC-009 Incident Notification"></div>
+<div><label for="checklist-frequency">Frequency</label><select id="checklist-frequency" name="frequency"><option value="">Select</option><option>Monthly</option><option>Quarterly</option><option>Annually</option><option>Event-driven</option></select></div>
+<div><label for="checklist-owner">Owner</label><select id="checklist-owner" name="owner"><option value="">Select user</option><option>Jane Smith · IT Security Lead · IT Security</option><option>Mark Lee · Compliance Lead · Compliance</option></select></div>
+<div><label for="checklist-reviewer">Reviewer</label><select id="checklist-reviewer" name="reviewer"><option value="">Select user</option><option>Jane Smith · IT Security Lead · IT Security</option><option>Mark Lee · Compliance Lead · Compliance</option></select></div>
+<div><label for="checklist-due">Due date</label><input id="checklist-due" name="due" type="date"><div class="checklist-countdown" id="checklist-countdown" aria-live="polite"></div></div>
+<div><label for="checklist-valid-through">Evidence valid through</label><input id="checklist-valid-through" name="evidence-valid-through" type="date"></div>
+</div>
+</section>
+<div class="checklist-actions">
+<button class="checklist-btn is-ghost" id="checklist-save-draft" type="button">Save draft</button>
+<button class="checklist-btn is-primary" id="checklist-publish" type="button" disabled>Publish</button>
+</div>
+<p class="checklist-blockers" id="checklist-blockers" role="status" aria-live="polite"></p>
+<p class="checklist-note" id="checklist-note" role="status" aria-live="polite"></p>
 </form>
 </section>
-
-<div class="modal-overlay" id="attach-modal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="attach-title">
-    <h2 id="attach-title">Pretend attachment</h2>
-    <p>This is a pretend attachment function for the prototype. No file is uploaded or stored.</p>
-    <button class="action" id="attach-cancel" type="button">Cancel</button>
-  </div>
-</div></section>
           <section id="evidence-workspace" class="route-workspace">
   <h1>Evidence</h1>
   <p class="evidence-purpose">Submit audit evidence for independent review, or check the status and decision history of existing records.</p>
@@ -662,9 +674,6 @@ public commit history shows when each hash was committed.</p>
         <nav id="settings-breadcrumbs" class="breadcrumbs" aria-label="Settings breadcrumb"></nav>
         <h3 class="modal-title" id="settings-modal-title" data-i18n="settingsTitle">Settings</h3>
         <div class="settings-list">
-          <div class="settings-row"><span class="settings-row-label" data-i18n="settingsLanguage">Language</span><button id="lang-toggle" class="icon-btn" type="button" aria-label="Toggle language" data-i18n-title="changeLanguage">
-          <span id="lang-toggle-label" class="lang-label">EN</span>
-        </button></div>
           <div class="settings-row"><span class="settings-row-label" data-i18n="theme">Theme</span><button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme" data-i18n-title="theme">
           <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
@@ -674,8 +683,6 @@ public commit history shows when each hash was committed.</p>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
           </svg>
         </button></div>
-          <div class="settings-row"><span class="settings-row-label" data-i18n="settingsAiFeedback">AI quiz feedback</span><label class="settings-toggle"><input type="checkbox" id="ai-feedback-optout"><span data-i18n="settingsAiFeedbackOptOut">Opt out</span></label></div>
-          <div class="settings-row"><span class="settings-row-label" data-i18n="settingsExportData">Export my data</span><span><button id="export-all-csv" class="modal-btn" type="button">CSV</button> <button id="export-all-json" class="modal-btn" type="button">JSON</button></span></div>
           <div class="settings-row"><span class="settings-row-label" data-i18n="settingsDeleteData">Delete all my data</span><button id="delete-my-data" class="modal-btn" type="button" data-i18n="delete">Delete</button></div>
           <div class="settings-row"><span class="settings-row-label" data-i18n="settingsHelp">Help</span><button id="help-toggle" class="icon-btn" type="button" aria-label="Show help" data-i18n-title="showHint">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -694,9 +701,6 @@ public commit history shows when each hash was committed.</p>
     <span id="account-role-label" style="display: none;"></span>
   </div>
 </button></div>
-        </div>
-        <div class="modal-actions">
-          <button class="modal-btn" id="settings-cancel" type="button" data-i18n="cancel">Cancel</button>
         </div>
       </div>
     </div>
