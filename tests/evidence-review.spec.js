@@ -157,7 +157,7 @@ test('assigned reviewer submits evidence and reviews another user item', async (
   await page.getByRole('link', { name: 'Evidence Records' }).click();
   // Reject without a reason is blocked before any call.
   await page.locator('[data-evidence-id="ev-1"] [data-evidence-action="rejected"]').click();
-  await expect(page.locator('#evidence-status-msg')).toContainText('reason is required');
+  await expect(page.locator('[data-evidence-id="ev-1"] .evidence-warning')).toContainText('reason is required');
   expect(calls.some((c) => c.name === 'decide_evidence')).toBe(false);
 
   await page.locator('[data-evidence-id="ev-1"] [data-evidence-action="approved"]').click();

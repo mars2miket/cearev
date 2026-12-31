@@ -2,6 +2,8 @@
   'use strict';
   var due = document.getElementById('checklist-due');
   var countdown = document.getElementById('checklist-countdown');
+  var validThrough = document.getElementById('checklist-valid-through');
+  var validCountdown = document.getElementById('checklist-valid-countdown');
   var frequency = document.getElementById('checklist-frequency');
   var owner = document.getElementById('checklist-owner');
   var reviewer = document.getElementById('checklist-reviewer');
@@ -28,6 +30,21 @@
 
   due.addEventListener('change', refreshCountdown);
   due.addEventListener('input', refreshCountdown);
+
+  function refreshValidCountdown() {
+    if (!validThrough || !validCountdown) return;
+    if (!validThrough.value) { validCountdown.textContent = ''; return; }
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var days = Math.round((new Date(validThrough.value + 'T00:00:00') - today) / 86400000);
+    if (days > 0) validCountdown.textContent = 'Valid for ' + days + ' more day' + (days === 1 ? '' : 's');
+    else if (days === 0) validCountdown.textContent = 'Valid through today';
+    else validCountdown.textContent = 'Expired ' + Math.abs(days) + ' day' + (Math.abs(days) === 1 ? '' : 's') + ' ago';
+    validCountdown.classList.toggle('is-overdue', days < 0);
+  }
+  if (validThrough) {
+    validThrough.addEventListener('change', refreshValidCountdown);
+    validThrough.addEventListener('input', refreshValidCountdown);
+  }
 
   document.getElementById('checklist-form').addEventListener('submit', function (event) {
     event.preventDefault();
@@ -72,4 +89,5 @@
 
   publish.disabled = false;
   refreshCountdown();
+  refreshValidCountdown();
 })();

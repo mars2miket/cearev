@@ -2,7 +2,7 @@
 // all cached files. Only the app shell is precached; everything else
 // is cached on first fetch, so removed study files cannot break
 // install the way a stale precache list can.
-var CACHE = 'cearev-v1.0.2';
+var CACHE = 'cearev-v1.0.3';
 var FILES = [
   './', 'index.html', 'manifest.json',
   'styles/components.css', 'styles/layout.css',

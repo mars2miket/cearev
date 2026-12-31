@@ -3546,3 +3546,22 @@ html[data-view-mode="audit"] #audit-workspace {
 .gov-pill{padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
 .gov-pill.is-live{background:#123c33;color:#5eead4}
 .gov-pill.is-dev{background:#3a2f12;color:#fbbf24}
+
+
+/* CEAREV demo + minor fixes 2026-12-31 */
+.library-sidebar[hidden] { display: none !important; }
+.demo-request { margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem; display: grid; gap: 0.5rem; }
+.evidence-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.evidence-action-btn { border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-surface-2); color: var(--text-primary); padding: 0.5rem 1rem; cursor: pointer; font: inherit; }
+.evidence-action-btn:hover { border-color: var(--accent); }
+.evidence-warning { color: var(--state-warning); background: var(--state-warning-soft); border: 1px solid var(--state-warning); border-radius: 10px; padding: 0.6rem 0.8rem; margin-top: 0.6rem; }
+[data-theme="dark"] .gov-card, html[data-theme="dark"] .gov-card { background-color: var(--bg-surface-2); color: var(--text-primary); }
+[data-theme="dark"] .gov-bg-controls, [data-theme="dark"] .gov-bg-blocked,
+[data-theme="dark"] .gov-bg-judge, [data-theme="dark"] .gov-bg-eval,
+html[data-theme="dark"] .gov-bg-controls, html[data-theme="dark"] .gov-bg-blocked,
+html[data-theme="dark"] .gov-bg-judge, html[data-theme="dark"] .gov-bg-eval {
+  background-color: var(--bg-surface-2);
+  background-image: none;
+}
+[data-theme="dark"] .gov-card .gov-lbl, html[data-theme="dark"] .gov-card .gov-lbl { color: var(--text-muted); }
+[data-theme="dark"] .gov-card .gov-detail, html[data-theme="dark"] .gov-card .gov-detail { color: var(--text-primary); }

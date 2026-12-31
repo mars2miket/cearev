@@ -60,9 +60,9 @@
     });
   }
 
-  function decide(item, action, comment) {
+  function decide(item, action, comment, warn) {
     validate(action, null, comment.trim()).then(function (blockers) {
-      if (blockers.length) { say(blockers.join(' ')); return; }
+      if (blockers.length) { if (warn) { warn.textContent = blockers.join(' '); warn.hidden = false; } else say(blockers.join(' ')); return; }
       client().rpc('decide_evidence', {
       p_evidence_id: item.id, p_action: action, p_comment: comment.trim() || null
       }).then(function (res) {
@@ -126,14 +126,23 @@
         reason.setAttribute('aria-label', 'Decision reason');
         reason.className = 'evidence-reason';
         card.appendChild(reason);
+        var actions = el('div');
+        actions.className = 'evidence-actions';
+        var warn = el('p');
+        warn.className = 'evidence-warning';
+        warn.setAttribute('role', 'alert');
+        warn.hidden = true;
         [['approved', 'Approve'], ['rejected', 'Reject'],
          ['changes_requested', 'Send back for changes']].forEach(function (pair) {
           var btn = el('button', pair[1]);
           btn.type = 'button';
+          btn.className = 'evidence-action-btn';
           btn.setAttribute('data-evidence-action', pair[0]);
-          btn.addEventListener('click', function () { decide(item, pair[0], reason.value); });
-          card.appendChild(btn);
+          btn.addEventListener('click', function () { warn.hidden = true; decide(item, pair[0], reason.value, warn); });
+          actions.appendChild(btn);
         });
+        card.appendChild(actions);
+        card.appendChild(warn);
       }
       if (!isAuditor && mine && (item.status === 'changes_requested' || item.status === 'rejected')) {
         var again = el('button', 'Resubmit');

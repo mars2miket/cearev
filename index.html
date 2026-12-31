@@ -98,7 +98,7 @@
     <!-- ══════════════════ LAYOUT ══════════════════ -->
     <div class="app-layout-container">
       <div class="sidebar-wrapper open" id="sidebar-wrapper">
-        <aside class="library-sidebar" id="library-sidebar" aria-label="Library">
+        <aside class="library-sidebar" id="library-sidebar" aria-label="Library" hidden>
           <div class="library-head">
             <select id="library-sort" hidden class="library-sort" aria-label="Sort">
               <option value="recent" data-i18n="sortRecent">Recently opened</option>
@@ -288,7 +288,7 @@
 <div><label for="checklist-owner">Owner</label><select id="checklist-owner" name="owner"><option value="">Select user</option><option>Jane Smith · IT Security Lead · IT Security</option><option>Mark Lee · Compliance Lead · Compliance</option></select></div>
 <div><label for="checklist-reviewer">Reviewer</label><select id="checklist-reviewer" name="reviewer"><option value="">Select user</option><option>Jane Smith · IT Security Lead · IT Security</option><option>Mark Lee · Compliance Lead · Compliance</option></select></div>
 <div><label for="checklist-due">Due date</label><input id="checklist-due" name="due" type="date"><div class="checklist-countdown" id="checklist-countdown" aria-live="polite"></div></div>
-<div><label for="checklist-valid-through">Evidence valid through</label><input id="checklist-valid-through" name="evidence-valid-through" type="date"></div>
+<div><label for="checklist-valid-through">Evidence valid through</label><input id="checklist-valid-through" name="evidence-valid-through" type="date"><div class="checklist-countdown" id="checklist-valid-countdown" aria-live="polite"></div></div>
 </div>
 </section>
 <div class="checklist-actions">
@@ -601,6 +601,13 @@ public commit history shows when each hash was committed.</p>
         <button type="submit" id="cloud-login-submit" class="modal-btn confirm" data-i18n="cloudSignIn">Sign In</button>
       </div>
     </form>
+    <div class="demo-request">
+      <p class="cloud-login-desc">No account? Contact us for a demo.</p>
+      <label class="ctrl-label" for="demo-email">Email</label>
+      <input id="demo-email" class="ctrl-input" type="email" inputmode="email" placeholder="you@example.com" />
+      <button type="button" id="demo-request-btn" class="modal-btn confirm">Request demo</button>
+      <p id="demo-request-status" class="cloud-login-desc" role="status" aria-live="polite"></p>
+    </div>
   </div>
 </div>
 
@@ -992,6 +999,7 @@ public commit history shows when each hash was committed.</p>
   <script src="js/homepage.js"></script>
   <script src="js/checklist.js"></script>
   <script src="js/evidence.js"></script>
+  <script src="js/demo-request.js"></script>
   <script src="js/verify.js"></script>
   <script src="js/main.js?v=item65"></script>
 
