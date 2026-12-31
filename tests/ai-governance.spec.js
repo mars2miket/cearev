@@ -184,11 +184,11 @@ test('AI Token Usage provider names show and expanded dropdown opens', async ({ 
 test.describe('Mobile link row and shield', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('tabs hide, row shows Home and Insights, shield holds Checklist, Governance, Verify for guests, governance opens', async ({ page }) => {
+  test('tabs hide, row shows Home, shield holds Checklist, Governance, Verify for guests, governance opens', async ({ page }) => {
     await boot(page);
     await expect(page.locator('#seg-toggle')).toBeHidden();
     const row = page.locator('.mobile-nav-row .mobile-nav-item:visible');
-    await expect(row).toHaveText(['Home', 'Insights']);
+    await expect(row).toHaveText(['Home']);
     await expect(page.locator('.mobile-nav-row .mobile-nav-item[data-mode="home"]'))
       .toHaveClass(/active/);
     const menu = page.locator('#mobile-nav-menu');

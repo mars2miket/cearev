@@ -48,7 +48,7 @@
       <div class="brand">
 
         <img class="brand-icon" src="icons/icon-192.png" alt="" width="28" height="28">
-        <span class="brand-name">CEAREV</span>
+        <span class="brand-text"><span class="brand-name">CEAREV</span><span class="brand-sub">Audit readiness</span></span>
       </div>
 
       <nav class="desktop-study-nav" aria-label="Sections">
@@ -60,7 +60,6 @@
           <a id="pending-review-badge" class="seg-btn" href="#/review" hidden><span data-i18n="drReviewBtn">Review</span> <span class="pending-review-count" id="pending-review-count">0</span></a>
           <a id="verify-integrity-nav-btn" class="seg-btn verify-integrity-nav-btn" href="#/verify" data-mode="verify" data-i18n="verifyIntegrityNav">Verify</a>
           <a class="seg-btn governance-nav-btn" data-mode="governance" href="#/ai-governance" data-i18n="homeAiGov">Governance</a>
-          <a class="seg-btn" data-mode="analytics" href="#/insights" data-i18n="dashboard">Insights</a>
           <span class="seg-underline" aria-hidden="true"></span>
         </div>
       </nav>
@@ -80,8 +79,6 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="Sections">
       <div class="mobile-nav-row">
         <a class="mobile-nav-item mobile-nav-link" data-mode="home" href="#/home" data-i18n="homeNav">Home</a>
-        <a class="mobile-nav-item mobile-nav-link" data-mode="analytics" href="#/insights" data-i18n="dashboard">Insights</a>
-        <span class="mobile-nav-divider" aria-hidden="true"></span>
         <button id="mobile-nav-shield" class="mobile-nav-shield" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mobile-nav-menu" aria-label="Governance menu">
           <svg viewBox="0 0 24 24" width="18" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
           <span id="mobile-nav-review-badge" class="mobile-nav-review-badge" hidden>0</span>
@@ -130,10 +127,14 @@
           <!-- Onboarding hint -->
           <div class="onboarding-backdrop" id="onboarding-backdrop" aria-hidden="true" hidden></div>
           <div class="hint-card" id="onboarding-hint" hidden>
-            <h4 data-i18n="onboardingTitle">Welcome to Vault Recall</h4>
-            <p data-i18n="onboardingBody">Vault Recall helps you capture knowledge, verify it with experts and governed AI, and keep a trusted record of decisions. Build decks, get them expert-reviewed, and study with confidence. Turn any two-column list into a study deck.</p>
+            <h4 data-i18n="onboardingTitle">Welcome to CEAREV</h4>
+            <p data-i18n="onboardingBody">CEAREV gives you provable audit readiness: requirements with named owners and reviewers, evidence reviewed by someone other than the submitter, and a decision log that shows if it was altered.</p>
             <ul class="hint-list">
-              <li data-i18n="onboardingBullet3">Guest data stays in this browser. Clearing browser storage will remove it. Signed-in users can sync after accepting the Privacy Policy.</li>
+              <li>Checklist: admins publish requirements with an owner, a reviewer, and a due date.</li>
+              <li>Evidence: the owner submits proof. Someone else reviews it; nobody approves their own evidence.</li>
+              <li>Audit: every submission and decision is recorded with who did it and when. Records are append-only.</li>
+              <li>Verify: check the published hash record to confirm the decision log has not been altered.</li>
+              <li data-i18n="onboardingBullet3">Guests see public pages only. Signed-in users see only the records their role allows.</li>
             </ul>
             <div class="hint-actions">
               <button class="modal-btn confirm" id="onboarding-dismiss" type="button" data-i18n="onboardingDismiss">Dismiss</button>
@@ -417,62 +418,26 @@ public commit history shows when each hash was committed.</p>
   <!-- Reused existing key: examBackBtn ("← Back" / "← Quay lại") -->
   <button id="privacy-back-btn" class="mgmt-btn" type="button" style="margin-bottom: 20px;" data-i18n="examBackBtn">← Back</button>
   <div id="privacy-consent-cta" class="privacy-consent-cta">
-    <span data-i18n="privacyConsentCta">Cloud sync and AI feedback are off until you accept the current Privacy Policy.</span>
+    <span data-i18n="privacyConsentCta">Please accept the current Privacy Policy to continue.</span>
     <button id="privacy-page-agree" class="privacy-agree-btn" type="button" data-i18n="privacyConsentAgree">I Agree</button>
   </div>
   
   <!-- Reused existing key: privacyPolicy ("Privacy Policy" / "Chính sách bảo mật") -->
   <h1 data-i18n="privacyPolicy">Privacy Policy</h1>
   
-  <p data-i18n="privacyLastUpdated">Last updated: December 25, 2026</p>
-
-<h2 data-i18n="privacySec1Title">1. Information We Collect and Store</h2>
+  <p>Last updated: December 31, 2026</p>
 <ul>
-  <li data-i18n="privacySec1Item1">Guests. If you use Vault Recall without signing in, we do not collect or store your decks, notes, or test results. They stay only on your device.</li>
-  <li data-i18n="privacySec1Item2">Signed-in users. If you sign in with an invited account, we store your account sign-in information (your email address and an account identifier) and the content you create: decks, notes, and test results. This data is stored in our database so it can sync across your devices. When AI feedback is generated for a signed-in quiz, the feedback text and its language are saved in Supabase with that test result so you can review it later and so we can check AI quality. Supabase also logs basic AI usage metadata, such as the time and endpoint, to enforce daily rate limits.</li>
-  <li data-i18n="privacySec1Item3">Technical logs. Our website host and hosting providers may keep standard server logs, such as IP address and browser type, as part of normal operation. We do not use them to identify or profile you.</li>
+  <li>Guests see public pages only. No account is created and no evidence is collected.</li>
+  <li>Signed-in users see only records their role allows: submitters their own, assigned reviewers what awaits them, admins all records, and auditors read-only.</li>
+  <li>Submissions and decisions are stored in Supabase with row-level security. The decision log is append-only; records are not edited or deleted in normal use.</li>
+  <li>A hash of the decision log is published outside the app for tamper evidence. It contains no evidence content or personal data.</li>
+  <li>Evidence is never sent to an AI service.</li>
+  <li>Names and roles are shown to other signed-in users on records they can access, because audit proof needs who did what.</li>
+  <li>We do not sell, rent, or trade personal information. We may disclose information if required by law.</li>
+  <li>CEAREV is not directed at children under 13, and we do not knowingly collect their information.</li>
 </ul>
-
-<h2 data-i18n="privacySec2Title">2. How We Use Your Information</h2>
-<p data-i18n="privacySec2Body">We use your cloud-synced data to sync your content across your devices, to operate your account, and to generate AI quiz feedback IF that feature is enabled. We do not use your data for marketing or profiling.</p>
-
-<h2 data-i18n="privacySec3Title">3. AI Features, Google Gemini, Groq, and Cloudflare</h2>
-<ul>
-  <li data-i18n="privacySec3Item1">Signed-in users only. AI quiz feedback is available only to signed-in users via our server function. Guests do not have access to AI features, so guest content is never sent to Google, Groq, or Cloudflare.</li>
-  <li data-i18n="privacySec3Item2">What is sent. When you complete a quiz with missed questions while signed in and online, the relevant quiz details—the question prompt, your selected or skipped answer, and the correct answer—are sent through our secure database to Google's Gemini API. Gemini's feedback, together with those quiz details, may then be sent to Groq so a second AI model can score whether the feedback is accurate and grounded. The quiz details, Gemini feedback, and Groq judge result may then be sent to Cloudflare Workers AI for an independent behind-the-scenes quality audit. The feedback and judge score are returned to your browser and saved with the test result.</li>
-  <li data-i18n="privacySec3Item3">Google Gemini Free Tier. We currently use Google's free Gemini API tier. Under Google's terms for unpaid services, Google may use submitted content and responses to improve its products and may have human reviewers read them. Please DO NOT enter personal, confidential, or sensitive information into decks that may be used in quizzes.</li>
-  <li data-i18n="privacySec3Item4">Accuracy. AI-generated feedback is optional and may be inaccurate, so please verify it.</li>
-</ul>
-
-<h2 data-i18n="privacySec4Title">4. Data Sharing and Disclosure</h2>
-<p data-i18n="privacySec4Intro">We do not sell, rent, or trade your personal information or content. We share data only with:</p>
-<ul>
-  <li data-i18n="privacySec4Item1">Our database, authentication, and serverless function provider, which stores cloud-synced data and processes AI requests to provide the service.</li>
-  <li data-i18n="privacySec4Item2">Google (Gemini API), Groq, and Cloudflare (Workers AI), only when signed-in users trigger AI quiz feedback, as described in Section 3.</li>
-  <li data-i18n="privacySec4Item3">Authorized auditors. People we grant auditor access may view decision records, including who reviewed or overrode a deck and why. Auditor record views are logged.</li>
-</ul>
-<p data-i18n="privacySec4Outro">We may also disclose information if required by law.</p>
-
-<h2 data-i18n="privacySec5Title">5. Data Security</h2>
-<p data-i18n="privacySec5Body">All connections to the cloud service use HTTPS. Cloud accounts are invite-only, and each account can access only its own data. This is enforced at the database level not just in the app. No system is perfectly secure, and we cannot guarantee absolute security.</p>
-
-<h2 data-i18n="privacySec6Title">6. Data Retention and Your Control</h2>
-<ul>
-  <li data-i18n="privacySec6Item1">Guest data never leaves your device. You can erase it at any time by clearing your browser's storage.</li>
-  <li data-i18n="privacySec6Item2">Cloud data (decks, notes, test results, and usage logs) is deleted when you request account deletion. We will act on deletion requests within 30 days (automated backups may retain copies for up to 30 days before expiring).</li>
-  <li data-i18n="privacySec6Item3">Data sent to Google, Groq, or Cloudflare is governed by each provider's terms, and we cannot delete it from their systems.</li>
-</ul>
-<p data-i18n="privacySec6Outro">You can ask us what data we hold about you or request that it be deleted at any time. You can export all your decks and notes anytime from Settings.</p>
-<p><span data-i18n="privacyAiOptOut">You can opt out of AI quiz feedback anytime in </span><a href="#" id="privacy-settings-link" data-i18n="settingsTitle">Settings</a>.</p>
-
-<h2 data-i18n="privacySec7Title">7. Children</h2>
-<p data-i18n="privacySec7Body">Vault Recall is not directed at children under 13, and we do not knowingly collect their information.</p>
-
-<h2 data-i18n="privacySec8Title">8. Changes to This Policy</h2>
-<p data-i18n="privacySec8Body">We will update the "Last updated" date when this policy changes. If a change materially affects how your data is used, we will notify signed-in users.</p>
-
 <h2 data-i18n="privacyContactTitle">Contact Us</h2>
-<p><span data-i18n="privacyContactBody">Questions, or want your data deleted? Contact </span><a href="mailto:earth2mike2010@gmail.com">earth2mike2010@gmail.com</a>.</p>
+<p><span data-i18n="privacyContactBody">Questions? Contact </span><a href="mailto:earth2mike2010@gmail.com">earth2mike2010@gmail.com</a>.</p>
 
   
   <!-- Reused existing key: contactUs ("Contact Us" / "Liên hệ chúng tôi") for header prefix -->
@@ -550,7 +515,6 @@ public commit history shows when each hash was committed.</p>
       <div class="modal-card">
         <h3 class="modal-title" id="launcher-modal-title" data-i18n="menuTitle">Menu</h3>
         <div class="launcher-list">
-          <button class="launcher-item" id="launcher-dashboard" type="button" data-i18n="dashboard">Insights</button>
           <button class="launcher-item" id="launcher-governance" type="button" data-i18n="aiGovernance">Governance</button>
           <button class="launcher-item" id="launcher-help" type="button" data-i18n="showHint">Show help</button>
         </div>
@@ -683,7 +647,6 @@ public commit history shows when each hash was committed.</p>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
           </svg>
         </button></div>
-          <div class="settings-row"><span class="settings-row-label" data-i18n="settingsDeleteData">Delete all my data</span><button id="delete-my-data" class="modal-btn" type="button" data-i18n="delete">Delete</button></div>
           <div class="settings-row"><span class="settings-row-label" data-i18n="settingsHelp">Help</span><button id="help-toggle" class="icon-btn" type="button" aria-label="Show help" data-i18n-title="showHint">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10" />

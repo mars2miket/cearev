@@ -342,8 +342,9 @@
         var initials = profile && (profile.first_name || profile.last_name)
           ? ((profile.first_name || '').charAt(0) + (profile.last_name || '').charAt(0)).toUpperCase()
           : (authed && user && user.email ? user.email.charAt(0).toUpperCase() : 'Guest');
-        accountIndicator.textContent = initials;
-        if (authed && window.supabaseClient && user && user.id) {
+        var cachedRole = authed && user && window.__cearevRoleCache && window.__cearevRoleCache.id === user.id ? window.__cearevRoleCache.role : null;
+        accountIndicator.textContent = cachedRole ? initials + ' \u00b7 ' + cachedRole : initials;
+        if (!cachedRole && authed && window.supabaseClient && user && user.id) {
           (async function () {
             // Grant tables are not readable by authenticated users.
             // The security-definer role functions are the supported
@@ -356,6 +357,7 @@
             for (var i = 0; i < checks.length; i++) {
               if (results[i] && results[i].data === true) { role = checks[i][1]; break; }
             }
+            window.__cearevRoleCache = { id: user.id, role: role };
             accountIndicator.textContent = initials + ' \u00b7 ' + role;
           })().catch(function () {});
         }

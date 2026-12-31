@@ -3497,3 +3497,19 @@ html[data-view-mode="audit"] #audit-workspace {
    their text stays light in light theme too. */
 #home-workspace .cearev-card,#home-workspace .cearev-row,#home-workspace .cearev-review-progress{color:#e8eef5}
 #home-workspace .cearev-card small,#home-workspace .cearev-row small,#home-workspace .cearev-review-progress small{color:#a8bdd2}
+
+/* UI bundle Dec 31 */
+#home-workspace .cearev-home-h1{font-size:clamp(26px,3.6vw,38px)}
+#home-workspace .cearev-accordion summary{font-size:clamp(17px,2.1vw,20px)}
+#home-workspace .cearev-accordions{margin-top:28px;gap:14px}
+#home-try-alter{background:none;border:none;padding:0;color:var(--accent-mid);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#checklist-workspace,#evidence-workspace,#verify-workspace{padding-top:10px}
+@media(max-width:760px){.breadcrumbs{padding-bottom:2px}#checklist-workspace,#evidence-workspace,#verify-workspace,#audit-workspace,#governance-workspace,#privacy-workspace{padding-top:6px;margin-top:0}}
+#privacy-workspace{padding-top:10px}
+
+/* Dec 31 fixes: column match, header brand */
+[data-view-mode="checklist"] #checklist-workspace,[data-view-mode="evidence"] #evidence-workspace,[data-view-mode="verify"] #verify-workspace{width:min(960px,100%);max-width:960px;margin-left:auto;margin-right:auto;padding:10px 24px 24px}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-sub{font-size:.72em;font-weight:500;color:var(--text-muted)}
+/* One column rule: Checklist, Evidence, Audit, Verify, Governance */
+[data-view-mode="checklist"] #checklist-workspace,[data-view-mode="evidence"] #evidence-workspace,[data-view-mode="audit"] #audit-workspace,[data-view-mode="verify"] #verify-workspace,[data-view-mode="governance"] #governance-workspace{width:min(960px,100%);max-width:960px;margin-left:auto;margin-right:auto;padding:10px 24px 24px;box-sizing:border-box}

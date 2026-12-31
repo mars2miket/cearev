@@ -7,8 +7,8 @@
 // desktop nav is visible in every project.
 import { test, expect } from '@playwright/test';
 
-const GUEST_NAV = ['Home', 'Checklist', 'Verify', 'Governance', 'Insights'];
-const MOBILE_ROW = ['Home', 'Insights'];
+const GUEST_NAV = ['Home', 'Checklist', 'Verify', 'Governance'];
+const MOBILE_ROW = ['Home'];
 
 function isMobile(page) {
   const size = page.viewportSize();
@@ -86,7 +86,7 @@ test.describe('homepage', () => {
 
 
 
-  test('mobile nav row lists Home and Insights, shield holds Checklist, Governance, Verify only for guests', async ({ page }) => {
+  test('mobile nav row lists Home, shield holds Checklist, Governance, Verify only for guests', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/#/home');
     await expectMobileGuestNav(page);
