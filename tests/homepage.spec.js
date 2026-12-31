@@ -59,7 +59,7 @@ test.describe('homepage', () => {
     await page.goto('/#/ai-governance');
     await expect(page.locator('#governance-workspace')).toBeVisible();
     await expect(page.locator('#governance-workspace .gov-title')).toBeHidden();
-    await expect(page.locator('#governance-workspace .gov-refresh-btn')).toBeVisible();
+    await expect(page.locator('#governance-workspace')).toContainText('Controls CEAREV enforces');
   });
 
   test('cearev sections, accordions, and chain demo', async ({ page }) => {

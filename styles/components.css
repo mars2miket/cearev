@@ -3532,3 +3532,17 @@ html[data-view-mode="audit"] #audit-workspace {
 [data-view-mode="privacy"] .input-workspace{gap:0!important}
 
 .route-main{display:contents}
+/* Mobile nav active: underline only, smooth */
+.mobile-nav-item{position:relative;background:transparent!important;transition:color .3s ease}
+.mobile-nav-item::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--accent,#14b8a6);transform:scaleX(0);transform-origin:left;transition:transform .45s ease}
+.mobile-nav-item.active{background:transparent!important}
+.mobile-nav-item.active::after{transform:scaleX(1)}
+
+.gov-wrap{max-width:960px;margin:0 auto;padding:10px 24px 24px}
+.gov-eyebrow{color:var(--accent,#0d9488);font-size:12px;letter-spacing:.14em;font-weight:700}
+.gov-sub{color:var(--text-muted,#64748b)}
+.gov-card{background:var(--surface,#fff);border:1px solid var(--border-color,#e2e8f0);border-radius:14px;padding:16px;margin-bottom:12px}
+.gov-lab{color:var(--text-muted,#64748b);font-size:11px;letter-spacing:.12em;margin:12px 0 3px}
+.gov-pill{padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.gov-pill.is-live{background:#123c33;color:#5eead4}
+.gov-pill.is-dev{background:#3a2f12;color:#fbbf24}
