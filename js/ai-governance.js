@@ -286,13 +286,49 @@
     host.innerHTML = '<div class="gov-wrap">' +
       '<p class="gov-eyebrow">GOVERNANCE</p><h2>Controls CEAREV enforces</h2>' +
       '<p class="gov-sub">Live controls prove what works today. In development shows what is coming.</p>' +
+      '<div class="gov-metrics">' +
+      '<div class="gov-metric"><strong id="gov-blocked-count">—</strong><span>Blocked attempts</span></div>' +
+      '<div class="gov-metric"><strong id="gov-decision-count">—</strong><span>Decisions logged</span></div>' +
+      '<div class="gov-metric"><strong>Match</strong><span>Hash verification</span></div></div>' +
+      '<section class="gov-card gov-adversarial"><h3>Adversarial testing</h3>' +
+      '<p>Try to break a control. Every attempt is blocked and counted.</p>' +
+      '<div id="gov-attempt-log" class="gov-attempt-log"></div>' +
+      '</section>' +
       card('Approval evidence', 'Separation of duties. Nobody approves their own evidence, including admins. Only the assigned reviewer decides.', 'Decision log shows submitter, reviewer, decision, and reason.', 'Live') +
       card('Record integrity', 'Cryptographic integrity verification. Append-only decision log, hash anchoring outside the app, tamper evidence.', 'Verify page recomputes the fingerprint. Match or mismatch.', 'Live') +
-      card('Access control', 'Least privilege, need-to-know access, row-level security, auditor read-only.', '', 'Live') +
+      card('Access control and demo isolation', 'Least privilege, need-to-know access, row-level security, auditor read-only. Demo accounts see only their own demo records.', '', 'Live') +
       '<h3 class="gov-dev-title">In development</h3>' +
       card('Versioned requirements', 'Published templates locked. Edits create a new version, evidence stays tied to its version.', '', 'In development') +
       card('One-click audit verification', 'The whole export package checks itself against the published hash record. No hash-by-hash clicking.', '', 'In development') +
       '</div>';
+    wireAdversarial();
+  }
+
+  function wireAdversarial() {
+    function showMetrics(d) {
+      if (!d) return;
+      var b = document.getElementById('gov-blocked-count');
+      var c = document.getElementById('gov-decision-count');
+      if (b && d.blocked_attempts != null) b.textContent = Number(d.blocked_attempts).toLocaleString();
+      if (c && d.decisions_logged != null) c.textContent = Number(d.decisions_logged).toLocaleString();
+    }
+    if (window.supabaseClient && window.supabaseClient.rpc) {
+      window.supabaseClient.rpc('get_governance_metrics').then(function (res) {
+        if (res && !res.error) showMetrics(Array.isArray(res.data) ? res.data[0] : res.data);
+      }).catch(function () {});
+    }
+    if (window.supabaseClient && window.supabaseClient.rpc) {
+      window.supabaseClient.rpc('get_blocked_attempts').then(function (res) {
+        var host = document.getElementById('gov-attempt-log');
+        if (!host || !res || res.error || !Array.isArray(res.data)) return;
+        var labels = { self_approval: 'Self-approval of own evidence' };
+        host.innerHTML = res.data.map(function (row) {
+          var when = new Date(row.created_at).toLocaleString();
+          return '<div class="gov-attempt-row"><span>' + when + '<br><span class="gov-attempt-kind">' +
+            (labels[row.kind] || row.kind) + '</span></span><strong>Blocked</strong></div>';
+        }).join('') || '<p class="gov-attempt-kind">No blocked attempts yet.</p>';
+      }).catch(function () {});
+    }
   }
 
   function renderHint() {

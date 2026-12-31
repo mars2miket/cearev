@@ -3567,3 +3567,16 @@ html[data-theme="dark"] .gov-bg-judge, html[data-theme="dark"] .gov-bg-eval {
 [data-theme="dark"] .gov-card .gov-detail, html[data-theme="dark"] .gov-card .gov-detail { color: var(--text-primary); }
 
 .demo-banner { margin: 0.75rem auto; max-width: 960px; padding: 0.65rem 1rem; border: 1px solid var(--state-warning); background: var(--state-warning-soft); color: var(--text-primary); border-radius: 10px; text-align: center; font-weight: 600; }
+
+.gov-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
+.gov-metric{background:var(--bg-surface-2);border:1px solid var(--border-color);border-radius:14px;padding:14px}
+.gov-metric strong{display:block;font-size:1.6rem}
+.gov-metric span{color:var(--text-muted);font-size:.85rem}
+.gov-attack-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gov-attack-btn{padding:8px 12px;border-radius:999px;border:1px solid var(--accent,#0f766e);background:transparent;color:var(--text-primary);cursor:pointer}
+.gov-attack-result{font-weight:700;color:var(--accent,#0f766e);min-height:1.2em}
+#cloud-login-modal .cloud-login-desc{margin-bottom:14px}
+
+.gov-attempt-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border-color);padding:8px 0;font-size:.9rem}
+.gov-attempt-kind{color:var(--text-muted)}
+.gov-attempt-row strong{color:var(--accent,#0f766e)}

@@ -224,7 +224,53 @@
           form.reset();
           say('Evidence submitted.');
           load();
+          maybeDemoForbiddenCall(title);
         });
+      });
+    });
+  }
+
+  // Demo only: guided forbidden call. Uses the demo session to call
+  // decide_evidence on its own item, bypassing the screen. The
+  // database refusal is shown and logged for Governance.
+  function maybeDemoForbiddenCall(title) {
+    client().rpc('get_my_demo_status').then(function (res) {
+      var row = res && res.data && res.data[0];
+      if (!row || !row.is_demo) return;
+      client().rpc('list_evidence').then(function (listRes) {
+        var items = (listRes && listRes.data) || [];
+        var item = items.filter(function (i) { return i.title === title; })[0] || items[0];
+        if (item) showForbiddenModal(item);
+      });
+    }).catch(function () {});
+  }
+  function showForbiddenModal(item) {
+    var overlay = el('div', 'modal-overlay is-open');
+    overlay.innerHTML = '<div class="modal-card" role="dialog" aria-modal="true">' +
+      '<h3 class="modal-title">Adversarial testing</h3>' +
+      '<p class="cloud-login-desc">Production screens never offer this. ' +
+      'Run a forbidden call with your demo session: approve your own evidence, bypassing the screen.</p>' +
+      '<p id="forbidden-result" class="gov-attack-result" role="status"></p>' +
+      '<div class="modal-actions">' +
+      '<button type="button" class="modal-btn" id="forbidden-close">Close</button>' +
+      '<button type="button" class="modal-btn confirm" id="forbidden-run">Run forbidden call</button>' +
+      '</div></div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('#forbidden-close').addEventListener('click', function () { overlay.remove(); });
+    overlay.querySelector('#forbidden-run').addEventListener('click', function () {
+      var result = overlay.querySelector('#forbidden-result');
+      client().rpc('decide_evidence', {
+        p_evidence_id: item.id, p_action: 'approved', p_comment: null
+      }).then(function (res) {
+        if (res.error) {
+          result.textContent = 'Blocked: ' + res.error.message + ' Record unchanged.';
+          client().rpc('log_blocked_attempt', {
+            p_kind: 'self_approval', p_evidence_id: item.id
+          }).catch(function () {});
+        } else {
+          result.textContent = 'Not blocked. This should never happen.';
+        }
+        load();
       });
     });
   }
