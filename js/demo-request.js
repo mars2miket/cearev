@@ -1,6 +1,6 @@
 // demo-request.js — Request a demo from the sign-in screen.
-// Records the request in Supabase (request_demo). Rate limits and
-// validation live in Supabase, not here.
+// The demo-invite Edge Function checks the IP limit, refuses existing
+// accounts, records the request, and sends the invite email.
 (function () {
   'use strict';
   var btn = document.getElementById('demo-request-btn');
@@ -11,12 +11,14 @@
     if (!window.supabaseClient) { status.textContent = 'Demo requests are unavailable right now.'; return; }
     btn.disabled = true;
     status.textContent = '';
-    window.supabaseClient.rpc('request_demo', { p_email: email.value.trim() })
-      .then(function (res) {
-        btn.disabled = false;
-        if (res.error) { status.textContent = 'Request failed. Check the email and try again.'; return; }
-        status.textContent = res.data || 'Demo requested. Watch your email for an invite.';
-        email.value = '';
-      });
+    window.supabaseClient.functions.invoke('demo-invite', {
+      body: { email: email.value.trim() }
+    }).then(function (res) {
+      btn.disabled = false;
+      if (res.error) { status.textContent = 'Request failed. Check the email and try again.'; return; }
+      status.textContent = (res.data && res.data.message) ||
+        'Demo requested. Watch your email for an invite.';
+      email.value = '';
+    });
   });
 })();

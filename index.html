@@ -555,15 +555,15 @@ public commit history shows when each hash was committed.</p>
   </div>
 </div>
 
+<div id="demo-banner" class="demo-banner" hidden></div>
 <!-- ══════════════════ CLOUD LOGIN MODAL ══════════════════ -->
 <div class="modal-overlay" id="cloud-login-modal" role="dialog" aria-modal="true" aria-labelledby="cloud-login-title" aria-hidden="true">
   <div class="modal-card">
     <h3 class="modal-title" id="cloud-login-title" data-i18n="cloudSignIn">Cloud Sign In</h3>
-    <p class="cloud-login-desc" data-i18n="cloudSignInDesc">Sign in with your invited account to sync across devices.</p>
+    <p class="cloud-login-desc" data-i18n="cloudSignInDesc">Sign in with your invited CEAREV account.</p>
 
     <form id="cloud-login-form" autocomplete="on" novalidate>
-      <label class="ctrl-label" for="cloud-email" data-i18n="cloudEmailPlaceholder">Email</label>
-      <input
+            <input
         id="cloud-email"
         class="ctrl-input"
         type="email"
@@ -574,8 +574,7 @@ public commit history shows when each hash was committed.</p>
         data-i18n-placeholder="cloudEmailPlaceholder"
         placeholder="you@example.com" />
 
-      <label class="ctrl-label" for="cloud-password" data-i18n="cloudPasswordPlaceholder">Password</label>
-      <div class="password-field">
+            <div class="password-field">
         <input
           id="cloud-password"
           class="ctrl-input"
@@ -603,8 +602,7 @@ public commit history shows when each hash was committed.</p>
     </form>
     <div class="demo-request">
       <p class="cloud-login-desc">No account? Contact us for a demo.</p>
-      <label class="ctrl-label" for="demo-email">Email</label>
-      <input id="demo-email" class="ctrl-input" type="email" inputmode="email" placeholder="you@example.com" />
+            <input id="demo-email" class="ctrl-input" type="email" inputmode="email" placeholder="you@example.com" />
       <button type="button" id="demo-request-btn" class="modal-btn confirm">Request demo</button>
       <p id="demo-request-status" class="cloud-login-desc" role="status" aria-live="polite"></p>
     </div>
@@ -1000,6 +998,7 @@ public commit history shows when each hash was committed.</p>
   <script src="js/checklist.js"></script>
   <script src="js/evidence.js"></script>
   <script src="js/demo-request.js"></script>
+  <script src="js/demo-banner.js"></script>
   <script src="js/verify.js"></script>
   <script src="js/main.js?v=item65"></script>
 
