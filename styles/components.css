@@ -3492,3 +3492,8 @@ html[data-view-mode="audit"] #audit-workspace {
 /* Evidence submit: real button, clear of the date field. */
 #evidence-submit-btn{display:inline-block;margin-top:18px;padding:11px 22px;border:1px solid var(--accent-mid);border-radius:10px;background:var(--accent-mid);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 #evidence-submit-btn:hover{background:var(--accent-deep)}
+
+/* Homepage cards keep their dark navy surface in both themes, so
+   their text stays light in light theme too. */
+#home-workspace .cearev-card,#home-workspace .cearev-row,#home-workspace .cearev-review-progress{color:#e8eef5}
+#home-workspace .cearev-card small,#home-workspace .cearev-row small,#home-workspace .cearev-review-progress small{color:#a8bdd2}
