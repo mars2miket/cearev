@@ -130,6 +130,7 @@ async function mockSupabase(page, calls) {
 
     if (name === 'is_reviewer_invite_admin') result = true;
     if (name === 'is_admin') result = true;
+    if (name === 'get_my_role') result = 'admin';
     if (name === 'is_auditor' || name === 'is_reviewer') result = false;
     if (name === 'list_assignable_deck_reviewers') result = [REVIEWER];
     if (name === 'list_reviewer_invites') result = [];

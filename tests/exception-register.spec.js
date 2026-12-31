@@ -122,6 +122,7 @@ async function mockSupabase(page, calls, role) {
     if (name === 'is_admin') result = isAdmin;
     if (name === 'is_auditor') result = isAuditor;
     if (name === 'is_reviewer') result = false;
+    if (name === 'get_my_role') result = role;
     if (name === 'get_my_access_capabilities') {
       result = { role, isAdmin, isAuditor, isReviewer: false };
     }
@@ -178,15 +179,11 @@ test('auditor sees exceptions read-only in Audit', async ({ page }) => {
   const dismiss = page.locator('#onboarding-dismiss');
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
   await revealWorkspace(page);
-  const shield = page.locator('#mobile-nav-shield');
-  if (page.viewportSize() && page.viewportSize().width <= 700) {
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width <= 700) {
     await page.goto('/#/audit');
-  } else if (await shield.isVisible().catch(() => false)) {
-    await shield.click();
-    const auditItem = page.locator('#mobile-nav-audit');
-    await expect(auditItem).toBeVisible();
-    await auditItem.click();
   } else {
+    await expect(page.locator('#audit-nav-btn')).toBeVisible();
     await page.locator('#audit-nav-btn').click();
   }
   const exc = page.locator('#audit-exceptions');

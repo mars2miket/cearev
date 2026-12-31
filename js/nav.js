@@ -346,17 +346,11 @@
         accountIndicator.textContent = cachedRole ? initials + ' \u00b7 ' + cachedRole : initials;
         if (!cachedRole && authed && window.supabaseClient && user && user.id) {
           (async function () {
-            // Grant tables are not readable by authenticated users.
-            // The security-definer role functions are the supported
-            // check, matching Evidence.
-            var checks = [['is_admin','Admin'],['is_auditor','Auditor'],['is_reviewer','Reviewer']];
-            var results = await Promise.all(checks.map(function (check) {
-              return window.supabaseClient.rpc(check[0], { p_user_id: user.id });
-            }));
-            var role = 'User';
-            for (var i = 0; i < checks.length; i++) {
-              if (results[i] && results[i].data === true) { role = checks[i][1]; break; }
-            }
+            // Role priority is decided in Supabase (get_my_role).
+            // This file only displays the label returned.
+            var res = await window.supabaseClient.rpc('get_my_role');
+            var labels = { admin: 'Admin', auditor: 'Auditor', reviewer: 'Reviewer' };
+            var role = labels[res && res.data] || 'User';
             window.__cearevRoleCache = { id: user.id, role: role };
             accountIndicator.textContent = initials + ' \u00b7 ' + role;
           })().catch(function () {});

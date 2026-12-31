@@ -154,6 +154,7 @@ async function mockSupabase(page, calls, state) {
     let result = null;
     if (name === 'is_reviewer_invite_admin') result = false;
     if (name === 'is_admin' || name === 'is_auditor' || name === 'is_reviewer') result = false;
+    if (name === 'get_my_role') result = 'user';
     if (name.startsWith('list_')) result = [];
     await route.fulfill({
       status: 200, contentType: 'application/json', body: JSON.stringify(result),

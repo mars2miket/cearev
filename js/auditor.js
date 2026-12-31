@@ -65,18 +65,13 @@
       access = null; setNavVisible(false); applyAuditorNav(); return null;
     }
     try {
-      // CEAREV has is_admin and is_auditor, not the copied Vault
-      // Recall get_my_audit_access function.
-      var results = await Promise.all([
-        window.supabaseClient.rpc('is_admin', { p_user_id: user.id }),
-        window.supabaseClient.rpc('is_auditor', { p_user_id: user.id })
-      ]);
-      var isAdmin = !!(results[0] && results[0].data === true);
-      var isAuditor = !!(results[1] && results[1].data === true);
+      // Role priority is decided in Supabase (get_my_role).
+      var res = await window.supabaseClient.rpc('get_my_role');
+      var role = res && res.data ? res.data : 'user';
       access = {
-        role: isAdmin ? 'admin' : (isAuditor ? 'auditor' : 'user'),
-        isAdmin: isAdmin,
-        isAuditor: isAuditor
+        role: role,
+        isAdmin: role === 'admin',
+        isAuditor: role === 'auditor'
       };
     } catch (e) { access = null; }
     var visible = !!(access && (access.isAuditor || access.isAdmin));
