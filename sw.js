@@ -32,8 +32,9 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
 
-  // Supabase API/auth requests: always go straight to network, never cache.
-  if (e.request.url.indexOf('.supabase.co') !== -1) {
+  // Cross-origin requests (Supabase API/auth, GitHub raw): always go
+  // straight to network, never cache, never intercept.
+  if (new URL(e.request.url).origin !== self.location.origin) {
     return;
   }
 
