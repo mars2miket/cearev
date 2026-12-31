@@ -21,22 +21,31 @@
     var ok = !!pageEntry && !!ghEntry && pageHash === ghHash &&
       pageEntry.date === ghEntry.date;
     out.textContent = '';
+    out.classList.toggle('is-match', ok);
+    out.classList.toggle('is-mismatch', !ok);
     var add = function (cls, text, role) {
       var node = document.createElement('div');
       node.className = cls; node.textContent = text;
       if (role) node.setAttribute('data-role', role);
       out.appendChild(node); return node;
     };
-    add('label', 'Hash on this page');
-    add('hash-value', '', 'page-hash');
-    add('label', 'Hash on GitHub');
-    add('hash-value', '', 'github-hash');
-    add(ok ? 'match' : 'mismatch', ok ? 'Match' : 'Does not match');
-    out.querySelector('[data-role="page-hash"]').textContent = pageHash;
-    out.querySelector('[data-role="github-hash"]').textContent = ghHash;
+    if (ok) {
+      add('match', 'Match — same hash on GitHub');
+      add('hash-value', '', 'github-hash');
+      out.querySelector('[data-role="github-hash"]').textContent = ghHash;
+    } else {
+      add('mismatch', 'Does not match');
+      add('label', 'Hash on this page');
+      add('hash-value', '', 'page-hash');
+      add('label', 'Hash on GitHub');
+      add('hash-value', '', 'github-hash');
+      out.querySelector('[data-role="page-hash"]').textContent = pageHash;
+      out.querySelector('[data-role="github-hash"]').textContent = ghHash;
+    }
     // Keep the original ids on the latest-result hashes.
     if (out.id === 'verify-result') {
-      out.querySelector('[data-role="page-hash"]').id = 'page-hash';
+      var pageNode = out.querySelector('[data-role="page-hash"]');
+      if (pageNode) pageNode.id = 'page-hash';
       out.querySelector('[data-role="github-hash"]').id = 'github-hash';
     }
   }
@@ -69,38 +78,49 @@
       var body = document.getElementById('hash-record-body');
       body.textContent = '';
       if (!rows.length) {
-        var emptyRow = document.createElement('tr'); var emptyCell = document.createElement('td'); emptyCell.colSpan = 4; emptyCell.textContent = 'No hash record published yet.'; emptyRow.appendChild(emptyCell); body.appendChild(emptyRow);
+        var empty = document.createElement('p');
+        empty.textContent = 'No hash record published yet.';
+        body.appendChild(empty);
         return;
       }
       rows.forEach(function (entry) {
-        var tr = document.createElement('tr');
-        [entry.date, String(entry.record_count)].forEach(function (text) {
-          var td = document.createElement('td');
-          td.textContent = text;
-          tr.appendChild(td);
-        });
-        var hashTd = document.createElement('td');
-        hashTd.className = 'hash';
-        hashTd.textContent = entry.record_hash;
-        tr.appendChild(hashTd);
-        var actionTd = document.createElement('td');
+        var row = document.createElement('div');
+        row.className = 'hash-record-row';
+        var head = document.createElement('div');
+        head.className = 'hash-record-head';
+        var title = document.createElement('div');
+        var date = document.createElement('strong');
+        date.textContent = entry.date;
+        title.appendChild(date);
+        title.appendChild(document.createTextNode(
+          ' · ' + entry.record_count +
+          (entry.record_count === 1 ? ' record' : ' records')));
+        head.appendChild(title);
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'verify-day';
-        btn.textContent = 'Verify';
+        btn.textContent = 'Check';
         btn.setAttribute('aria-label', 'Verify ' + entry.date + ' against GitHub');
+        head.appendChild(btn);
+        row.appendChild(head);
+        var hash = document.createElement('div');
+        hash.className = 'hash-record-hash';
+        hash.textContent = entry.record_hash;
+        row.appendChild(hash);
+        var result = document.createElement('div');
+        result.className = 'verify-result hash-record-result';
+        result.setAttribute('aria-live', 'polite');
+        row.appendChild(result);
         btn.addEventListener('click', function () {
-          verifyEntry(entry, document.getElementById('day-verify-result'));
+          verifyEntry(entry, result);
         });
-        actionTd.appendChild(btn);
-        tr.appendChild(actionTd);
-        body.appendChild(tr);
+        body.appendChild(row);
       });
     })
     .catch(function () {
       document.getElementById('latest-date').textContent =
         'Could not load the hash record.';
-      var errorBody = document.getElementById('hash-record-body'); errorBody.textContent = ''; var errorRow = document.createElement('tr'); var errorCell = document.createElement('td'); errorCell.colSpan = 4; errorCell.textContent = 'Could not load the hash record.'; errorRow.appendChild(errorCell); errorBody.appendChild(errorRow);
+      var errorBody = document.getElementById('hash-record-body'); errorBody.textContent = ''; var errorNote = document.createElement('p'); errorNote.textContent = 'Could not load the hash record.'; errorBody.appendChild(errorNote);
     });
 
   document.getElementById('verify-btn').addEventListener('click', function () {

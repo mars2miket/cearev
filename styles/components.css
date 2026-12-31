@@ -2215,28 +2215,28 @@ button.deck-review-row { cursor: pointer; }
 .gov-bg-blocked { background-image: linear-gradient(90deg, rgba(255,255,255,0.96), rgba(255,255,255,0.72) 55%, rgba(255,255,255,0.18) 78%, rgba(255,255,255,0)), url('../assets/gov-blocked.webp'); }
 .gov-bg-judge { background-image: linear-gradient(90deg, rgba(255,255,255,0.96), rgba(255,255,255,0.72) 55%, rgba(255,255,255,0.18) 78%, rgba(255,255,255,0)), url('../assets/gov-judge.webp'); }
 .gov-bg-eval { background-image: linear-gradient(90deg, rgba(255,255,255,0.96), rgba(255,255,255,0.72) 55%, rgba(255,255,255,0.18) 78%, rgba(255,255,255,0)), url('../assets/gov-eval.webp'); }
-.gov-bg-controls .gov-lbl, .gov-bg-blocked .gov-lbl, .gov-bg-judge .gov-lbl, .gov-bg-eval .gov-lbl { color: #5a5078; }
-.gov-bg-controls .gov-detail, .gov-bg-blocked .gov-detail, .gov-bg-judge .gov-detail, .gov-bg-eval .gov-detail { color: #4a4066; }
+.gov-bg-controls .gov-lbl, .gov-bg-blocked .gov-lbl, .gov-bg-judge .gov-lbl, .gov-bg-eval .gov-lbl { color: #5b6b7d; }
+.gov-bg-controls .gov-detail, .gov-bg-blocked .gov-detail, .gov-bg-judge .gov-detail, .gov-bg-eval .gov-detail { color: #33475e; }
 
-.gov-bg-controls .gov-val, .gov-bg-blocked .gov-val, .gov-bg-judge .gov-val, .gov-bg-eval .gov-val { color: #4f46e5; }
+.gov-bg-controls .gov-val, .gov-bg-blocked .gov-val, .gov-bg-judge .gov-val, .gov-bg-eval .gov-val { color: #0f766e; }
 
 .gov-bg-tests { background-size: cover; background-position: center right;
   background-image: linear-gradient(90deg, rgba(255,255,255,0.96), rgba(255,255,255,0.72) 55%, rgba(255,255,255,0.18) 78%, rgba(255,255,255,0)), url('../assets/gov-tests.webp'); }
-.gov-bg-tests .gov-lbl { color: #5a5078; }
-.gov-bg-tests .gov-detail { color: #4a4066; }
-.gov-bg-tests .gov-val { color: #4f46e5; }
+.gov-bg-tests .gov-lbl { color: #5b6b7d; }
+.gov-bg-tests .gov-detail { color: #33475e; }
+.gov-bg-tests .gov-val { color: #0f766e; }
 
 .gov-bg-usage { background-size: cover; background-position: center right;
   background-image: linear-gradient(90deg, rgba(255,255,255,0.96), rgba(255,255,255,0.72) 55%, rgba(255,255,255,0.18) 78%, rgba(255,255,255,0)), url('../assets/gov-usage.webp'); }
-.gov-bg-usage .gov-lbl { color: #5a5078; }
-.gov-bg-usage .gov-detail { color: #4a4066; }
-.gov-bg-usage .gov-val { color: #4f46e5; }
+.gov-bg-usage .gov-lbl { color: #5b6b7d; }
+.gov-bg-usage .gov-detail { color: #33475e; }
+.gov-bg-usage .gov-val { color: #0f766e; }
 
 /* Governance header spacing + refresh color matches profile */
 #governance-workspace { margin-top: 0.35rem; }
 .gov-top { align-items: center; margin-bottom: 0.85rem; }
 .gov-title { margin: 0; }
-.gov-refresh-btn { background: linear-gradient(135deg, #0f766e, #4f46e5 60%, #4338ca); }
+.gov-refresh-btn { background: linear-gradient(135deg, #0f766e, #0f766e 60%, #12263a); }
 .gov-refresh-wrap { gap: 6px; }
 
 /* AI deck-review badges (slice 2) */
@@ -2254,9 +2254,9 @@ button.deck-review-row { cursor: pointer; }
 .gov-chevron { display: none; }
 .gov-bg-panel { background-size: cover; background-position: center right;
   background-image: linear-gradient(90deg, rgba(255,255,255,0.96), rgba(255,255,255,0.72) 55%, rgba(255,255,255,0.18) 78%, rgba(255,255,255,0)), url('../assets/gov-panel.webp'); }
-.gov-bg-panel .gov-lbl { color: #5a5078; }
-.gov-bg-panel .gov-detail { color: #4a4066; }
-.gov-bg-panel .gov-val { color: #4f46e5; }
+.gov-bg-panel .gov-lbl { color: #5b6b7d; }
+.gov-bg-panel .gov-detail { color: #33475e; }
+.gov-bg-panel .gov-val { color: #0f766e; }
 .gov-bg-controls { background-position: center right; }
 .gov-bg-controls .gov-card-head-text { max-width: 72%; }
 
@@ -2738,17 +2738,17 @@ a.library-item-main{text-decoration:none;font-family:inherit}
 /* Public Control Map: full-width proof above the governance tiles.
    Compass artwork fades in from the right like the other tile art, and
    type reuses the governance label/detail scale. */
-.gov-control-map{position:relative;overflow:hidden;margin:0 0 1rem;padding:1.25rem;border:1px solid rgba(45,212,191,.35);border-radius:16px;background-color:#f8f7ff;background-image:linear-gradient(90deg,rgba(255,255,255,.98),rgba(255,255,255,.93) 55%,rgba(255,255,255,.68) 82%,rgba(255,255,255,.42)),url('../assets/gov-control-map.webp');background-size:cover;background-position:center right;color:#241b3a;box-shadow:0 10px 28px rgba(76,55,160,.12);box-sizing:border-box}
+.gov-control-map{position:relative;overflow:hidden;margin:0 0 1rem;padding:1.25rem;border:1px solid rgba(45,212,191,.35);border-radius:16px;background-color:#f4f6f9;background-image:linear-gradient(90deg,rgba(255,255,255,.98),rgba(255,255,255,.93) 55%,rgba(255,255,255,.68) 82%,rgba(255,255,255,.42)),url('../assets/gov-control-map.webp');background-size:cover;background-position:center right;color:#16202e;box-shadow:0 10px 28px rgba(18,38,58,.12);box-sizing:border-box}
 .gov-control-map-intro{margin-bottom:1rem}
 .gov-control-map-intro-text{min-width:0;max-width:72%}
-.gov-control-map-title{margin:0;font-size:.8rem;font-weight:700;line-height:1.5;letter-spacing:.05em;text-transform:uppercase;color:#5a5078}
-.gov-control-map-subtitle{margin:.45rem 0 0;color:#4a4066;font-size:.95rem;line-height:1.5}
+.gov-control-map-title{margin:0;font-size:.8rem;font-weight:700;line-height:1.5;letter-spacing:.05em;text-transform:uppercase;color:#5b6b7d}
+.gov-control-map-subtitle{margin:.45rem 0 0;color:#33475e;font-size:.95rem;line-height:1.5}
 .gov-control-map-table-wrap{overflow-x:auto}
 .gov-control-map-table{width:100%;border-collapse:collapse;font-size:.95rem;line-height:1.5}
 .gov-control-map-table th,.gov-control-map-table td{padding:.72rem .65rem;border-top:1px solid rgba(45,212,191,.2);text-align:left;vertical-align:top}
-.gov-control-map-table thead th{border-top:0;color:#5a5078;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-.gov-control-map-table tbody th{font-weight:750;color:#241b3a}
-.gov-control-map-table td{color:#443a61}
+.gov-control-map-table thead th{border-top:0;color:#5b6b7d;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.gov-control-map-table tbody th{font-weight:750;color:#16202e}
+.gov-control-map-table td{color:#33475e}
 .gov-control-map-status{display:inline-block;padding:.18rem .55rem;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap}
 .gov-control-map-status-live{background:#dcfce7;color:#166534}
 .gov-control-map-status-testing{background:#fef3c7;color:#92400e}
@@ -2842,7 +2842,7 @@ a.library-item-main{text-decoration:none;font-family:inherit}
 .access-matrix th,.access-matrix td{border-color:#3d5878}
 [data-theme="dark"] .mobile-nav-menu{background:#1b2839;border-color:#3d5878;color:#e8eef5;box-shadow:0 14px 36px rgba(0,0,0,.45)}
 [data-theme="dark"] .mobile-nav-item{color:#e8eef5;border-bottom-color:#3d5878}
-[data-theme="dark"] .mobile-nav-item:hover,[data-theme="dark"] .mobile-nav-item:focus-visible{background:#55498f;outline:none}
+[data-theme="dark"] .mobile-nav-item:hover,[data-theme="dark"] .mobile-nav-item:focus-visible{background:rgba(15,118,110,.28);outline:none}
 [data-theme="dark"] .mobile-nav-item.active{color:#e6f4f1}
 /* Audit export + decision-log button arrow stays on one line */
 #deck-review-decision-log-section .mgmt-btn{white-space:nowrap}
@@ -3256,3 +3256,48 @@ html[data-view-mode="audit"] #audit-workspace {
   }
 }
 
+
+/* Mobile minor CSS fixes (2026-12-30): shield-menu tap state is teal,
+   Verify hash table stays inside the card, Checklist form keeps its
+   right padding. No tests for these minor CSS tweaks. */
+.mobile-nav-menu-item:active{background:rgba(15,118,110,.28)}
+.route-workspace{max-width:100%;box-sizing:border-box}
+.route-workspace .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.route-workspace .grid>*{min-width:0}
+.route-workspace input,.route-workspace select,.route-workspace textarea{min-width:0;max-width:100%}
+.route-workspace table{table-layout:fixed}
+.route-workspace th,.route-workspace td{overflow-wrap:anywhere;vertical-align:top}
+.route-workspace td:last-child{word-break:break-all}
+@media (max-width:700px){
+  [data-view-mode="checklist"] #checklist-workspace,
+  [data-view-mode="evidence"] #evidence-workspace,
+  [data-view-mode="verify"] #verify-workspace{padding-left:16px;padding-right:16px}
+  .route-workspace .card{padding:16px}
+}
+
+/* Verify previous-records table: Date and Records only need a little
+   room, the hash gets the rest, Verify buttons look like buttons. */
+#verify-workspace table th:nth-child(1){width:130px}
+#verify-workspace table th:nth-child(2){width:90px}
+#verify-workspace table th:nth-child(4){width:100px}
+.verify-day{padding:6px 14px;border-radius:8px;background:var(--btn-secondary-bg);color:var(--text-primary);border:1px solid var(--control-border,var(--border-color));font:inherit;font-size:13px;cursor:pointer}
+.verify-day:hover{border-color:var(--accent-mid)}
+.verify-result{margin-top:14px;line-height:1.6}
+.verify-result .label{font-weight:600;color:var(--text-muted)}
+.verify-result .match{font-weight:700;color:var(--accent-mid)}
+.verify-result .mismatch{font-weight:700;color:#f87171}
+@media (max-width:700px){
+  #verify-workspace table th:nth-child(1){width:96px}
+  #verify-workspace table th:nth-child(2){width:64px}
+  #verify-workspace table th:nth-child(4){width:84px}
+  .verify-day{padding:6px 10px}
+}
+
+/* Previous records list: one row per day, no table columns. */
+.hash-record-row{border-top:1px solid var(--border-color);padding:14px 0}
+.hash-record-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hash-record-hash{font-family:monospace;font-size:12.5px;word-break:break-all;margin-top:8px;color:var(--text-muted)}
+.hash-record-result:empty{display:none}
+.verify-result.is-match{background:var(--accent-bg,#e6f4f1);border-radius:8px;padding:10px 12px}
+.verify-result.is-mismatch{background:rgba(248,113,113,.14);border-radius:8px;padding:10px 12px}
+[data-theme="dark"] .verify-result.is-match{background:#12332f}

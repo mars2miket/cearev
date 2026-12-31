@@ -89,15 +89,14 @@ test('hash validation page: latest card, previous records, per-day Verify, no ex
   await expect(page.locator('#hash-record-view')).toHaveAttribute('target','_blank');
   await expect(page.locator('#privacy-link')).toHaveText('Privacy Policy');
   await expect(page.locator('body')).not.toContainText(/anchors/i);
-  // Latest Verify: stacked hashes, Match underneath
+  // Latest Verify: Match box contains the GitHub hash
   await page.getByRole('button', { name: 'Verify against GitHub' }).click();
-  await expect(page.locator('#page-hash')).toHaveText(entry.record_hash);
   await expect(page.locator('#github-hash')).toHaveText(entry.record_hash);
-  await expect(page.locator('#verify-result .match')).toHaveText('Match');
+  await expect(page.locator('#verify-result .match')).toHaveText(/Match/);
   // Per-day Verify for the older record
   await page.getByRole('button', { name: 'Verify 2026-12-28 against GitHub' }).click();
-  await expect(page.locator('#day-verify-result .match')).toHaveText('Match');
-  await expect(page.locator('#day-verify-result'))
+  await expect(page.locator('.hash-record-result .match')).toHaveText(/Match/);
+  await expect(page.locator('.hash-record-result.is-match'))
     .toContainText('a'.repeat(64));
   // No CEAREV signed export yet, so no export key card or fetch.
   await expect(page.locator('#audit-key-card')).toHaveCount(0);
