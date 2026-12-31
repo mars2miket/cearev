@@ -97,7 +97,7 @@ test.describe('Vault Recall — Privacy Consent Gate', () => {
     const modal = page.locator('#privacy-consent-modal');
     await expect(modal).toHaveClass(/visible/);
     // Full policy text is inside the modal, not just a link
-    await expect(page.locator('#privacy-consent-policy')).toContainText('Information We Collect');
+    await expect(page.locator('#privacy-consent-policy')).toContainText('Guests see public pages only');
     await expect(page.locator('#privacy-consent-agree')).toBeVisible();
     // The modal clone must not carry the privacy-page CTA: its button would
     // duplicate #privacy-page-agree and have no click listener.

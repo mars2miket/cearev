@@ -117,7 +117,7 @@ test('top nav Verify link sits after Audit; Governance has no key block', async 
       Node.DOCUMENT_POSITION_FOLLOWING));
   });
   expect(order).toBe(true);
-  await expect(page.locator('#mobile-nav-verify-integrity'))
+  await expect(page.locator('.mobile-nav-row .mobile-nav-item[data-mode="verify"]'))
     .toHaveAttribute('href', '#/verify');
   expect(audit).toBeTruthy();
 });

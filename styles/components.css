@@ -3513,3 +3513,22 @@ html[data-view-mode="audit"] #audit-workspace {
 .brand-sub{font-size:.72em;font-weight:500;color:var(--text-muted)}
 /* One column rule: Checklist, Evidence, Audit, Verify, Governance */
 [data-view-mode="checklist"] #checklist-workspace,[data-view-mode="evidence"] #evidence-workspace,[data-view-mode="audit"] #audit-workspace,[data-view-mode="verify"] #verify-workspace,[data-view-mode="governance"] #governance-workspace{width:min(960px,100%);max-width:960px;margin-left:auto;margin-right:auto;padding:10px 24px 24px;box-sizing:border-box}
+
+/* Mobile breadcrumb gap: empty study wrapper took space above route content */
+@media(max-width:700px){
+  [data-view-mode="checklist"] #sidebar-wrapper,[data-view-mode="evidence"] #sidebar-wrapper,[data-view-mode="verify"] #sidebar-wrapper,[data-view-mode="governance"] #sidebar-wrapper,[data-view-mode="audit"] #sidebar-wrapper{display:none!important}
+  [data-view-mode="privacy"] #library-sidebar,[data-view-mode="privacy"] .view-row{display:none!important}
+}
+
+/* Brand always visible next to icon */
+.top-sticky-bar .brand-name{display:inline!important}
+/* Mobile row left-aligned; Privacy gap removed */
+.mobile-nav-row{justify-content:flex-start;gap:28px}
+#mobile-nav-shield{margin-left:auto}
+[data-view-mode="privacy"] .input-workspace{padding-top:0!important;margin-top:0!important}
+[data-view-mode="privacy"] #privacy-workspace{padding-top:6px!important;margin-top:0!important}
+#privacy-back-btn{margin-bottom:12px!important}
+[data-view-mode="privacy"] .input-workspace>*:not(#privacy-workspace){display:none!important}
+[data-view-mode="privacy"] .input-workspace{gap:0!important}
+
+.route-main{display:contents}

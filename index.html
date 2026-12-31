@@ -79,6 +79,8 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="Sections">
       <div class="mobile-nav-row">
         <a class="mobile-nav-item mobile-nav-link" data-mode="home" href="#/home" data-i18n="homeNav">Home</a>
+        <a class="mobile-nav-item mobile-nav-link" data-mode="verify" href="#/verify">Verify</a>
+        <a class="mobile-nav-item mobile-nav-link" data-mode="governance" href="#/ai-governance">Governance</a>
         <button id="mobile-nav-shield" class="mobile-nav-shield" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mobile-nav-menu" aria-label="Governance menu">
           <svg viewBox="0 0 24 24" width="18" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
           <span id="mobile-nav-review-badge" class="mobile-nav-review-badge" hidden>0</span>
@@ -89,8 +91,6 @@
         <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-evidence" href="#/evidence" data-mode="evidence" hidden><span>Evidence</span></a>
         <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-audit" data-mode="audit" href="#/audit" hidden><span data-i18n="auditNav">Audit</span><span class="mobile-nav-check" aria-hidden="true">✓</span></a>
         <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-review" data-mode="review" href="#/review" hidden><span data-i18n="drReviewBtn">Review</span><span id="mobile-nav-review-count" class="mobile-nav-review-count" hidden>0</span><span class="mobile-nav-check" aria-hidden="true">✓</span></a>
-        <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-verify-integrity" href="#/verify" data-mode="verify"><span data-i18n="verifyIntegrityNav">Verify</span></a>
-        <a class="mobile-nav-item mobile-nav-menu-item" data-mode="governance" href="#/ai-governance"><span data-i18n="homeAiGov">Governance</span><span class="mobile-nav-check" aria-hidden="true">✓</span></a>
       </div>
     </nav>
     <nav id="app-breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
@@ -122,7 +122,7 @@
         </aside>
 
         <!-- ══════════════════ MAIN WORKSPACE ══════════════════ -->
-        <main class="input-workspace">
+        <main class="route-main">
 
           <!-- Onboarding hint -->
           <div class="onboarding-backdrop" id="onboarding-backdrop" aria-hidden="true" hidden></div>
@@ -385,34 +385,6 @@ public commit history shows when each hash was committed.</p>
   day's publication; a mismatch means something changed and should be
   investigated.</p>
 </section></section>
-          <!-- ═══════════════ LIST WORKSPACE ═══════════════ -->
-          <div id="grid-workspace">
-            <div id="spreadsheet-container" class="spreadsheet-grid">
-              <div class="cell header-cell" data-col="A">
-                <div class="header-split-wrapper">
-                  <span class="header-label" data-col="A" data-i18n="hideColA">👁 Term</span>
-                  <button class="header-sort-btn" data-i18n-title="sort" aria-label="Sort column A">⇅</button>
-                </div>
-                <div class="resizer"></div>
-              </div>
-              <div class="cell header-cell" data-col="B">
-                <div class="header-split-wrapper">
-                  <span class="header-label" data-col="B" data-i18n="hideColB">👁 Definition</span>
-                  <button class="header-sort-btn" data-i18n-title="sort" aria-label="Sort column B">⇅</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid-footer">
-            </div>
-          </div>
-
-          <!-- ═══════════════ NOTES WORKSPACE ═══════════════ -->
-          <div id="notes-workspace">
-            <textarea id="note-area" placeholder="Type or paste your note..." spellcheck="false"></textarea>
-            <div id="note-resizer"></div>
-          </div>
-
           <!-- ═══════════════ PRIVACY WORKSPACE ═══════════════ -->
 <div id="privacy-workspace">
   <!-- Reused existing key: examBackBtn ("← Back" / "← Quay lại") -->
@@ -425,13 +397,14 @@ public commit history shows when each hash was committed.</p>
   <!-- Reused existing key: privacyPolicy ("Privacy Policy" / "Chính sách bảo mật") -->
   <h1 data-i18n="privacyPolicy">Privacy Policy</h1>
   
-  <p>Last updated: December 31, 2026</p>
+  <p>Last updated: December 31, 2026 · Version 2026-12.5</p>
 <ul>
   <li>Guests see public pages only. No account is created and no evidence is collected.</li>
   <li>Signed-in users see only records their role allows: submitters their own, assigned reviewers what awaits them, admins all records, and auditors read-only.</li>
   <li>Submissions and decisions are stored in Supabase with row-level security. The decision log is append-only; records are not edited or deleted in normal use.</li>
   <li>A hash of the decision log is published outside the app for tamper evidence. It contains no evidence content or personal data.</li>
   <li>Evidence is never sent to an AI service.</li>
+  <li>Authorized auditors may view decision records. Auditor record views are logged.</li>
   <li>Names and roles are shown to other signed-in users on records they can access, because audit proof needs who did what.</li>
   <li>We do not sell, rent, or trade personal information. We may disclose information if required by law.</li>
   <li>CEAREV is not directed at children under 13, and we do not knowingly collect their information.</li>

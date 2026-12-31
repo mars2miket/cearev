@@ -7,8 +7,8 @@
 // desktop nav is visible in every project.
 import { test, expect } from '@playwright/test';
 
-const GUEST_NAV = ['Home', 'Checklist', 'Verify', 'Governance'];
-const MOBILE_ROW = ['Home'];
+const GUEST_NAV = ['Home', 'Verify', 'Governance'];
+const MOBILE_ROW = ['Home', 'Verify', 'Governance'];
 
 function isMobile(page) {
   const size = page.viewportSize();
@@ -23,17 +23,7 @@ async function expectMobileGuestNav(page) {
   const labels = (await row.allTextContents()).map((t) => t.trim());
   expect(labels).toEqual(MOBILE_ROW);
   await expect(page.locator('#mobile-nav-menu')).toBeHidden();
-  await page.locator('#mobile-nav-shield').click();
-  await expect(page.locator('#mobile-nav-shield'))
-    .toHaveAttribute('aria-expanded', 'true');
-  const menuItems = page.locator('#mobile-nav-menu .mobile-nav-item:visible');
-  const menuLabels = (await menuItems.allTextContents())
-    .map((t) => t.replace('✓', '').trim());
-  expect(menuLabels).toEqual(['Checklist', 'Verify', 'Governance']);
-  await expect(page.locator('#mobile-nav-audit')).toBeHidden();
-  await expect(page.locator('#mobile-nav-review')).toBeHidden();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#mobile-nav-menu')).toBeHidden();
+  await expect(page.locator('#mobile-nav-shield')).toBeHidden();
 }
 
 test.describe('homepage', () => {
@@ -86,7 +76,7 @@ test.describe('homepage', () => {
 
 
 
-  test('mobile nav row lists Home, shield holds Checklist, Governance, Verify only for guests', async ({ page }) => {
+  test('mobile nav row lists Home, Verify, Governance, no shield for guests', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/#/home');
     await expectMobileGuestNav(page);

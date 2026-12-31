@@ -30,7 +30,7 @@ async function openSection(page, mode) {
   // shield. Desktop tabs are hidden on mobile, so never fall
   // through to a .seg-btn click there.
   if (await page.locator('#mobile-nav').isVisible().catch(() => false)) {
-    if (mode === 'governance' || mode === 'audit' || mode === 'review') {
+    if (mode === 'audit' || mode === 'review') {
       await page.locator('#mobile-nav-shield').click();
       await expect(page.locator('#mobile-nav-menu')).toBeVisible();
     }
@@ -44,7 +44,7 @@ async function expectActiveSection(page, mode) {
   if (await page.locator('#mobile-nav').isVisible().catch(() => false)) {
     await expect(page.locator(`#mobile-nav .mobile-nav-item[data-mode="${mode}"]`))
       .toHaveClass(/active/);
-    if (mode === 'governance' || mode === 'audit' || mode === 'review') {
+    if (mode === 'audit' || mode === 'review') {
       await expect(page.locator('#mobile-nav-shield')).toHaveClass(/active/);
     }
   } else {
@@ -184,30 +184,17 @@ test('AI Token Usage provider names show and expanded dropdown opens', async ({ 
 test.describe('Mobile link row and shield', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('tabs hide, row shows Home, shield holds Checklist, Governance, Verify for guests, governance opens', async ({ page }) => {
+  test('tabs hide, row shows Home, Verify, Governance, no shield for guests, governance opens from row', async ({ page }) => {
     await boot(page);
     await expect(page.locator('#seg-toggle')).toBeHidden();
     const row = page.locator('.mobile-nav-row .mobile-nav-item:visible');
-    await expect(row).toHaveText(['Home']);
+    await expect(row).toHaveText(['Home', 'Verify', 'Governance']);
     await expect(page.locator('.mobile-nav-row .mobile-nav-item[data-mode="home"]'))
       .toHaveClass(/active/);
-    const menu = page.locator('#mobile-nav-menu');
-    await expect(menu).toBeHidden();
-    await page.locator('#mobile-nav-shield').click();
-    await expect(page.locator('#mobile-nav-shield'))
-      .toHaveAttribute('aria-expanded', 'true');
-    await expect(menu).toBeVisible();
-    const menuLabels = (await menu.locator('.mobile-nav-item:visible').allTextContents())
-      .map((t) => t.replace('✓', '').trim());
-    expect(menuLabels).toEqual(['Checklist', 'Verify', 'Governance']);
-    await expect(page.locator('#mobile-nav-audit')).toBeHidden();
-    await expect(page.locator('#mobile-nav-review')).toBeHidden();
-    await menu.locator('.mobile-nav-item[data-mode="governance"]').click();
+    await expect(page.locator('#mobile-nav-menu')).toBeHidden();
+    await expect(page.locator('#mobile-nav-shield')).toBeHidden();
+    await row.filter({ hasText: 'Governance' }).click();
     await expect(page.locator('#governance-workspace')).toBeVisible();
-    await expect(menu).toBeHidden();
-    await expect(page.locator('#mobile-nav-shield')).toHaveClass(/active/);
-    await expect(page.locator('#mobile-nav-shield'))
-      .toHaveAttribute('aria-expanded', 'false');
   });
 });
 

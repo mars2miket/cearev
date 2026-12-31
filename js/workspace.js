@@ -179,6 +179,11 @@
     }
     var evidenceBtn = document.getElementById('evidence-nav-btn');
     if (evidenceBtn) evidenceBtn.hidden = !signedIn;
+    if (shield) shield.hidden = !(signedIn || (auditBtn && !auditBtn.hidden));
+    var checklistBtn = document.getElementById('checklist-nav-btn');
+    if (checklistBtn) checklistBtn.hidden = !signedIn;
+    var mobileChecklist = document.getElementById('mobile-nav-checklist');
+    if (mobileChecklist) mobileChecklist.hidden = !signedIn;
     var mobileEvidence = document.getElementById('mobile-nav-evidence');
     if (mobileEvidence) mobileEvidence.hidden = !signedIn;
     var mobileReview = document.getElementById('mobile-nav-review');
