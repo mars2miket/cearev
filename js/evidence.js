@@ -50,17 +50,26 @@
     return node;
   }
 
-  function decide(item, action, comment) {
-    if ((action === 'rejected' || action === 'changes_requested') && !comment.trim()) {
-      say('A reason is required to reject or send back for changes.');
-      return;
-    }
-    client().rpc('decide_evidence', {
-      p_evidence_id: item.id, p_action: action, p_comment: comment.trim() || null
+  // Rules live in Supabase: validate_evidence_action returns blockers.
+  function validate(action, title, comment) {
+    return client().rpc('validate_evidence_action', {
+      p_action: action, p_title: title || null, p_comment: comment || null
     }).then(function (res) {
-      if (res.error) { say('Decision failed: ' + res.error.message); return; }
-      say('Decision recorded: ' + statusLabel(action) + '.');
-      load();
+      if (res.error) return ['Evidence check failed. Sign in and try again.'];
+      return res.data || [];
+    });
+  }
+
+  function decide(item, action, comment) {
+    validate(action, null, comment.trim()).then(function (blockers) {
+      if (blockers.length) { say(blockers.join(' ')); return; }
+      client().rpc('decide_evidence', {
+      p_evidence_id: item.id, p_action: action, p_comment: comment.trim() || null
+      }).then(function (res) {
+        if (res.error) { say('Decision failed: ' + res.error.message); return; }
+        say('Decision recorded: ' + statusLabel(action) + '.');
+        load();
+      });
     });
   }
 
@@ -193,18 +202,20 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var title = document.getElementById('evidence-title').value.trim();
-      if (!title) { say('Title is required.'); return; }
       var expires = document.getElementById('evidence-expires').value;
-      client().rpc('submit_evidence', {
+      validate('submitted', title, null).then(function (blockers) {
+        if (blockers.length) { say(blockers.join(' ')); return; }
+        client().rpc('submit_evidence', {
         p_title: title,
         p_description: document.getElementById('evidence-description').value.trim() || null,
         p_requirement_ref: document.getElementById('evidence-requirement').value.trim() || null,
         p_expires_at: expires ? new Date(expires + 'T00:00:00Z').toISOString() : null
-      }).then(function (res) {
-        if (res.error) { say('Submit failed: ' + res.error.message); return; }
-        form.reset();
-        say('Evidence submitted.');
-        load();
+        }).then(function (res) {
+          if (res.error) { say('Submit failed: ' + res.error.message); return; }
+          form.reset();
+          say('Evidence submitted.');
+          load();
+        });
       });
     });
   }
@@ -215,9 +226,10 @@
       event.preventDefault();
       if (!resubmitItem) return;
       var title = document.getElementById('evidence-resubmit-title').value.trim();
-      if (!title) { say('Title is required.'); return; }
       var expires = document.getElementById('evidence-resubmit-expires').value;
-      client().rpc('resubmit_evidence', {
+      validate('submitted', title, null).then(function (blockers) {
+        if (blockers.length) { say(blockers.join(' ')); return; }
+        client().rpc('resubmit_evidence', {
         p_evidence_id: resubmitItem.id,
         p_title: title,
         p_description:
@@ -225,13 +237,14 @@
         p_requirement_ref:
           document.getElementById('evidence-resubmit-requirement').value.trim() || null,
         p_expires_at: expires ? new Date(expires + 'T00:00:00Z').toISOString() : null
-      }).then(function (res) {
-        if (res.error) { say('Resubmit failed: ' + res.error.message); return; }
-        var dialog = document.getElementById('evidence-resubmit-dialog');
-        if (dialog && typeof dialog.close === 'function') dialog.close();
-        resubmitItem = null;
-        say('Evidence resubmitted.');
-        load();
+        }).then(function (res) {
+          if (res.error) { say('Resubmit failed: ' + res.error.message); return; }
+          var dialog = document.getElementById('evidence-resubmit-dialog');
+          if (dialog && typeof dialog.close === 'function') dialog.close();
+          resubmitItem = null;
+          say('Evidence resubmitted.');
+          load();
+        });
       });
     });
   }

@@ -71,6 +71,12 @@ async function mockEvidence(page, calls, isAuditor, isReviewer, isAdmin) {
         },
       ];
     }
+    if (name === 'validate_evidence_action') {
+      result = [];
+      if (body.p_action === 'submitted' && !(body.p_title || '').trim()) result.push('Title is required.');
+      if ((body.p_action === 'rejected' || body.p_action === 'changes_requested') &&
+          !(body.p_comment || '').trim()) result.push('A reason is required to reject or send back for changes.');
+    }
     if (name === 'submit_evidence' || name === 'decide_evidence' ||
         name === 'resubmit_evidence') {
       result = { id: 'ev-3', status: 'submitted' };
