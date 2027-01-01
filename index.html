@@ -17,7 +17,6 @@
   <link rel="stylesheet" href="styles/layout.css">
   <link rel="stylesheet" href="styles/components.css">
   <link rel="stylesheet" href="styles/responsive.css">
-  <link rel="stylesheet" href="styles/qbank.css">
   <style>
   </style>
 
@@ -91,32 +90,6 @@
     <!-- ══════════════════ LAYOUT ══════════════════ -->
     <div class="app-layout-container">
       <div class="sidebar-wrapper open" id="sidebar-wrapper">
-        <aside class="library-sidebar" id="library-sidebar" aria-label="Library" hidden>
-          <div class="library-head">
-            <select id="library-sort" hidden class="library-sort" aria-label="Sort">
-              <option value="recent" data-i18n="sortRecent">Recently opened</option>
-              <option value="name" data-i18n="sortName">Name A–Z</option>
-              <option value="count" data-i18n="sortCount">Card count</option>
-            </select>
-            <button id="library-sort-dir" hidden class="library-sort-dir" type="button" aria-label="Reverse sort">↓</button>
-          </div>
-          <div class="library-folder-tools">
-            <input id="library-search" class="library-search" type="search" data-i18n-placeholder="librarySearch" placeholder="Search titles and content…">
-            <div class="library-select-row"><button id="library-select-mode" type="button" data-i18n="libOrganize">Organize</button><div class="library-new-action-wrap"><button id="library-new-action" class="library-new-action" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="library-new-menu">+ New &#9662;</button><div id="library-new-menu" class="library-new-menu" role="menu" hidden><button type="button" role="menuitem" data-library-new-action="item">New deck</button><button type="button" role="menuitem" data-library-new-action="folder">New folder</button><button type="button" role="menuitem" data-library-new-action="import">Import file</button></div></div></div>
-            <button id="library-new-folder" class="library-sort-dir" type="button" data-i18n="libNewFolderBtn">+ Folder</button>
-          </div>
-          <div id="library-bulk-tools" class="library-bulk-tools" hidden>
-            <div id="library-move-choices" class="library-move-choices" hidden></div>
-            <button id="library-bulk-move" type="button" data-i18n="libMoveSelected">Move selected</button>
-            <button id="library-bulk-delete" type="button" data-i18n="libDeleteSelected">Delete selected</button>
-          </div>
-          
-          <div id="library-list" class="library-list"></div>
-        </aside>
-
-        <!-- ══════════════════ MAIN WORKSPACE ══════════════════ -->
-        <main class="route-main">
-
           <!-- Onboarding hint -->
           <div class="onboarding-backdrop" id="onboarding-backdrop" aria-hidden="true" hidden></div>
           <div class="hint-card" id="onboarding-hint" hidden>
@@ -134,29 +107,6 @@
             </div>
           </div>
 
-          <!-- View toggle + dynamic dropdown + management -->
-          <div class="view-switch">
-            <div class="view-switch-top">
-            </div>
-
-            <div class="view-row">
-              <select id="view-select" class="ctrl-select"></select>
-              <div class="vs-dd">
-                <button type="button" id="vs-btn" class="ctrl-select vs-btn"></button>
-                <div id="vs-list" class="vs-list"></div>
-              </div>
-              <button id="mgmt-menu-btn" class="mgmt-btn" type="button" aria-label="List actions" aria-haspopup="true" aria-expanded="false" data-i18n-title="moreOptions">⋯</button>
-
-              <div class="mgmt-group" id="mgmt-group">
-                <button id="mgmt-new-btn" class="mgmt-btn" type="button" data-i18n-title="addList" data-i18n="addList">New</button>
-                <button id="list-export-btn" class="mgmt-btn" type="button" data-i18n-title="expList" data-i18n="expList">Exp</button>
-                <button id="list-import-btn" class="mgmt-btn" type="button" data-i18n-title="impList" data-i18n="impList">Imp</button>
-                <button id="mgmt-delete-btn" class="mgmt-btn" type="button" data-i18n-title="deleteList" data-i18n="delete">Delete 🗑</button>
-              </div>
-            </div>
-          </div>
-
-          <h2 id="active-item-title" class="active-item-title"></h2>
           <!-- ═══════════════ HOME WORKSPACE ═══════════════ -->
           <section id="home-workspace" aria-labelledby="home-headline">
 <div class="cearev-home">
@@ -240,7 +190,6 @@
 </div>
 </section>
           <!-- ═══════════════ ANALYTICS WORKSPACE ═══════════════ -->
-          <div id="analytics-workspace"></div>
 
           <!-- ═══════════════ AI GOVERNANCE WORKSPACE ═══════════════ -->
           <div id="governance-workspace"></div>
@@ -426,22 +375,6 @@ public commit history shows when each hash was committed.</p>
 </div>
 
 
-          <!-- Exam counter strip -->
-          <div class="exam-counter-strip">
-            <span id="exam-counter" class="exam-counter"></span>
-            <button id="exam-back-btn" class="exam-back-btn" type="button" data-i18n="examBackBtn">← Back</button>
-          </div>
-
-          <!-- Exam viewer -->
-          <div id="recall-viewer">
-            <div class="exam-topbar">
-              <div class="exam-list-group">
-                <label class="exam-list-label" for="exam-list-picker" data-i18n="examListLabel">List</label>
-                <select id="exam-list-picker" class="exam-list-picker"></select>
-              </div>
-            </div>
-          </div>
-
           <!-- Bottom Privacy Policy link; not a sticky footer. -->
           <div class="workspace-footer-link">
             <a href="#/privacy-policy" id="privacy-link" class="privacy-link" data-i18n="privacyPolicy">Privacy Policy</a>
@@ -473,22 +406,6 @@ public commit history shows when each hash was committed.</p>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
             </button>
           </div>
-
-    <!-- ══════════════════ MOBILE POPUPS (children of body — no clipping) ══════════════════ -->
-    <div class="mobile-popup" id="m-menu-popup" hidden>
-      <button class="mobile-popup-item" id="m-voices-open-btn" data-i18n="voices">Voices</button>
-      <button class="mobile-popup-item" id="m-speed-open-btn" data-i18n="speed">Speed</button>
-    </div>
-
-    <div class="mobile-popup" id="m-speed-popup" hidden>
-      <button class="mobile-popup-item speed-opt" data-speed="2">2.0x</button>
-      <button class="mobile-popup-item speed-opt" data-speed="1.5">1.5x</button>
-      <button class="mobile-popup-item speed-opt" data-speed="1.25">1.25x</button>
-      <button class="mobile-popup-item speed-opt" data-speed="1">1.0x</button>
-      <button class="mobile-popup-item speed-opt" data-speed="0.75">0.75x</button>
-      <button class="mobile-popup-item speed-opt" data-speed="0.5">0.5x</button>
-      <button class="mobile-popup-item speed-opt" data-speed="0.25">0.25x</button>
-    </div>
 
     <!-- ══════════════════ LAUNCHER MODAL ══════════════════ -->
     <div class="modal-overlay" id="launcher-modal" role="dialog" aria-modal="true" aria-labelledby="launcher-modal-title" aria-hidden="true">
@@ -693,30 +610,6 @@ public commit history shows when each hash was committed.</p>
     </div>
 
     <!-- ══════════════════ VOICES MODAL (mobile) ══════════════════ -->
-    <div class="modal-overlay" id="voices-modal" role="dialog" aria-modal="true" aria-hidden="true">
-      <div class="modal-card">
-        <h3 class="modal-title" data-i18n="voices">Voices</h3>
-        <input type="text" id="vm-search" class="ctrl-input" placeholder="Search voices..." data-i18n-placeholder="searchVoices">
-        <select id="vm-select" class="ctrl-select"></select>
-        <div class="modal-actions">
-          <button class="modal-btn" id="vm-close" type="button">Close</button>
-        </div>
-      </div>
-    </div>
-
-    <input type="file" id="list-import-input" accept=".txt,.tsv,.csv,.md,text/plain" hidden>
-
-    <!-- Hidden controls: JS reads/writes these, popups mirror them -->
-    <div id="hidden-speech-controls" class="visually-hidden" aria-hidden="true">
-      <input type="text" id="voice-search">
-      <select id="voice-select"></select>
-      <input type="range" id="speed-slider" min="0.25" max="2" step="0.25" value="0.75">
-      <span id="speed-value">0.75x</span>
-    </div>
-
-  </div><!-- end app-shell -->
-
-  <!-- Privacy Consent Gate modal (Step 3) -->
   <div id="privacy-consent-modal" class="modal-overlay" style="z-index:10000" role="dialog" aria-hidden="true" aria-modal="true" aria-labelledby="privacy-consent-title">
     <div class="modal-card">
       <h2 id="privacy-consent-title" data-i18n="privacyConsentTitle">Privacy Policy</h2>
@@ -732,48 +625,6 @@ public commit history shows when each hash was committed.</p>
 
 
   <!-- Card study (flip cards from the current two-column deck) -->
-  <div class="modal-overlay" id="card-study-modal" role="dialog" aria-modal="true" aria-labelledby="card-study-title" aria-hidden="true">
-    <div class="modal-card card-study-card">
-      <div class="card-study-head">
-        <h3 class="modal-title" id="card-study-title" data-i18n="csTitle">Card study</h3>
-        <span id="card-study-remembered"></span>
-      </div>
-      <div class="card-study-meta">
-        <span id="card-study-progress"></span>
-        <label class="card-study-reverse"><span data-i18n="csReverse">Reverse</span><input id="card-study-reverse" type="checkbox" role="switch"></label>
-      </div>
-      <div class="card-study-bar" aria-hidden="true"><i id="card-study-bar-fill"></i></div>
-      <button id="card-study-flash" class="card-study-flash" type="button" aria-live="polite" aria-pressed="false">
-        <span class="card-study-flip-inner" id="card-study-flip-inner">
-          <span class="card-study-face card-study-face-front">
-            <span class="card-study-side" id="card-study-side-front"></span>
-            <span class="card-study-text" id="card-study-text-front"></span>
-          </span>
-          <span class="card-study-face card-study-face-back" aria-hidden="true">
-            <span class="card-study-side" id="card-study-side-back"></span>
-            <span class="card-study-text" id="card-study-text-back"></span>
-          </span>
-        </span>
-      </button>
-      <p class="card-study-hint" id="card-study-hint" data-i18n="csFlipHint">Tap the card or press Space to flip.</p>
-      <div class="card-study-actions">
-        <button id="card-study-skip" class="modal-btn card-study-skip" type="button" data-i18n="csSkip">Skip</button>
-        <button id="card-study-got" class="modal-btn confirm" type="button" data-i18n="csGotIt">Got it</button>
-      </div>
-      <div class="modal-actions">
-        <button id="card-study-review-skipped" class="modal-btn" type="button" data-i18n="csReviewSkipped" hidden>Review skipped</button>
-        <button id="card-study-restart" class="modal-btn" type="button" data-i18n="csRestart" hidden>Study again</button>
-        <button id="card-study-close" class="modal-btn" type="button" data-i18n="csClose">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Governed deck review: two screens. Review (submit, my requests,
-       decks to review) for signed-in users; Admin actions (assignment
-       queue, invite, invite tracking, unassign) visible to signed-in
-       users but read-only for non-admins: invite, assign, and unassign
-       controls stay disabled, admin data is only fetched for admins,
-       and every admin action is enforced again on the server. -->
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
   <script src="js/supabase-client.js"></script>
@@ -783,33 +634,18 @@ public commit history shows when each hash was committed.</p>
   <script src="js/i18n.js"></script>
   <script src="js/modal.js"></script>
   <script src="js/consent.js"></script>
-  <script src="js/library-org.js"></script>
   <script src="js/cloud-sync.js"></script>
   <script src="js/nav.js"></script>
   <script src="js/onboarding.js"></script>
   
   <!-- Grid & Sorting -->
-  <script src="js/grid.js"></script>
-  <script src="js/sorting.js"></script>
-  <script src="js/duplicates.js"></script>
 
   <!-- Features -->
-  <script src="js/lists.js"></script>
-  <script src="js/notes.js"></script>
-  <script src="js/qbank.js"></script>
-  <script src="js/speech-voices.js"></script>
-  <script src="js/speech-engine.js"></script>
-  <script src="js/speech-controls.js"></script>
-  <script src="js/speech-popups.js"></script>
-  <script src="js/speech-core.js"></script>
-  <script src="js/exam.js"></script>
-  <script src="js/insights.js"></script>
   <script src="js/workspace.js"></script>
   <script src="js/governance-stats.js"></script>
   <script src="js/ai-governance.js"></script>
   <script src="js/auditor.js"></script>
   <script src="js/auth-recovery.js"></script>
-  <script src="js/card-study.js"></script>
   
   <!-- Bootstrap -->
   <script src="js/homepage.js"></script>

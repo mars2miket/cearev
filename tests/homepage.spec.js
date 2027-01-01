@@ -50,12 +50,9 @@ test.describe('homepage', () => {
     await expect(page.locator('#home-signin-btn')).toBeVisible();
   });
 
-  test('Insights and Governance have no duplicate heading', async ({ page }) => {
+  test('Governance has no duplicate heading', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
 
-    await page.goto('/#/insights');
-    await expect(page.locator('#analytics-workspace')).toBeVisible();
-    await expect(page.locator('#analytics-workspace .analytics-title')).toBeHidden();
     await page.goto('/#/ai-governance');
     await expect(page.locator('#governance-workspace')).toBeVisible();
     await expect(page.locator('#governance-workspace .gov-title')).toBeHidden();

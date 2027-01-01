@@ -29,17 +29,8 @@
     var initOrder = [
       'initModal',
       'initNav',
-      'initLists',
-      'initNotes',
-      'initGrid',
-      'initSorting',
-      'initDuplicates',
-      'initQbank',
       'initWorkspaceToggle',
       'initCloudSync',
-      'initSpeech',
-      'initExam',
-      'initAnalytics',
       'initOnboarding'
     ];
 
@@ -68,7 +59,7 @@
         selectedVoiceName: window.storage.get('voiceName', null),
         examMode: window.storage.get('examMode', 'choice'),
         examReverse: window.storage.get('examReverse', false),
-        viewMode: (['home','checklist','evidence','verify','analytics','governance','audit','privacy'].indexOf(window.storage.get('viewMode', 'home')) !== -1 && window.location.hash !== '#/decks' && window.location.hash !== '#/notes') ? window.storage.get('viewMode', 'home') : 'home',
+        viewMode: (['home','checklist','evidence','verify','governance','audit','privacy'].indexOf(window.storage.get('viewMode', 'home')) !== -1 && window.location.hash !== '#/decks' && window.location.hash !== '#/notes') ? window.storage.get('viewMode', 'home') : 'home',
         sidebarOpen: window.storage.get('sidebarOpen', window.innerWidth > 700)
       };
       window.setState(saved);
@@ -223,14 +214,6 @@ if (helpBtn) {
     hint.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 }
-  document.querySelectorAll('.seg-btn[data-mode="analytics"]').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
-      document.querySelectorAll('.seg-btn').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      if (window.setState) window.setState({ viewMode: 'analytics' });
-    });
-  });
 })();
 
 // Branches 1–3 wiring: password eye toggle + settings modal.
@@ -331,68 +314,6 @@ document.addEventListener('click', function (e) {
 })();
 
 
-// Library/menu strings rendered by library-org.js and lists.js (files not
-// in this bundle) are set in English. Translate the known labels in place
-// whenever they render or the language changes, using the locale keys.
-(function () {
-  'use strict';
-  var KEYS = ['libOrganize', 'libOrganizeOff', 'libNewDeck', 'libNewNote',
-    'libMoveSelected', 'libRename', 'libNewFolder', 'libNewFolderBtn',
-    'libNewAction', 'libImportFile', 'libCreate', 'cancel'];
-  function locales() { return window.__LOCALES__ || {}; }
-  function current(key) {
-    var lang = (window.getState && window.getState().lang) || 'en';
-    var table = locales()[lang] || locales().en || {};
-    return table[key] || (locales().en || {})[key] || null;
-  }
-  function keyFor(textValue) {
-    var tables = locales();
-    for (var i = 0; i < KEYS.length; i++) {
-      for (var lang in tables) {
-        if (tables[lang] && tables[lang][KEYS[i]] === textValue) return KEYS[i];
-      }
-    }
-    return null;
-  }
-  var applying = false;
-  function translateEl(el) {
-    if (!el || el.children.length) return;
-    var value = (el.textContent || '').trim();
-    var key = keyFor(value);
-    if (!key) return;
-    var next = current(key);
-    if (next && next !== value) el.textContent = next;
-  }
-  function apply() {
-    if (applying) return;
-    applying = true;
-    try {
-      ['library-select-mode', 'library-bulk-move', 'library-new-folder']
-        .forEach(function (id) { translateEl(document.getElementById(id)); });
-      document.querySelectorAll('.library-new-menu button, .folder-modal h3, .folder-modal-actions button')
-        .forEach(translateEl);
-      // Deck management menu: only the exact Rename label.
-      document.querySelectorAll('.mgmt-group button, .mgmt-menu button, [role="menu"] button')
-        .forEach(function (btn) {
-          var value = (btn.textContent || '').trim();
-          if (keyFor(value) === 'libRename') translateEl(btn);
-        });
-    } finally { applying = false; }
-  }
-  var timer = null;
-  function schedule() {
-    if (timer) return;
-    timer = setTimeout(function () { timer = null; apply(); }, 30);
-  }
-  apply();
-  window.addEventListener('language-changed', schedule);
-  if (window.MutationObserver && document.body) {
-    new MutationObserver(schedule).observe(document.body, {
-      childList: true, subtree: true, characterData: true,
-    });
-  }
-})();
-
 // Breadcrumbs for main views and Settings: Home > current view.
 // Clicking Home goes to the homepage; clicking the current crumb
 // re-selects that view.
@@ -400,98 +321,44 @@ document.addEventListener('click', function (e) {
   'use strict';
   var MODES = {
     home: ['homeNav', 'Home'],
-    lists: ['decks', 'Decks'], notes: ['notes', 'Notes'],
-    analytics: ['dashboard', 'Insights'], governance: ['aiGovernance', 'Governance'],
+    governance: ['aiGovernance', 'Governance'],
     audit: ['auditNav', 'Audit'],
     checklist: ['checklistNav', 'Checklist'], evidence: [null, 'Evidence'], verify: ['verifyIntegrityNav', 'Verify'], privacy: ['privacyPolicy', 'Privacy Policy']
   };
   // Main views live in the hash too, same pattern as AI
-  // Governance: clicking Decks, Notes, or Insights appends #/decks,
-  // #/notes, or #/insights, and a refresh or deep link restores that
-  // view. AI Governance keeps #/ai-governance (ai-governance.js also
+  // Governance: a refresh or deep link restores that view.
+  // AI Governance keeps #/ai-governance (ai-governance.js also
   // syncs it; both write the same hash, so they never fight).
   var HASH_BY_MODE = {
     home: '#/home',
-    lists: '#/decks', notes: '#/notes',
-    checklist: '#/checklist', evidence: '#/evidence', verify: '#/verify', analytics: '#/insights', governance: '#/ai-governance', audit: '#/audit', privacy: '#/privacy-policy'
+    checklist: '#/checklist', evidence: '#/evidence', verify: '#/verify', governance: '#/ai-governance', audit: '#/audit', privacy: '#/privacy-policy'
   };
   var MODE_BY_HASH = {
     '#/home': 'home',
-    '#/decks': 'lists', '#/notes': 'notes',
-    '#/checklist': 'checklist', '#/evidence': 'evidence', '#/evidence/records': 'evidence', '#/verify': 'verify', '#/insights': 'analytics', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy'
+    '#/checklist': 'checklist', '#/evidence': 'evidence', '#/evidence/records': 'evidence', '#/verify': 'verify', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy'
   };
-  function itemRoute() {
-    var m = window.location.hash.match(/^#\/(decks|notes)\/(.+)$/);
-    if (!m) return null;
-    var name = m[2];
-    try { name = decodeURIComponent(name); } catch (e) { /* keep raw */ }
-    return { mode: m[1] === 'notes' ? 'notes' : 'lists', name: name };
-  }
   function syncMainHash(mode) {
     var hash = HASH_BY_MODE[mode];
-    // A deck/note tile route (#/decks/<name>) already names the
-    // view; do not flatten it to the plain mode hash.
-    var item = itemRoute();
-    if (item && item.mode === mode) return;
     if (!hash) return;
     if (window.location.hash !== hash) {
       try { window.history.replaceState(null, '', hash); } catch (e) { /* hash stays */ }
     }
   }
-  var pendingItem = null;
-  function applyPendingItem() {
-    if (!pendingItem || !window.getState || !window.setState) return;
-    var state = window.getState();
-    if (pendingItem.mode === 'lists') {
-      if (!state.lists || !(pendingItem.name in state.lists)) return;
-      if (state.activeList !== pendingItem.name) {
-        var lists = Object.assign({}, state.lists);
-        if (state.activeList && typeof window.serializeGrid === 'function' &&
-            state.viewMode === 'lists') {
-          // On a fresh-tab deep link the grid may not be ready yet;
-          // a serialize failure must not block selecting the deck.
-          try { lists[state.activeList] = window.serializeGrid(); } catch (e) { /* keep saved copy */ }
-        }
-        window.setState({
-          lists: lists, activeList: pendingItem.name,
-          rows: window.parseList ? window.parseList(lists[pendingItem.name]) : []
-        });
-        if (typeof window.__gridRerender__ === 'function') window.__gridRerender__();
-        if (typeof window.syncStartTestButton === 'function') window.syncStartTestButton();
-      }
-    } else {
-      if (!state.notes || !(pendingItem.name in state.notes)) return;
-      if (state.activeNote !== pendingItem.name || !state.noteActive) {
-        window.setState({ noteActive: true, activeNote: pendingItem.name });
-      }
-    }
-    pendingItem = null;
-  }
   function applyMainHash() {
-    var item = itemRoute();
-    var mode = item ? item.mode : MODE_BY_HASH[window.location.hash];
-    if (mode === 'lists' || mode === 'notes') { goHome(); return; }
+    var mode = MODE_BY_HASH[window.location.hash];
     if (!mode) return;
-    if (item) pendingItem = item;
     // Persist first: if boot hydration has not run yet it reads the
     // saved viewMode, so the deep link must win there too.
     if (window.storage) window.storage.set('viewMode', mode);
     var current = window.getState && window.getState().viewMode;
     if (current !== mode && window.setState) window.setState({ viewMode: mode });
-    // Tile route: select that deck/note. On a fresh tab the cloud
-    // data may not be loaded yet, so applyPendingItem no-ops and
-    // the cloud-hydrated listener below retries.
-    applyPendingItem();
   }
   function t(key, fb) {
     var v = (window.__i18n__ && window.__i18n__.t) ? window.__i18n__.t(key) : null;
     return (v && v !== key) ? v : fb;
   }
   function goHome() {
-    // Home is the governance-first homepage. Clear any deck/note
-    // tile route first so a same-mode switch cannot keep it open.
-    if (typeof cancelItemRetries === 'function') cancelItemRetries();
-    pendingItem = null;
+    // Home is the governance-first homepage.
     if (window.storage) window.storage.set('viewMode', 'home');
     try { window.history.replaceState(null, '', '#/home'); } catch (e) { /* hash stays */ }
     if (window.setState) window.setState({ viewMode: 'home', noteActive: false });
@@ -543,7 +410,7 @@ document.addEventListener('click', function (e) {
         onClick: function () { goMode(mode); } }
     ]);
     render(document.getElementById('settings-breadcrumbs'), [
-      { label: t('breadcrumbHome', 'Home'), mode: 'lists', onClick: function () {
+      { label: t('breadcrumbHome', 'Home'), mode: 'home', onClick: function () {
           var m = document.getElementById('settings-modal');
           if (m) { m.classList.remove('visible'); m.setAttribute('aria-hidden', 'true'); }
           goHome();
@@ -555,37 +422,7 @@ document.addEventListener('click', function (e) {
   renderApp();
   applyMainHash();
   window.addEventListener('hashchange', applyMainHash);
-  // Fresh-tab tile route (#/decks/<name>): boot hydration and cloud
-  // sync settle asynchronously and can restore the saved active
-  // deck/note over the deep link after it first applies (the
-  // links-shadow spec caught Beta Deck reverting to Alpha Deck).
-  // Re-apply from the hash a few times while boot settles; a manual
-  // tile pick or dropdown change cancels the retries so the user
-  // always wins.
-  var itemRetryTimers = [0, 300, 1000, 2500].map(function (ms) {
-    return setTimeout(function () {
-      var item = itemRoute();
-      if (!item) return;
-      pendingItem = item;
-      applyPendingItem();
-    }, ms);
-  });
-  function cancelItemRetries() {
-    itemRetryTimers.forEach(clearTimeout);
-    itemRetryTimers = [];
-    pendingItem = null;
-  }
-  document.addEventListener('click', function (e) {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
-    if (e.target && e.target.closest && e.target.closest('.library-item-main')) {
-      cancelItemRetries();
-    }
-  }, true);
-  var viewSelectEl = document.getElementById('view-select');
-  if (viewSelectEl) viewSelectEl.addEventListener('change', cancelItemRetries);
-  // Header/mobile nav clicks: sync after the click settles. This
-  // covers exiting Review to the mode already underneath it (no
-  // viewMode change fires) and the Review sheet clearing its hash.
+  // Header/mobile nav clicks: sync the hash after the click settles.
   document.querySelectorAll('.seg-btn[data-mode], .mobile-nav-item[data-mode]')
     .forEach(function (btn) {
       btn.addEventListener('click', function (e) {
@@ -597,7 +434,6 @@ document.addEventListener('click', function (e) {
   if (window.subscribe) window.subscribe(function (next, prev) {
     if (next.viewMode !== prev.viewMode) syncMainHash(next.viewMode);
     if (next.viewMode !== prev.viewMode || next.lang !== prev.lang) renderApp();
-    applyPendingItem();
   });
   window.addEventListener('language-changed', renderApp);
   window.addEventListener('audit-access-changed', renderApp);
@@ -605,14 +441,7 @@ document.addEventListener('click', function (e) {
     // Sign-out from anywhere lands on Home in guest mode.
     goHome();
   });
-  window.addEventListener('cloud-hydrated', function () {
-    renderApp();
-    // Hydration restores the saved active deck/note; if the hash
-    // still names a tile, that deep link wins over the restore.
-    var item = itemRoute();
-    if (item) pendingItem = item;
-    applyPendingItem();
-  });
+  window.addEventListener('cloud-hydrated', renderApp);
 })();
 
 // Export all data (item 50): Settings CSV (readable) and JSON (restore).
