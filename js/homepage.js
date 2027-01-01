@@ -85,15 +85,4 @@
       if (++tries > 20) clearInterval(timer);
     }, 500);
   }
-  var alterBtn = document.getElementById('home-try-alter');
-  var chainStatus = document.getElementById('home-chain-status');
-  if (alterBtn && chainStatus) {
-    alterBtn.addEventListener('click', function () {
-      var broken = chainStatus.classList.toggle('is-broken');
-      chainStatus.textContent = broken
-        ? 'Chain broken - record altered, hashes no longer match.'
-        : 'Chain verified - record intact.';
-      alterBtn.textContent = broken ? 'Restore the record' : 'Try altering a record';
-    });
-  }
 })();

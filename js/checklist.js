@@ -73,6 +73,17 @@
       }).join('') || '<p>No published controls yet.</p>';
     }).catch(function () {});
   }
+  var newBtn = document.getElementById('checklist-new');
+  if (newBtn) newBtn.addEventListener('click', function () {
+    ['checklist-title','checklist-requirement','checklist-policy'].forEach(function (id) {
+      var f = document.getElementById(id); if (f) f.value = '';
+    });
+    frequency.value = ''; owner.value = ''; reviewer.value = '';
+    due.value = ''; if (validThrough) validThrough.value = '';
+    refreshCountdown(); refreshValidCountdown();
+    blockers.textContent = ''; blockers.hidden = true; note.textContent = '';
+    var title = document.getElementById('checklist-title'); if (title) title.focus();
+  });
   document.getElementById('checklist-save-draft').addEventListener('click', function () {
     if (!window.supabaseClient) { note.textContent = 'Sign in to save.'; return; }
     window.supabaseClient.rpc('save_checklist_draft', formValues()).then(function (res) {

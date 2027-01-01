@@ -24,15 +24,17 @@ test('checklist template form: source and control sections, publish validation, 
     route.fulfill({ json: [{ id: 'c1', version: 0, status: 'draft' }] }));
   await page.route('**/rest/v1/rpc/list_checklist_items*', route =>
     route.fulfill({ json: [] }));
-  await page.goto('/#/checklist');
+  await page.goto('/#/control-register');
   const ws = page.locator('#checklist-workspace');
   await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true })).toContainText('Home');
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true })).toContainText('Checklist');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true })).toContainText('Control Register');
   await expect(page.getByRole('link', { name: 'Back' })).toHaveCount(0);
 
+  await ws.getByRole('button', { name: 'Imported Controls' }).click();
   await expect(ws.getByText('Version: assigned when published')).toBeVisible();
   await expect(ws.getByText('Rule type: Final · binding')).toBeVisible();
   await expect(ws.getByText('Link to official rules')).toBeVisible();
+  await ws.getByRole('button', { name: 'New Control' }).click();
   await expect(ws.getByLabel('Title')).toHaveValue('OCC cybersecurity notification');
   for (const label of ['Requirement', 'Policy reference', 'Frequency', 'Owner', 'Reviewer', 'Due date', 'Evidence valid through']) {
     await expect(ws.getByLabel(label, { exact: false })).toBeVisible();
@@ -42,7 +44,7 @@ test('checklist template form: source and control sections, publish validation, 
   await expect(ws.getByLabel('Expiry', { exact: true })).toHaveCount(0);
   await expect(ws.locator('input[type="file"]')).toHaveCount(0);
 
-  const publish = ws.getByRole('button', { name: 'Publish' });
+  const publish = ws.getByRole('button', { name: 'Publish', exact: true });
   await expect(publish).toBeEnabled();
   await publish.click();
   await expect(ws.locator('#checklist-blockers')).toContainText('To publish: select frequency, owner, reviewer, due date.');
@@ -68,9 +70,9 @@ test('checklist template form: source and control sections, publish validation, 
   await expect(ws.locator('#checklist-note')).toContainText('Draft saved.');
 });
 
-test('top nav Checklist link opens prototype page', async ({ page }) => {
+test('top nav Control Register link opens page', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#checklist-nav-btn')).toHaveText('Checklist');
-  await expect(page.locator('#checklist-nav-btn')).toHaveAttribute('href', '#/checklist');
-  await expect(page.locator('#mobile-nav-checklist')).toHaveAttribute('href', '#/checklist');
+  await expect(page.locator('#checklist-nav-btn')).toHaveText('Control Register');
+  await expect(page.locator('#checklist-nav-btn')).toHaveAttribute('href', '#/control-register');
+  await expect(page.locator('#mobile-nav-checklist')).toHaveAttribute('href', '#/control-register');
 });

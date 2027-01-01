@@ -12,10 +12,10 @@
   var PRIVACY_RETURN_MODES = ['home', 'checklist', 'evidence', 'verify', 'governance', 'audit'];
   var PRIVACY_RETURN_HASHES = {
     home: '#/home',
-    checklist: '#/checklist',
+    checklist: '#/control-register',
     evidence: '#/evidence',
     verify: '#/verify',
-    governance: '#/ai-governance',
+    governance: '#/governance',
     audit: '#/audit'
   };
   var privacyReturnModeValue = null;
@@ -67,7 +67,7 @@
   // AI Gov and Audit sit in the small shield popup, so the
   // row works on every screen, Audit included.
   function mobileNavMode() {
-    var hashModes = { '#/home': 'home', '#/checklist': 'checklist', '#/evidence': 'evidence', '#/evidence/records': 'evidence', '#/verify': 'verify', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy' };
+    var hashModes = { '#/home': 'home', '#/control-register': 'checklist', '#/checklist': 'checklist', '#/evidence': 'evidence', '#/evidence/records': 'evidence', '#/verify': 'verify', '#/governance': 'governance', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy' };
     return hashModes[window.location.hash] ||
       (window.getState ? (window.getState().viewMode || 'home') : 'home');
   }

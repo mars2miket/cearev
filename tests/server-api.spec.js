@@ -9,9 +9,9 @@
 // (audit_access, user_consents, evidence_items, decision_log,
 // exception_register, profiles):
 //  1. Anonymous blocked — no login, no table access at all.
-//  2. Own rows work — account A can create and read its own evidence,
+//  2. Own rows work — Jane can create and read its own evidence,
 //     exception, profile, and consent rows.
-//  3. Cross-user blocked — account B cannot read or change A's rows,
+//  3. Cross-user blocked — Mark cannot read or change A's rows,
 //     and cannot create rows in A's name, even asking the database
 //     directly and bypassing the app.
 //  4. Auditor read-only — the auditor can read A's evidence,
@@ -29,7 +29,7 @@
 // with record_type 'test'. That is the append-only design working,
 // not a cleanup failure.
 const { test, expect } = require('@playwright/test');
-const { enabled, signIn, rest } = require('./server-helpers');
+const { enabled, signIn, rest, ACCOUNTS } = require('./server-helpers');
 
 const TABLES = [
   'audit_access', 'user_consents', 'evidence_items',
@@ -38,7 +38,7 @@ const TABLES = [
 
 test.describe('CEAREV server-side API (real Supabase, opt-in)', () => {
   test.skip(!enabled(),
-    'set CR_RUN_SERVER_TESTS=1 and the CR_ test-account env vars');
+    'set CR_RUN_SERVER_TESTS=1 and the CR_ password env vars');
 
   test('anonymous caller gets no table access', async () => {
     for (const table of TABLES) {
@@ -53,10 +53,9 @@ test.describe('CEAREV server-side API (real Supabase, opt-in)', () => {
   });
 
   test('own rows work, cross-user and auditor rules hold', async () => {
-    const a = await signIn(process.env.CR_TEST_A_EMAIL, process.env.CR_TEST_A_PASSWORD);
-    const b = await signIn(process.env.CR_TEST_B_EMAIL, process.env.CR_TEST_B_PASSWORD);
-    const auditor = await signIn(
-      process.env.CR_AUDITOR_EMAIL, process.env.CR_AUDITOR_PASSWORD);
+    const a = await signIn(ACCOUNTS.jane);
+    const b = await signIn(ACCOUNTS.mark);
+const auditor = await signIn(ACCOUNTS.auditor);
     const stamp = `server-test-${Date.now()}`;
 
     // A creates its own evidence and exception rows.
@@ -186,9 +185,8 @@ test.describe('CEAREV server-side API (real Supabase, opt-in)', () => {
   });
 
   test('audit grants locked, is_auditor answers by account', async () => {
-    const b = await signIn(process.env.CR_TEST_B_EMAIL, process.env.CR_TEST_B_PASSWORD);
-    const auditor = await signIn(
-      process.env.CR_AUDITOR_EMAIL, process.env.CR_AUDITOR_PASSWORD);
+    const b = await signIn(ACCOUNTS.mark);
+const auditor = await signIn(ACCOUNTS.auditor);
 
     // audit_access itself is readable by nobody through the API.
     for (const token of [b.token, auditor.token]) {
@@ -212,5 +210,96 @@ test.describe('CEAREV server-side API (real Supabase, opt-in)', () => {
       method: 'POST', body: { p_user_id: auditor.userId },
     });
     expect([401, 403]).toContain(anon.status);
+  });
+
+  test('roles, self-approval, export, and demo locks hold', async () => {
+    const jane = await signIn(ACCOUNTS.jane);
+    const mark = await signIn(ACCOUNTS.mark);
+    const auditor = await signIn(ACCOUNTS.auditor);
+    const stamp = `server-test-${Date.now()}`;
+
+    // Role priority answers by account.
+    for (const [who, token, role] of [
+      ['jane', jane.token, 'user'],
+      ['mark', mark.token, 'user'],
+      ['auditor', auditor.token, 'auditor'],
+    ]) {
+      const res = await rest(token, 'rpc/get_my_role', { method: 'POST', body: {} });
+      expect(res.status, who).toBe(200);
+      expect(res.data, who).toBe(role);
+    }
+
+    // Jane submits evidence through the real RPC.
+    const submit = await rest(jane.token, 'rpc/submit_evidence', {
+      method: 'POST',
+      body: { p_title: stamp, p_description: 'server test',
+        p_requirement_ref: 'server-test', p_expires_at: null },
+    });
+    expect(submit.status).toBeLessThan(300);
+    const list = await rest(jane.token, 'rpc/list_evidence',
+      { method: 'POST', body: {} });
+    const mine = (list.data || []).find((x) => x.title === stamp);
+    expect(mine, 'submitted evidence listed for owner').toBeTruthy();
+
+    // Self-approval is refused by the database, screen bypassed.
+    const selfApprove = await rest(jane.token, 'rpc/decide_evidence', {
+      method: 'POST',
+      body: { p_evidence_id: mine.id, p_action: 'approved', p_comment: null },
+    });
+    expect(selfApprove.status).toBeGreaterThanOrEqual(400);
+
+    // Mark is not the assigned reviewer; his decision is refused.
+    const markDecide = await rest(mark.token, 'rpc/decide_evidence', {
+      method: 'POST',
+      body: { p_evidence_id: mine.id, p_action: 'approved', p_comment: null },
+    });
+    expect(markDecide.status).toBeGreaterThanOrEqual(400);
+
+    // Auditor is read-only; deciding is refused.
+    const auditorDecide = await rest(auditor.token, 'rpc/decide_evidence', {
+      method: 'POST',
+      body: { p_evidence_id: mine.id, p_action: 'approved', p_comment: null },
+    });
+    expect(auditorDecide.status).toBeGreaterThanOrEqual(400);
+
+    // Record unchanged after all three attempts.
+    const after = await rest(jane.token, 'rpc/list_evidence',
+      { method: 'POST', body: {} });
+    const still = (after.data || []).find((x) => x.id === mine.id);
+    expect(still.status).not.toBe('approved');
+
+    // Reject without a reason is blocked by server validation.
+    const validate = await rest(jane.token, 'rpc/validate_evidence_action', {
+      method: 'POST',
+      body: { p_action: 'rejected', p_title: null, p_comment: null },
+    });
+    expect(validate.status).toBe(200);
+    expect(Array.isArray(validate.data) && validate.data.length).toBeGreaterThan(0);
+
+    // Audit export: ordinary user refused, auditor allowed.
+    const janeExport = await rest(jane.token, 'rpc/export_audit_package',
+      { method: 'POST', body: {} });
+    expect(janeExport.status).toBeGreaterThanOrEqual(400);
+    const auditorExport = await rest(auditor.token, 'rpc/export_audit_package',
+      { method: 'POST', body: {} });
+    expect(auditorExport.status).toBe(200);
+    expect(auditorExport.data).toHaveProperty('evidence');
+
+    // Demo tables are locked to direct API reads and writes.
+    for (const table of ['demo_accounts', 'demo_requests', 'blocked_attempts']) {
+      const res = await rest(jane.token, `${table}?select=*&limit=1`);
+      expect([401, 403], table).toContain(res.status);
+    }
+    const flagSelf = await rest(jane.token, 'demo_accounts', {
+      method: 'POST', body: { user_id: jane.userId, email: ACCOUNTS.jane.email },
+    });
+    expect([401, 403]).toContain(flagSelf.status);
+
+    // Blocked-attempt logging is demo-only; Jane cannot forge a row.
+    const forge = await rest(jane.token, 'rpc/log_blocked_attempt', {
+      method: 'POST',
+      body: { p_kind: 'self_approval', p_evidence_id: mine.id },
+    });
+    expect(forge.status).toBeGreaterThanOrEqual(400);
   });
 });

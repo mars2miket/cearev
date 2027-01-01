@@ -1,15 +1,6 @@
-/* ==========================================================================
-   responsive.css — layout overrides for tablet and mobile
-   Breakpoint contract: 700px (mirrors the matchMedia call in JS)
-   ========================================================================== */
-
-/* ==========================================================================
-   WIDE SCREEN (≥701px)
-   ========================================================================== */
 @media (min-width: 701px) {
-  /* No sidebar on desktop — hide its toggle */
-  #sidebar-toggle { display: none; }
-  .mobile-playback-bar {
+#sidebar-toggle { display: none; }
+.mobile-playback-bar {
     align-self: center;
     width: fit-content;
     max-width: calc(100% - 4rem);
@@ -21,68 +12,38 @@
     border-bottom: 0;
     border-radius: 12px 12px 0 0;
   }
-
-  /* Exam choices: 2-column grid */
-  .exam-body.mode-choice,
-  .exam-body.mode-tf {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-
-  .exam-body.mode-tf > .tf-statement {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-
-  .exam-body.mode-choice .answer-btn,
-  .exam-body.mode-tf .answer-btn {
-    margin-bottom: 0;
-  }
 }
 
-/* ==========================================================================
-   MOBILE (≤700px)
-   ========================================================================== */
 @media (max-width: 700px) {
-
-  /* ─── Top Bar ─── */
-  .top-sticky-bar {
+.top-sticky-bar {
     height: 48px;
     padding: 0 14px;
   }
-  .top-sticky-bar { padding: 0 10px; gap: 6px; }
-  .top-sticky-bar .brand {
+.top-sticky-bar { padding: 0 10px; gap: 6px; }
+.top-sticky-bar .brand {
     display: flex;
     align-items: center;
     font-size: 15px;
     gap: 4px;
     white-space: nowrap;
   }
-  .top-sticky-bar .brand-icon { width: 24px; height: 24px; }
-  .topbar-actions { gap: 6px; }
-  .topbar-actions .seg-btn { padding: 6px 2px; font-size: 14px; }
-  #pending-review-badge .pending-review-count { margin-left: 3px; }
-  .account-indicator {
+.top-sticky-bar .brand-icon { width: 24px; height: 24px; }
+.topbar-actions { gap: 6px; }
+.topbar-actions .seg-btn { padding: 6px 2px; font-size: 14px; }
+.account-indicator {
     font-size: 12px;
     height: 32px;
     min-width: 32px;
     padding: 0 7px;
     border-radius: 9px;
   }
-
-  /* ─── Master Layout ─── */
-  .app-shell {
-    overflow: visible !important; /* Allow popups to escape */
+.app-shell {
+    overflow: visible !important; 
   }
-  .app-layout-container,
-  .sidebar-wrapper {
+.app-layout-container, .sidebar-wrapper {
     flex-direction: column;
   }
-
-  /* ─── Sidebar (Full-height overlay) ─── */
-  .controls-sidebar {
+.controls-sidebar {
     width: 100% !important;
     position: absolute;
     inset: 0 0 auto 0;
@@ -93,76 +54,18 @@
     overflow: hidden !important;
     transition: height var(--dur-slow) var(--ease), border-bottom-width var(--dur-slow) var(--ease);
   }
-  .sidebar-scrollable-content {
-    width: 100%;
-    min-width: 0;
+.input-workspace {
     padding: 12px;
-  }
-
-  /* ─── Workspace ─── */
-  .input-workspace {
-    padding: 12px;
-    padding-bottom: 60px; /* Clear fixed playback bar */
+    padding-bottom: 60px; 
     overflow: hidden;
     min-height: 0;
   }
-
-  /* ─── Onboarding Hint ─── */
-  .hint-card {
+.hint-card {
     overflow-y: auto;
     flex-shrink: 0;
     margin-bottom: 12px;
   }
-
-  /* ─── Grid ─── */
-  .spreadsheet-grid,
-  #spreadsheet-container.spreadsheet-grid {
-    flex: 1 1 0 !important;
-    min-height: 0 !important;
-    max-height: none;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-  }
-  .header-cell {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-  }
-  .grid-footer {
-    padding: 6px 0 4px;
-    flex-shrink: 0;
-    position: sticky;
-    bottom: 0;
-    background: var(--bg-app);
-    z-index: var(--z-sticky);
-  }
-
-  /* ─── Notes ─── */
-  #note-area {
-    width: 100%;
-    min-width: 0;
-    max-height: 46vh;
-  }
-
-  /* ─── Exam Viewer ─── */
-  #recall-viewer.exam-active {
-    flex: 1 1 0;
-    min-height: 0;
-    max-height: none;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-  }
-
-  /* ─── Analytics ─── */
-  #analytics-workspace {
-    overflow-x: hidden;
-    max-height: 60vh;
-  }
-
-  /* ─── Privacy ─── */
-  [data-view-mode="privacy"] #privacy-workspace {
+[data-view-mode="privacy"] #privacy-workspace {
     display: flex;
     flex: 1 1 0;
     min-height: 0;
@@ -170,21 +73,12 @@
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
-
-  /* ─── AI Governance ─── */
-  /* Desktop scrolls, mobile did not: the governance workspace had
-     flex:1 1 auto, so on mobile its basis was its full content
-     height and the column chain above it had no min-height:0 bound,
-     so it grew past the screen inside an overflow:hidden parent
-     instead of becoming the scroll container. Privacy and Analytics
-     already had mobile bounds here; Governance never did. Bound the
-     chain and make the workspace the touch scroll container. */
-  .sidebar-wrapper { min-height: 0; }
-  [data-view-mode="governance"] .input-workspace {
+.sidebar-wrapper { min-height: 0; }
+[data-view-mode="governance"] .input-workspace {
     flex: 1 1 0;
     min-height: 0;
   }
-  [data-view-mode="governance"] #governance-workspace {
+[data-view-mode="governance"] #governance-workspace {
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
@@ -193,14 +87,10 @@
     touch-action: pan-y;
     overscroll-behavior: contain;
   }
-
-  /* ─── Hide desktop-only elements ─── */
-  #launcher-sidebar {
+#launcher-sidebar {
     display: none;
   }
-
-  /* ─── Playback Bar (Mobile fixed to bottom) ─── */
-  .mobile-playback-bar {
+.mobile-playback-bar {
     position: fixed;
     bottom: 0;
     left: 0;
@@ -211,203 +101,95 @@
     border-top: 1px solid var(--border-color);
     z-index: var(--z-topbar);
   }
-
-  /* ─── Sync pill + grid polish ─── */
-  .sync-pill {
+.sync-pill {
     font-size: 11px;
     padding: 3px 9px;
     margin-right: 4px;
   }
-  .cell { font-size: 16px; padding: 10px; }
-  .header-cell .header-label { font-size: 14px; }
-  .start-test-btn { padding: 10px 20px; }
-
-  /* Hide the role text on mobile to save space */
-  #account-role-label {
+.cell { font-size: 16px; padding: 10px; }
+#account-role-label {
     display: none !important;
   }
-  
-  /* Keep the pill shape compact just for the icon */
-  .account-btn {
+.account-btn {
     padding: 4px 8px !important;
   }
 
 }
 
-/* ─── Mobile section dropdown (≤700px) ─── */
 @media (min-width: 701px) {
-  .mobile-nav { display: none; }
+.mobile-nav { display: none; }
 }
 @media (max-width: 700px) {
-  .seg-toggle { display: none; }
-  .mobile-nav { display: block; flex: 1; }
-}
-
-
-/* AI Governance: six cards stack on mobile instead of crowding two per row. */
-@media (max-width: 700px) {
-  .gov-grid { grid-template-columns: 1fr; }
-  .gov-trend-label { flex-basis: 128px; }
-  .gov-audit-item { flex-direction: column; gap: 2px; }
-  .gov-audit-date { flex-basis: auto; }
+.seg-toggle { display: none; }
+.mobile-nav { display: block; flex: 1; }
 }
 
 @media (max-width: 700px) {
-  .app-layout-container { display:flex; flex-direction:column; }
-  .library-sidebar { display:block !important; width:100%; max-height:55vh; overflow:auto; }
-  .library-sidebar.library-collapsed .library-folder-tools,
-  .library-sidebar.library-collapsed #library-bulk-tools,
-  .library-sidebar.library-collapsed #library-list { display:none !important; }
-  #library-title { cursor:pointer; }
-  .vs-dd { display:none !important; }
+.app-layout-container { display:flex; flex-direction:column; }
 }
 
-@media (max-width:700px){#library-title{display:none}.library-head #mobile-nav{width:100%}.library-head .mobile-nav-btn{width:100%;padding:13px;border-radius:12px;text-align:left}.view-row #view-select,.view-row .vs-dd{display:none!important}.view-row{display:flex!important;justify-content:flex-end}}
-
-@media(max-width:700px){.library-head{position:relative;z-index:100}.library-head #mobile-nav{position:relative;z-index:101}.library-head .mobile-nav-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:102;background:var(--bg-surface-2);color:var(--text-primary)}}
-
-@media(max-width:700px){.view-row{align-items:center;gap:12px}.view-row #active-item-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}.view-row #mgmt-menu-btn{flex:0 0 auto}}
-
-
-
-.view-row{display:flex!important;align-items:center;gap:12px;position:relative}.view-row #active-item-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;text-align:left}.view-row #mgmt-menu-btn{flex:0 0 auto;margin-left:auto}.view-row #mgmt-group{position:absolute;right:0;top:calc(100% + 6px);z-index:120}
-@media(min-width:701px){.view-row #view-select,.view-row .vs-dd{display:none!important}}
-
-.library-sidebar.library-hidden-view .library-folder-tools,.library-sidebar.library-hidden-view #library-bulk-tools,.library-sidebar.library-hidden-view #library-list,.library-sidebar.library-hidden-view #library-title{display:none!important}
-@media(min-width:701px){.library-sidebar.library-hidden-view{display:none!important}}
-
-@media(max-width:700px){.library-sidebar{position:relative;z-index:20;overflow:auto}.library-head{overflow:visible}.library-head .mobile-nav-menu{z-index:30}}
-
-@media(max-width:700px){#library-select-mode{padding-left:12px}}
-
-@media(max-width:700px){.mobile-nav{position:relative}.mobile-nav-menu.open{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:150;background:var(--bg-surface-2);color:var(--text-primary)}}
-
-/* Mobile library false-affordance fix: library open = full screen, no deck peeking */
 @media(max-width:700px){
-  .app-layout-container:has(.library-sidebar:not(.library-collapsed):not(.library-hidden-view)) .input-workspace{display:none!important}
-  .library-sidebar:not(.library-collapsed):not(.library-hidden-view){max-height:calc(100dvh - 110px)}
-}
+.mobile-nav {position:relative}
+.mobile-nav-menu.open {position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:150;background:var(--bg-surface-2);color:var(--text-primary)}}
 
-/* Governance v3 mobile: Refresh right-aligned like desktop, stamp underneath */
-@media (max-width: 700px) {
-  .gov-top { display: flex; align-items: flex-start; gap: 10px; }
-  .gov-actions { margin-left: auto; }
-  .gov-refresh-wrap { align-items: flex-end; }
-  .gov-stamp { text-align: right; }
-  .gov-bg-controls .gov-card-head-text { max-width: 66%; }
-  .gov-bg-controls { background-position: right center; }
-}
-
-/* Public Control Map mobile: readable stacked rows, no sideways table. */
 @media (max-width:700px){
-  .gov-control-map{padding:1rem;background-image:linear-gradient(90deg,rgba(255,255,255,.98),rgba(255,255,255,.94) 62%,rgba(255,255,255,.72)),url('../assets/gov-control-map.webp');background-position:72% top;background-size:auto 100%}
-  .gov-control-map-intro-text{max-width:100%}
-  .gov-control-map-table-wrap{overflow-x:visible}
-  .gov-control-map-table,.gov-control-map-table tbody,.gov-control-map-table tr,.gov-control-map-table th,.gov-control-map-table td{display:block;width:100%;box-sizing:border-box}
-  .gov-control-map-table thead{display:none}
-  .gov-control-map-table tbody tr{padding:.55rem 0;border-top:1px solid rgba(15,118,110,.22)}
-  .gov-control-map-table tbody th,.gov-control-map-table td{padding:.28rem 0;border-top:0}
-  .gov-control-map-table td::before{content:attr(data-label);display:block;margin-bottom:.12rem;color:#5b6b7d;font-size:.8rem;font-weight:750;text-transform:uppercase;letter-spacing:.05em}
-  .gov-control-map-table tbody th{font-size:.95rem}
-}
-@media(max-width:700px){[data-theme="dark"] .library-head .mobile-nav-menu.open{background:#1b2839;border-color:#3d5878;color:#e8eef5}}
-
-@media(max-width:700px){.ctrl-input,.ctrl-select{font-size:16px}}
-
-/* Homepage mobile (2026-12-25): stacked hero, mobile nav stays
-   available on Home (view row hidden), steps single column. */
-@media (max-width:700px){
-  [data-view-mode="home"] .view-switch{display:flex!important}
-  [data-view-mode="home"] .view-row{display:none!important}
-  [data-view-mode="home"] .view-switch{padding-left:12px;padding-right:12px}
-  [data-view-mode="home"] #home-workspace{padding:4px 20px 28px}
-  .home-hero{grid-template-columns:1fr;gap:14px;padding:16px 2px 4px}
-  .home-headline{font-size:29px}
-  .home-sub{font-size:15px}
-  .home-review{margin:20px 2px 0;padding:18px 16px}
-  .home-steps{grid-template-columns:1fr;gap:14px}
-  .home-proof{margin:22px 2px 0}
-  .home-proof-grid{grid-template-columns:1fr;gap:16px}
-  .home-signin-btn{font-size:13px}
-  [data-view-mode="home"] .top-sticky-bar .sync-pill{display:none!important}
+.gov-control-map {padding:1rem;background-image:linear-gradient(90deg,rgba(255,255,255,.98),rgba(255,255,255,.94) 62%,rgba(255,255,255,.72)),url('../assets/gov-control-map.webp');background-position:72% top;background-size:auto 100%}
+.gov-control-map-intro-text {max-width:100%}
+.gov-control-map-table-wrap {overflow-x:visible}
+.gov-control-map-table, .gov-control-map-table tbody, .gov-control-map-table tr, .gov-control-map-table th, .gov-control-map-table td {display:block;width:100%;box-sizing:border-box}
+.gov-control-map-table thead {display:none}
+.gov-control-map-table tbody tr {padding:.55rem 0;border-top:1px solid rgba(15,118,110,.22)}
+.gov-control-map-table tbody th, .gov-control-map-table td {padding:.28rem 0;border-top:0}
+.gov-control-map-table td::before {content:attr(data-label);display:block;margin-bottom:.12rem;color:#5b6b7d;font-size:.8rem;font-weight:750;text-transform:uppercase;letter-spacing:.05em}
+.gov-control-map-table tbody th {font-size:.95rem}
 }
 
+@media(max-width:700px){
+.ctrl-input, .ctrl-select {font-size:16px}}
 
-/* Page padding and mobile Home nav (2026-12-25).
-   On mobile the section dropdown lives in the library head, and
-   Home hides the library, which hid the dropdown with it. Show
-   only the library head (the dropdown) on Home, keep the deck
-   tools and list hidden, and keep the homepage itself visible
-   under it. Insights, AI Gov, and Audit keep the shared padding
-   and far-right scrollbar on mobile too. */
 @media (max-width:700px){
-  [data-view-mode="home"] #library-sidebar{
-    display:block!important;flex:0 0 auto;width:100%;max-height:none;
-    overflow:visible;background:transparent;border:none;
-    padding:12px 12px 0;box-sizing:border-box}
-  [data-view-mode="home"] #library-sidebar .library-folder-tools,
-  [data-view-mode="home"] #library-sidebar #library-bulk-tools,
-  [data-view-mode="home"] #library-sidebar #library-list,
-  [data-view-mode="home"] #library-sidebar #library-title,
-  [data-view-mode="home"] #library-sidebar #library-sort,
-  [data-view-mode="home"] #library-sidebar #library-sort-dir{
-    display:none!important}
-  [data-view-mode="home"] .library-head{display:block;overflow:visible}
-  [data-view-mode="home"] .library-head #mobile-nav{display:block;width:100%}
-  [data-view-mode="home"] .app-layout-container:has(#library-sidebar) .input-workspace{
-    display:flex!important}
-  [data-view-mode="home"] .view-switch{display:none!important}
-  [data-view-mode="home"] #home-workspace{padding:0 20px 28px}
+[data-view-mode="home"] .view-switch {display:flex!important}
+[data-view-mode="home"] .view-switch {padding-left:12px;padding-right:12px}
+[data-view-mode="home"] #home-workspace {padding:4px 20px 28px}
+.home-headline {font-size:29px}
+.home-signin-btn {font-size:13px}
+[data-view-mode="home"] .top-sticky-bar .sync-pill {display:none!important}
+}
 
-  [data-view-mode="analytics"] .input-workspace,
-  [data-view-mode="governance"] .input-workspace,
-  [data-view-mode="audit"] .input-workspace{
+@media (max-width:700px){
+[data-view-mode="home"] .view-switch {display:none!important}
+[data-view-mode="home"] #home-workspace {padding:0 20px 28px}
+[data-view-mode="analytics"] .input-workspace, [data-view-mode="governance"] .input-workspace, [data-view-mode="audit"] .input-workspace {
     padding-left:0;padding-right:0}
-  [data-view-mode="analytics"] #analytics-workspace,
-  [data-view-mode="governance"] #governance-workspace,
-  [data-view-mode="audit"] #audit-workspace{
+[data-view-mode="governance"] #governance-workspace, [data-view-mode="audit"] #audit-workspace {
     flex:1 1 auto;min-height:0;max-height:none;width:100%;max-width:none;
     margin:0;padding:8px var(--page-pad-inline) 32px;
     overflow-y:auto;overflow-x:hidden;
     -webkit-overflow-scrolling:touch}
-  [data-view-mode="analytics"] #app-breadcrumbs,
-  [data-view-mode="governance"] #app-breadcrumbs,
-  [data-view-mode="audit"] #app-breadcrumbs{
+[data-view-mode="analytics"] #app-breadcrumbs, [data-view-mode="governance"] #app-breadcrumbs, [data-view-mode="audit"] #app-breadcrumbs {
     padding-left:var(--page-pad-inline);padding-right:var(--page-pad-inline)}
 }
 
-/* Mobile nav row + shield (2026-12-25): row below the sticky
-   header on every screen; desktop governance links leave the
-   mobile header so nothing appears twice. MT chip padding cut. */
 @media (max-width:700px){
-  .mobile-nav{
+.mobile-nav {
     display:block;position:relative;flex:0 0 auto;
     padding:2px 12px 0;background:var(--bg-app);
     border-bottom:1px solid var(--border-color)}
-  .topbar-actions .governance-nav-btn,
-  .topbar-actions .audit-nav-btn,
-  .topbar-actions #pending-review-badge{display:none!important}
-  .account-indicator.signed-in{
+.topbar-actions .governance-nav-btn, .topbar-actions .audit-nav-btn {display:none!important}
+.account-indicator.signed-in {
     width:30px;height:30px;min-width:30px;padding:0;border-radius:6px;font-size:12px}
-  /* Nav row lives outside the library now; Home no longer needs
-     the library head shown just to reach the old dropdown. */
-  [data-view-mode="home"] #library-sidebar{display:none!important}
-  [data-view-mode="home"] .view-switch{display:none!important}
-  /* Shield popup: anchored right under the shield, same raised
-     surface as playback and +New popups. Overrides the old
-     full-width dropdown rules above (left:0, surface-2, dark
-     #1b2839), which load after components.css and won. */
-  .mobile-nav-menu.open{
+[data-view-mode="home"] .view-switch {display:none!important}
+.mobile-nav-menu.open {
     left:auto;right:12px;top:calc(100% + 4px);
     background:var(--modal-raised-bg,var(--bg-surface));
     border-color:var(--modal-raised-border,var(--border-color));
     color:var(--text-primary)}
-  [data-theme="dark"] .mobile-nav-menu.open{
+[data-theme="dark"] .mobile-nav-menu.open {
     background:var(--modal-raised-bg,var(--bg-surface));
     border-color:var(--modal-raised-border,var(--border-color));
     color:var(--text-primary)}
 }
 @media (max-width:380px){
-  .mobile-nav-link{font-size:12.5px;padding:8px 1px}
-  .mobile-nav-shield{width:30px}
+.mobile-nav-link {font-size:12.5px;padding:8px 1px}
+.mobile-nav-shield {width:30px}
 }

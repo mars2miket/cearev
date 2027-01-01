@@ -53,13 +53,13 @@ test.describe('homepage', () => {
   test('Governance has no duplicate heading', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
 
-    await page.goto('/#/ai-governance');
+    await page.goto('/#/governance');
     await expect(page.locator('#governance-workspace')).toBeVisible();
     await expect(page.locator('#governance-workspace .gov-title')).toBeHidden();
     await expect(page.locator('#governance-workspace')).toContainText('Controls CEAREV enforces');
   });
 
-  test('cearev sections, accordions, and chain demo', async ({ page }) => {
+  test('cearev sections and accordions', async ({ page }) => {
     await page.goto('/#/home');
     await expect(page.getByRole('heading', { name: 'Start from requirements you already have' })).toBeVisible();
     await expect(page.getByText('New requirements never rewrite old evidence.')).toBeVisible();
@@ -67,8 +67,6 @@ test.describe('homepage', () => {
     await expect(acc).not.toHaveAttribute('open', '');
     await acc.locator('summary').click();
     await expect(acc).toHaveAttribute('open', '');
-    await page.locator('#home-try-alter').click();
-    await expect(page.locator('#home-chain-status')).toContainText('Chain broken');
   });
 
 

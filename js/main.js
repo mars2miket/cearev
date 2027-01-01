@@ -287,7 +287,7 @@ document.addEventListener('click', function (e) {
     home: ['homeNav', 'Home'],
     governance: ['aiGovernance', 'Governance'],
     audit: ['auditNav', 'Audit'],
-    checklist: ['checklistNav', 'Checklist'], evidence: [null, 'Evidence'], verify: ['verifyIntegrityNav', 'Verify'], privacy: ['privacyPolicy', 'Privacy Policy']
+    checklist: ['checklistNav', 'Control Register'], evidence: [null, 'Evidence'], verify: ['verifyIntegrityNav', 'Verify'], privacy: ['privacyPolicy', 'Privacy Policy']
   };
   // Main views live in the hash too, same pattern as AI
   // Governance: a refresh or deep link restores that view.
@@ -295,11 +295,11 @@ document.addEventListener('click', function (e) {
   // syncs it; both write the same hash, so they never fight).
   var HASH_BY_MODE = {
     home: '#/home',
-    checklist: '#/checklist', evidence: '#/evidence', verify: '#/verify', governance: '#/ai-governance', audit: '#/audit', privacy: '#/privacy-policy'
+    checklist: '#/control-register', evidence: '#/evidence', verify: '#/verify', governance: '#/governance', audit: '#/audit', privacy: '#/privacy-policy'
   };
   var MODE_BY_HASH = {
     '#/home': 'home',
-    '#/checklist': 'checklist', '#/evidence': 'evidence', '#/evidence/records': 'evidence', '#/verify': 'verify', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy'
+    '#/control-register': 'checklist', '#/checklist': 'checklist', '#/evidence': 'evidence', '#/evidence/records': 'evidence', '#/verify': 'verify', '#/governance': 'governance', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy'
   };
   function syncMainHash(mode) {
     var hash = HASH_BY_MODE[mode];

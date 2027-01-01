@@ -210,9 +210,10 @@
       return s;
     }
     controls.appendChild(field('auditRecordType', 'Record type', select('audit-record-type', [
-      ['', t('auditAllTypes', 'All record types')],
       ['production', t('drRecordProduction', 'Production')],
       ['test', t('drRecordTest', 'Test (UAT)')],
+      ['uat', 'UAT'],
+      ['', t('auditAllTypes', 'All record types')],
     ])));
     controls.appendChild(field('auditAction', 'Action', select('audit-action', [
       ['', t('auditAllActions', 'All actions')],
@@ -240,7 +241,7 @@
     ])));
     ws.appendChild(controls);
 
-    var status = el('p', 'deck-review-muted audit-status'); status.id = 'audit-status';
+    var status = el('p', 'audit-muted audit-status'); status.id = 'audit-status';
     status.setAttribute('role', 'status'); ws.appendChild(status);
 
     var layout = el('div', 'audit-layout');
@@ -292,7 +293,7 @@
       var rows = res.data;
       list.replaceChildren();
       if (!rows || !rows.length) {
-        list.appendChild(el('p', 'deck-review-muted',
+        list.appendChild(el('p', 'audit-muted',
           t('auditExceptionsEmpty', 'No exceptions recorded.')));
         return;
       }
@@ -301,7 +302,7 @@
         row.appendChild(el('strong', '',
           (x.title || x.risk_accepted || 'Exception') + ' — ' + x.status));
         row.appendChild(el('span', '', x.reason || ''));
-        row.appendChild(el('span', 'deck-review-muted',
+        row.appendChild(el('span', 'audit-muted',
           [x.evidence_title || x.deck_name, x.owner_name || x.owner,
            (x.expires_at || x.review_due)
              ? 'Expires ' + fmtDate(x.expires_at || x.review_due) : '']
@@ -347,7 +348,7 @@
     if (!list) return;
     list.replaceChildren();
     if (!records.length) {
-      list.appendChild(el('p', 'deck-review-muted',
+      list.appendChild(el('p', 'audit-muted',
         t('auditNoRecords', 'No decision records match.')));
       return;
     }
@@ -355,9 +356,12 @@
       var btn = el('button', 'audit-record' + (r.id === selectedId ? ' is-selected' : ''));
       btn.type = 'button'; btn.dataset.auditRecordId = r.id;
       btn.appendChild(el('strong', '', actionLabel(r.action)));
+      var isUat = r.record_type === 'test' || r.record_type === 'uat';
+      btn.appendChild(el('span', 'record-type-pill ' + (isUat ? 'is-uat' : 'is-production'),
+        isUat ? 'UAT' : 'Production'));
       btn.appendChild(el('span', '', r.evidence_title || t('auditNoEvidence', 'No evidence named')));
-      btn.appendChild(el('span', 'deck-review-muted',
-        [r.record_type, r.actor_name || r.actor_role, fmtDate(r.created_at)]
+      btn.appendChild(el('span', 'audit-muted',
+        [r.actor_name || r.actor_role, fmtDate(r.created_at)]
           .filter(Boolean).join(' · ')));
       btn.addEventListener('click', function () { openRecord(r.id); });
       list.appendChild(btn);
@@ -368,7 +372,7 @@
     var detail = document.getElementById('audit-detail');
     detail.hidden = false;
     detail.parentElement.classList.add('has-detail');
-    detail.replaceChildren(el('p', 'deck-review-muted',
+    detail.replaceChildren(el('p', 'audit-muted',
       t('auditLoadingDetail', 'Loading evidence…')));
     try {
       var res = await window.supabaseClient.rpc('get_audit_decision_record', { p_id: id });
@@ -376,7 +380,7 @@
       var data = res.data;
       renderDetail(data || {});
     } catch (e) {
-      detail.replaceChildren(el('p', 'deck-review-muted',
+      detail.replaceChildren(el('p', 'audit-muted',
         (e && e.message) || t('auditLoadFailed', 'Audit records could not be loaded.')));
     }
   }
@@ -416,7 +420,7 @@
 
     detail.appendChild(el('h4', '', t('auditRelated', 'Related decision history')));
     if (!related.length) {
-      detail.appendChild(el('p', 'deck-review-muted',
+      detail.appendChild(el('p', 'audit-muted',
         t('auditNoRelated', 'No related decision history.')));
     } else {
       related.forEach(function (x) {

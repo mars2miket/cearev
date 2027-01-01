@@ -49,11 +49,11 @@
       <nav class="desktop-study-nav" aria-label="Sections">
         <div class="seg-toggle" id="seg-toggle">
           <a class="seg-btn" data-mode="home" href="#/home" data-i18n="homeNav">Home</a>
-          <a id="checklist-nav-btn" class="seg-btn checklist-nav-btn" href="#/checklist" data-mode="checklist" data-i18n="checklistNav">Checklist</a>
+          <a id="checklist-nav-btn" class="seg-btn checklist-nav-btn" href="#/control-register" data-mode="checklist" data-i18n="checklistNav">Control Register</a>
           <a id="evidence-nav-btn" class="seg-btn evidence-nav-btn" href="#/evidence" data-mode="evidence" hidden>Evidence</a>
           <a id="audit-nav-btn" class="seg-btn audit-nav-btn" data-mode="audit" href="#/audit" data-i18n="auditNav" hidden>Audit</a>
           <a id="verify-integrity-nav-btn" class="seg-btn verify-integrity-nav-btn" href="#/verify" data-mode="verify" data-i18n="verifyIntegrityNav">Verify</a>
-          <a class="seg-btn governance-nav-btn" data-mode="governance" href="#/ai-governance" data-i18n="homeAiGov">Governance</a>
+          <a class="seg-btn governance-nav-btn" data-mode="governance" href="#/governance" data-i18n="homeAiGov">Governance</a>
           <span class="seg-underline" aria-hidden="true"></span>
         </div>
       </nav>
@@ -74,13 +74,13 @@
       <div class="mobile-nav-row">
         <a class="mobile-nav-item mobile-nav-link" data-mode="home" href="#/home" data-i18n="homeNav">Home</a>
         <a class="mobile-nav-item mobile-nav-link" data-mode="verify" href="#/verify">Verify</a>
-        <a class="mobile-nav-item mobile-nav-link" data-mode="governance" href="#/ai-governance">Governance</a>
+        <a class="mobile-nav-item mobile-nav-link" data-mode="governance" href="#/governance">Governance</a>
         <button id="mobile-nav-shield" class="mobile-nav-shield" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mobile-nav-menu" aria-label="Governance menu">
           <svg viewBox="0 0 24 24" width="18" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
         </button>
       </div>
       <div id="mobile-nav-menu" class="mobile-nav-menu" role="menu" hidden>
-        <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-checklist" href="#/checklist" data-mode="checklist"><span data-i18n="checklistNav">Checklist</span></a>
+        <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-checklist" href="#/control-register" data-mode="checklist"><span data-i18n="checklistNav">Control Register</span></a>
         <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-evidence" href="#/evidence" data-mode="evidence" hidden><span>Evidence</span></a>
         <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-audit" data-mode="audit" href="#/audit" hidden><span data-i18n="auditNav">Audit</span><span class="mobile-nav-check" aria-hidden="true">✓</span></a>
       </div>
@@ -168,20 +168,18 @@
 <li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span>Auditors get read-only access to the record.</span></li>
 <li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span>The signed package exports for the audit file.</span></li>
 </ul></div>
-<div class="cearev-card"><h3 class="cearev-card-title">Decision log</h3><p class="cearev-example">Example entries — alter one and watch the chain</p>
+<div class="cearev-card"><h3 class="cearev-card-title">Decision log</h3><p class="cearev-example">Example entries</p>
 <ul class="cearev-checks">
-<li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span><strong>Checklist submitted for review</strong></span><small class="cearev-hash">hash 9f2c…a41b · links to previous record</small></li>
-<li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span><strong>Exception recorded, expires Jan 31, 2027</strong></span><small class="cearev-hash">hash 77de…03c9 · links to 9f2c…a41b</small></li>
-<li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span><strong>Approved and signed by named reviewer</strong></span><small class="cearev-hash">hash c815…6f20 · links to 77de…03c9</small></li>
+<li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span><strong>Checklist submitted for review</strong></span></li>
+<li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span><strong>Exception recorded, expires Jan 31, 2027</strong></span></li>
+<li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span><strong>Approved and signed by named reviewer</strong></span></li>
 </ul>
-<button class="cearev-btn" id="home-try-alter" type="button">Try altering a record</button>
-<span class="cearev-chain" id="home-chain-status" role="status">Chain verified — record intact.</span>
 </div></section>
 <div class="cearev-two cearev-accordions">
 <details class="cearev-accordion"><summary>What the auditor receives</summary>
-<ul class="cearev-checks"><li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span>Evidence tied to the requirement it proves.</span></li><li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span>Decision history with named reviewers.</span></li><li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span>Cryptographic integrity verification.</span></li></ul></details>
+<ul class="cearev-checks"><li><span>Evidence tied to the requirement it proves.</span></li><li><span>Decision history with named reviewers.</span></li><li><span>Cryptographic integrity verification.</span></li></ul></details>
 <details class="cearev-accordion"><summary>What CEAREV doesn't do</summary>
-<ul class="cearev-checks"><li><span class="cearev-check" style="--d:0s" aria-hidden="true">✓</span><span>It doesn't rewrite evidence.</span></li><li><span class="cearev-check" style="--d:2s" aria-hidden="true">✓</span><span>It doesn't approve anything automatically.</span></li><li><span class="cearev-check" style="--d:4s" aria-hidden="true">✓</span><span>It doesn't replace your existing process.</span></li></ul></details>
+<ul class="cearev-checks"><li><span>It doesn't rewrite evidence.</span></li><li><span>It doesn't approve anything automatically.</span></li><li><span>It doesn't replace your existing process.</span></li></ul></details>
 </div>
 </div>
 </section>
@@ -199,15 +197,16 @@
 
 
           <section id="checklist-workspace" class="route-workspace">
-<p class="checklist-eyebrow">CEAREV · CHECKLIST TEMPLATE · ADMIN ONLY</p>
-<p class="prototype">Prototype only. This form shows how a checklist template will look. Nothing is saved, uploaded, or sent.</p>
+<h1>Control Register</h1>
+<nav class="cr-tabs" aria-label="Control Register sections"><button type="button" data-cr-tab="new" class="is-active">New Control</button><button type="button" data-cr-tab="imported">Imported Controls</button><button type="button" data-cr-tab="published">Published Controls</button></nav>
+<form id="checklist-form">
+<div data-cr-panel="imported" hidden>
 <div class="checklist-meta">
 <span class="checklist-chip is-gray">Status: Draft</span>
 <span class="checklist-chip is-gray">Version: assigned when published</span>
 <span class="checklist-chip is-amber">Rule type: Final · binding</span>
 <span class="checklist-chip">Imported by daily scan · Dec 30, 2026</span>
 </div>
-<form id="checklist-form">
 <section class="checklist-panel is-source" aria-label="Source">
 <h2 class="checklist-panel-title">Source <span>· Federal Register</span></h2>
 <div class="checklist-grid">
@@ -219,6 +218,8 @@
 <div><span class="checklist-label">Link to official rules</span><div class="checklist-readonly"><a href="https://www.federalregister.gov" target="_blank" rel="noopener noreferrer">federalregister.gov</a></div></div>
 </div>
 </section>
+</div>
+<div data-cr-panel="new">
 <section class="checklist-panel" aria-label="Control">
 <h2 class="checklist-panel-title">Control</h2>
 <div class="checklist-grid">
@@ -233,12 +234,16 @@
 </div>
 </section>
 <div class="checklist-actions">
+<button class="checklist-btn is-ghost" id="checklist-new" type="button">New</button>
 <button class="checklist-btn is-ghost" id="checklist-save-draft" type="button">Save draft</button>
 <button class="checklist-btn is-primary" id="checklist-publish" type="button" disabled>Publish</button>
 </div>
 <p class="checklist-blockers" id="checklist-blockers" role="status" aria-live="polite"></p>
 <p class="checklist-note" id="checklist-note" role="status" aria-live="polite"></p>
+</div>
+<div data-cr-panel="published" hidden>
 <section class="checklist-panel" aria-label="Published controls"><h2 class="checklist-panel-title">Published controls</h2><div id="checklist-list"></div></section>
+</div>
 </form>
 </section>
           <section id="evidence-workspace" class="route-workspace">
@@ -643,13 +648,13 @@ public commit history shows when each hash was committed.</p>
   <!-- Features -->
   <script src="js/workspace.js"></script>
   <script src="js/governance-stats.js"></script>
-  <script src="js/ai-governance.js"></script>
+  <script src="js/governance.js"></script>
   <script src="js/auditor.js"></script>
   <script src="js/auth-recovery.js"></script>
   
   <!-- Bootstrap -->
   <script src="js/homepage.js"></script>
-  <script src="js/checklist.js"></script>
+  <script src="js/control-register.js"></script>
   <script src="js/evidence.js"></script>
   <script src="js/demo-request.js"></script>
   <script src="js/demo-banner.js"></script>
