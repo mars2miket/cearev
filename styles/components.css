@@ -3588,3 +3588,32 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(45,212,191,.45);o
 
 .evidence-attachment{font-weight:600}
 #evidence-file,#evidence-resubmit-file{display:block;margin:6px 0 12px}
+
+/* UI bundle 2026-12-31: homepage-model buttons */
+.cearev-btn{display:inline-block;background:#1b2a42;color:#e6edf3;border:1px solid #2a3c58;border-radius:8px;padding:10px 16px;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.35);margin:4px 8px 4px 0;cursor:pointer;text-decoration:none}
+.cearev-btn:hover{background:#22354f}
+.cearev-btn-primary{background:#0f766e;border-color:#14b8a6;color:#fff}
+.cearev-btn-primary:hover{background:#115e59}
+.audit-intro-line{display:flex;align-items:center;gap:10px}
+.audit-export-row{display:flex;align-items:center;gap:14px;margin:14px 0 18px}
+.audit-export-msg{color:#2dd4bf;font-size:14px}
+.evidence-download-btn{margin-top:12px;border-radius:8px}
+.evidence-title{font-weight:400;font-size:1.05rem}
+html[data-theme="light"] .cearev-btn{background:#eef2f7;color:#0f172a;border-color:#cbd5e1;box-shadow:0 2px 6px rgba(15,23,42,.12)}
+html[data-theme="light"] .cearev-btn-primary{background:#0f766e;color:#fff}
+
+/* UI bundle 3 2026-12-31: one button style everywhere */
+.cearev-btn,.verify-day,.checklist-btn,.evidence-action-btn,#evidence-submit-btn,#audit-export-btn,#package-verify-btn{
+  display:inline-block;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;
+  box-shadow:0 2px 6px rgba(0,0,0,.35);margin:4px 8px 4px 0;cursor:pointer;
+  background:#1b2a42;color:#e6edf3;border:1px solid #2a3c58;text-decoration:none}
+.cearev-btn:hover,.verify-day:hover,.checklist-btn:hover,.evidence-action-btn:hover,#evidence-submit-btn:hover,#audit-export-btn:hover{background:#22354f}
+.checklist-btn.is-primary,#evidence-submit-btn,.cearev-btn-primary,#package-verify-btn{
+  background:#0f766e;border-color:#14b8a6;color:#fff}
+.checklist-btn.is-primary:hover,#evidence-submit-btn:hover,.cearev-btn-primary:hover,#package-verify-btn:hover{background:#115e59}
+.checklist-btn.is-ghost{background:#1b2a42;color:#5eead4;border:1px solid #2a3c58}
+html[data-theme="light"] .cearev-btn,html[data-theme="light"] .checklist-btn.is-ghost,
+html[data-theme="light"] .evidence-action-btn,html[data-theme="light"] #audit-export-btn{
+  background:#eef2f7;color:#0f172a;border-color:#cbd5e1;box-shadow:0 2px 6px rgba(15,23,42,.12)}
+html[data-theme="light"] .checklist-btn.is-primary,html[data-theme="light"] #evidence-submit-btn,
+html[data-theme="light"] .cearev-btn-primary,html[data-theme="light"] #package-verify-btn{background:#0f766e;color:#fff}

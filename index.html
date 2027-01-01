@@ -363,14 +363,24 @@ public commit history shows when each hash was committed.</p>
   <div class="label"><strong>Record hash</strong></div>
   <div class="hash-value" id="latest-hash"></div>
   <p>
-    <button class="action" id="verify-btn" type="button">Verify against GitHub</button>
-    <a class="action" id="hash-record-view"
+    <button class="action cearev-btn" id="verify-btn" type="button">Verify against GitHub</button>
+    <a class="action cearev-btn" id="hash-record-view"
        href="https://github.com/mars2miket/cearev/blob/main/hash-record.json" target="_blank" rel="noopener noreferrer">View hash record on GitHub &#8599;</a>
-    <a class="action" id="hash-record-download"
+    <a class="action cearev-btn" id="hash-record-download"
        href="https://raw.githubusercontent.com/mars2miket/cearev/main/hash-record.json"
        download="hash-record.json">Download hash record</a>
   </p>
   <div class="verify-result" id="verify-result" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-label="Verify audit package">
+  <h2>Verify audit package</h2>
+  <p class="evidence-purpose">Choose an exported audit package. Every record hash is checked in your browser in one pass.</p>
+  <p>
+    <input type="file" id="package-file" accept=".json,application/json">
+    <button class="action cearev-btn cearev-btn-primary" id="package-verify-btn" type="button">Verify package</button>
+  </p>
+  <div class="verify-result" id="package-result" aria-live="polite"></div>
 </section>
 
 <section class="card" aria-label="Previous hash records">

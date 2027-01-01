@@ -139,8 +139,8 @@
       var card = el('article');
       card.className = 'evidence-card';
       card.setAttribute('data-evidence-id', item.id);
-      card.appendChild(labeled('h3', 'Title', item.title));
-      var status = el('p', 'Status: ' + statusLabel(item.status));
+      var titleNode = labeled('p', 'Title', item.title); titleNode.className = 'evidence-title'; card.appendChild(titleNode);
+      var status = labeled('p', 'Status', statusLabel(item.status));
       status.className = 'evidence-status';
       card.appendChild(status);
       if (item.requirement_ref) card.appendChild(labeled('p', 'Requirement or control reference', item.requirement_ref));
@@ -163,9 +163,9 @@
         if (item.attachment_hash) {
           card.appendChild(labeled('p', 'Attachment hash', String(item.attachment_hash).slice(0, 16) + '...'));
         }
-        var open = el('button', 'Open attachment');
+        var open = el('button', 'Download attachment');
         open.type = 'button';
-        open.className = 'evidence-action-btn';
+        open.className = 'evidence-action-btn cearev-btn evidence-download-btn';
         open.addEventListener('click', function () {
           client().storage.from('evidence').createSignedUrl(item.attachment_path, 300)
             .then(function (res) {
@@ -243,7 +243,8 @@
     client().rpc('list_evidence').then(function (res) {
       if (res.error) { say('Could not load evidence: ' + res.error.message); return; }
       render(res.data || []);
-      say(isAuditor ? 'Read-only auditor view.' : (isAdmin ? '' : ''));
+      if (isAuditor) say('Read-only auditor view.');
+      else if (msg && msg.textContent.indexOf('Loading') === 0) say('');
     });
   }
 
@@ -323,16 +324,39 @@
     }).catch(function () {});
   }
   function showForbiddenModal(item) {
-    var overlay = el('div', 'modal-overlay is-open');
-    overlay.innerHTML = '<div class="modal-card" role="dialog" aria-modal="true">' +
-      '<h3 class="modal-title">Adversarial testing</h3>' +
-      '<p class="cloud-login-desc">Production screens never offer this. ' +
-      'Run a forbidden call with your demo session: approve your own evidence, bypassing the screen.</p>' +
-      '<p id="forbidden-result" class="gov-attack-result" role="status"></p>' +
-      '<div class="modal-actions">' +
-      '<button type="button" class="modal-btn" id="forbidden-close">Close</button>' +
-      '<button type="button" class="modal-btn confirm" id="forbidden-run">Run forbidden call</button>' +
-      '</div></div>';
+    var overlay = el('div');
+    overlay.className = 'modal-overlay visible';
+    var card = el('div');
+    card.className = 'modal-card';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    var title = el('h3', 'Adversarial testing');
+    title.className = 'modal-title';
+    card.appendChild(title);
+    var desc = el('p',
+      'Production screens never offer this. Run a forbidden call with your ' +
+      'demo session: approve your own evidence, bypassing the screen.');
+    desc.className = 'cloud-login-desc';
+    card.appendChild(desc);
+    var resultP = el('p');
+    resultP.className = 'gov-attack-result';
+    resultP.id = 'forbidden-result';
+    resultP.setAttribute('role', 'status');
+    card.appendChild(resultP);
+    var actions = el('div');
+    actions.className = 'modal-actions';
+    var closeBtn = el('button', 'Close');
+    closeBtn.className = 'modal-btn';
+    closeBtn.type = 'button';
+    closeBtn.id = 'forbidden-close';
+    var runBtn = el('button', 'Run forbidden call');
+    runBtn.className = 'modal-btn confirm';
+    runBtn.type = 'button';
+    runBtn.id = 'forbidden-run';
+    actions.appendChild(closeBtn);
+    actions.appendChild(runBtn);
+    card.appendChild(actions);
+    overlay.appendChild(card);
     document.body.appendChild(overlay);
     overlay.querySelector('#forbidden-close').addEventListener('click', function () { overlay.remove(); });
     overlay.querySelector('#forbidden-run').addEventListener('click', function () {

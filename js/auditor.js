@@ -111,16 +111,83 @@
       value == null || value === '' ? t('auditUnavailable', 'Not stored') : String(value)));
     return row;
   }
+
+  function stable(value) {
+    if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
+    if (value && typeof value === 'object') {
+      return '{' + Object.keys(value).sort().map(function (k) {
+        return JSON.stringify(k) + ':' + stable(value[k]);
+      }).join(',') + '}';
+    }
+    return JSON.stringify(value);
+  }
+  function sha256Text(text) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+      .then(function (hash) {
+        return Array.from(new Uint8Array(hash)).map(function (b) {
+          return b.toString(16).padStart(2, '0');
+        }).join('');
+      });
+  }
+
+  async function exportPackage() {
+    var m=document.getElementById('audit-export-msg'); if(m) m.textContent='Exporting audit package...';
+    var res = await window.supabaseClient.rpc('export_audit_package');
+    if (res.error) { var m2=document.getElementById('audit-export-msg'); if(m2) m2.textContent='Export failed: ' + res.error.message; return; }
+    var data = res.data || {};
+    var groups = ['evidence', 'decisions', 'exceptions'];
+    var pkg = {
+      format: 'cearev-audit-package-v1',
+      exported_at: new Date().toISOString(),
+      evidence: data.evidence || [],
+      decisions: data.decisions || [],
+      exceptions: data.exceptions || [],
+      record_hashes: {}
+    };
+    var all = [];
+    for (var g = 0; g < groups.length; g++) {
+      var rows = pkg[groups[g]];
+      pkg.record_hashes[groups[g]] = [];
+      for (var i = 0; i < rows.length; i++) {
+        var h = await sha256Text(stable(rows[i]));
+        pkg.record_hashes[groups[g]].push(h);
+        all.push(h);
+      }
+    }
+    pkg.record_count = all.length;
+    pkg.package_hash = await sha256Text(all.join(''));
+    var blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cearev-audit-package-' + pkg.exported_at.slice(0, 10) + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    var m3=document.getElementById('audit-export-msg'); if(m3) m3.textContent='Audit package exported: ' + pkg.record_count + ' records.';
+  }
+
   function renderShell() {
     var ws = workspace();
     if (!ws || ws.dataset.ready) return;
     ws.dataset.ready = '1';
     var head = el('div', 'audit-head');
     head.appendChild(el('h2', 'gov-title', t('auditTitle', 'Audit')));
-    head.appendChild(el('p', 'gov-sub', t('auditIntro',
-      'Read-only decision evidence. Record views are logged.')));
+    var intro = el('p', 'gov-sub audit-intro-line');
     var badge = el('span', 'audit-readonly-badge', t('auditReadOnly', 'Read-only'));
-    head.appendChild(badge);
+    intro.appendChild(badge);
+    intro.appendChild(document.createTextNode(
+      ' decision evidence. Record views are logged.'));
+    head.appendChild(intro);
+    var exportRow = el('div', 'audit-export-row');
+    var exportBtn = el('button', 'action cearev-btn', 'Export audit package');
+    exportBtn.type = 'button';
+    exportBtn.id = 'audit-export-btn';
+    exportBtn.addEventListener('click', exportPackage);
+    exportRow.appendChild(exportBtn);
+    var exportMsg = el('span', 'audit-export-msg');
+    exportMsg.id = 'audit-export-msg';
+    exportMsg.setAttribute('role', 'status');
+    exportRow.appendChild(exportMsg);
+    head.appendChild(exportRow);
     ws.appendChild(head);
 
     var controls = el('div', 'audit-controls');
