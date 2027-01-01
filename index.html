@@ -19,10 +19,6 @@
   <link rel="stylesheet" href="styles/responsive.css">
   <link rel="stylesheet" href="styles/qbank.css">
   <style>
-    #deck-review-modal{padding:0}
-    #deck-review-modal .deck-review-card{box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;overflow-y:auto;padding:24px}
-    .deck-review-field-error{color:var(--state-incorrect,#b42318);margin:2px 0 8px;font-size:.9em}
-    #pending-review-count[hidden]{display:none}#pending-review-badge .pending-review-count{display:inline-block;min-width:1.4em;padding:0 .35em;border-radius:999px;background:var(--accent,#4f46c8);color:#fff;font-weight:700;text-align:center}
   </style>
 
   <script src="js/theme-guard.js"></script>
@@ -57,7 +53,6 @@
           <a id="checklist-nav-btn" class="seg-btn checklist-nav-btn" href="#/checklist" data-mode="checklist" data-i18n="checklistNav">Checklist</a>
           <a id="evidence-nav-btn" class="seg-btn evidence-nav-btn" href="#/evidence" data-mode="evidence" hidden>Evidence</a>
           <a id="audit-nav-btn" class="seg-btn audit-nav-btn" data-mode="audit" href="#/audit" data-i18n="auditNav" hidden>Audit</a>
-          <a id="pending-review-badge" class="seg-btn" href="#/review" hidden><span data-i18n="drReviewBtn">Review</span> <span class="pending-review-count" id="pending-review-count">0</span></a>
           <a id="verify-integrity-nav-btn" class="seg-btn verify-integrity-nav-btn" href="#/verify" data-mode="verify" data-i18n="verifyIntegrityNav">Verify</a>
           <a class="seg-btn governance-nav-btn" data-mode="governance" href="#/ai-governance" data-i18n="homeAiGov">Governance</a>
           <span class="seg-underline" aria-hidden="true"></span>
@@ -83,14 +78,12 @@
         <a class="mobile-nav-item mobile-nav-link" data-mode="governance" href="#/ai-governance">Governance</a>
         <button id="mobile-nav-shield" class="mobile-nav-shield" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mobile-nav-menu" aria-label="Governance menu">
           <svg viewBox="0 0 24 24" width="18" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-          <span id="mobile-nav-review-badge" class="mobile-nav-review-badge" hidden>0</span>
         </button>
       </div>
       <div id="mobile-nav-menu" class="mobile-nav-menu" role="menu" hidden>
         <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-checklist" href="#/checklist" data-mode="checklist"><span data-i18n="checklistNav">Checklist</span></a>
         <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-evidence" href="#/evidence" data-mode="evidence" hidden><span>Evidence</span></a>
         <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-audit" data-mode="audit" href="#/audit" hidden><span data-i18n="auditNav">Audit</span><span class="mobile-nav-check" aria-hidden="true">✓</span></a>
-        <a class="mobile-nav-item mobile-nav-menu-item" id="mobile-nav-review" data-mode="review" href="#/review" hidden><span data-i18n="drReviewBtn">Review</span><span id="mobile-nav-review-count" class="mobile-nav-review-count" hidden>0</span><span class="mobile-nav-check" aria-hidden="true">✓</span></a>
       </div>
     </nav>
     <nav id="app-breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
@@ -159,7 +152,6 @@
                 <button id="list-export-btn" class="mgmt-btn" type="button" data-i18n-title="expList" data-i18n="expList">Exp</button>
                 <button id="list-import-btn" class="mgmt-btn" type="button" data-i18n-title="impList" data-i18n="impList">Imp</button>
                 <button id="mgmt-delete-btn" class="mgmt-btn" type="button" data-i18n-title="deleteList" data-i18n="delete">Delete 🗑</button>
-                <button id="deck-review-open-btn" class="mgmt-btn" type="button" data-i18n="drReviewBtn">Review</button>
               </div>
             </div>
           </div>
@@ -782,200 +774,12 @@ public commit history shows when each hash was committed.</p>
        users but read-only for non-admins: invite, assign, and unassign
        controls stay disabled, admin data is only fetched for admins,
        and every admin action is enforced again on the server. -->
-  <div class="modal-overlay" id="deck-review-modal" role="dialog" aria-modal="true" aria-labelledby="deck-review-title" aria-hidden="true">
-    <div class="modal-card deck-review-card">
-      <div class="deck-review-sticky-head">
-        <nav id="deck-review-breadcrumbs" class="breadcrumbs" aria-label="Review breadcrumb"></nav>
-        <h3 class="modal-title" id="deck-review-title" data-i18n="drTitle">Governed Deck Review</h3>
-        <p class="cloud-login-desc" id="deck-review-intro" data-i18n="drIntro">You can submit the current deck for formal review by clicking Submit for review. Be sure the deck details are accurate prior to submitting.</p>
-        <p id="deck-review-status" class="deck-review-status" role="status" aria-live="polite"></p>
-      </div>
-      <button id="deck-review-accept-privacy" class="modal-btn confirm" type="button" data-i18n="drAcceptPrivacy" hidden>Accept Privacy Policy</button>
-      <div id="deck-review-main-view">
-      <button id="deck-review-main-back" class="mgmt-btn deck-review-back" type="button" data-i18n="drBack">‹ Back</button>
-      <section class="deck-review-section deck-review-submit-box">
-        <p id="deck-review-current" class="deck-review-muted"></p>
-        <button id="deck-review-submit" class="modal-btn confirm" type="button" data-i18n="drSubmit">Submit for review</button>
-        <ol id="deck-review-progress" class="deck-review-progress" hidden>
-          <li data-progress-step="checking"><span class="deck-review-progress-mark" aria-hidden="true"></span><span data-i18n="drProgressChecking">Checking your deck</span></li>
-          <li data-progress-step="preparing"><span class="deck-review-progress-mark" aria-hidden="true"></span><span data-i18n="drProgressPreparing">Preparing your review</span></li>
-          <li data-progress-step="almost"><span class="deck-review-progress-mark" aria-hidden="true"></span><span data-i18n="drProgressAlmost">Almost done</span></li>
-        </ol>
-      </section>
-      <nav class="deck-review-links" aria-label="Review">
-        <button class="mgmt-btn" type="button" data-review-view="mine" data-i18n="drMyRequestsLink">My requests ›</button>
-        <button class="mgmt-btn" type="button" data-review-view="assigned" data-i18n="drAssignedLink">Decks to review ›</button>
-        <button class="mgmt-btn" type="button" data-review-view="admin" data-i18n="drReviewAdminLink">Admin actions ›</button>
-      </nav>
-      </div>
-      <div id="deck-review-admin-view" hidden>
-      <button class="mgmt-btn deck-review-back" type="button" data-review-back="main" data-i18n="drBack">‹ Back</button>
-      <section class="deck-review-section">
-        <h4 class="deck-review-subhead" data-i18n="drReviewAdmin">Admin actions</h4>
-        <p class="deck-review-muted" data-i18n="drAdminIntro">Assign reviewers, invite reviewers, and track invites.</p>
-      </section>
-      <section class="deck-review-section" id="deck-review-access-matrix-section">
-        <h4 data-i18n="drAccessMatrixTitle">Access matrix</h4>
-        <p class="deck-review-muted" data-i18n="drAccessMatrixIntro">Basic roles only: guest, signed-in user, reviewer, and admin. The server enforces each action; this table documents it.</p>
-        <p id="deck-review-access-matrix-you" class="deck-review-muted" role="status"></p>
-        <div class="access-matrix-wrap">
-          <table class="access-matrix" id="deck-review-access-matrix">
-            <thead><tr>
-              <th data-i18n="drAccessCapability">Capability</th>
-              <th data-i18n="drAccessGuest">Guest</th>
-              <th data-i18n="drAccessUser">User</th>
-              <th data-i18n="drAccessReviewer">Reviewer</th>
-              <th data-i18n="drAccessAdmin">Admin</th>
-            </tr></thead>
-            <tbody>
-              <tr><td data-i18n="drAccessLocal">Decks and notes on this device</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-              <tr><td data-i18n="drAccessCloud">Cloud sync, own rows only</td><td>—</td><td>✓</td><td>✓</td><td>✓</td></tr>
-              <tr><td data-i18n="drAccessAi">AI feedback and AI panel</td><td>—</td><td>✓</td><td>✓</td><td>✓</td></tr>
-              <tr><td data-i18n="drAccessSubmit">Submit deck for review</td><td>—</td><td>✓</td><td>✓</td><td>✓</td></tr>
-              <tr><td data-i18n="drAccessAssigned">Review assigned decks</td><td>—</td><td>—</td><td data-i18n="drAccessAssignedOnly">Assigned only</td><td data-i18n="drAccessAssignedOnly">Assigned only</td></tr>
-              <tr><td data-i18n="drAccessAdminActions">Invite, assign, unassign reviewers</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
-              <tr><td data-i18n="drAccessPrivacyEmail">Send privacy policy email</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section class="deck-review-section" id="deck-review-auditor-section">
-        <h4 data-i18n="auditAccessTitle">Auditor access</h4>
-        <p class="deck-review-muted" data-i18n="auditAccessIntro">Grant read-only Audit access to an existing account. Auditors can inspect evidence and export signed packages; they cannot decide or change records.</p>
-        <label class="ctrl-label" for="deck-review-auditor-email" data-i18n="auditAccessEmail">Auditor email</label>
-        <input id="deck-review-auditor-email" class="ctrl-input deck-review-full" type="email" autocomplete="off" placeholder="auditor@example.com" disabled />
-        <div class="audit-access-actions">
-          <button id="deck-review-auditor-grant" class="modal-btn confirm" type="button" data-i18n="auditAccessGrant" disabled>Grant auditor access</button>
-          <button id="deck-review-auditor-revoke" class="modal-btn" type="button" data-i18n="auditAccessRevoke" disabled>Revoke</button>
-        </div>
-        <p id="deck-review-auditor-status" class="deck-review-muted" role="status"></p>
-      </section>
-      <section class="deck-review-section" id="deck-review-privacy-section">
-        <h4 data-i18n="drPrivacyEmailTitle">Privacy policy email</h4>
-        <p class="deck-review-muted" data-i18n="drPrivacyEmailIntro">Email the account owner when the Privacy Policy version changes. Each version is sent once.</p>
-        <button id="deck-review-privacy-email-submit" class="modal-btn confirm" type="button" data-i18n="drPrivacyEmailSend" disabled>Email privacy policy update</button>
-        <p id="deck-review-privacy-email-status" class="deck-review-muted" role="status"></p>
-      </section>
-      <section class="deck-review-section deck-review-invite-box" id="deck-review-invite-section">
-        <h4 data-i18n="drInviteReviewer">Invite a reviewer</h4>
-        <p id="deck-review-invite-deck" class="deck-review-muted" role="status"></p>
-        <label class="ctrl-label" for="deck-review-invite-email" data-i18n="drReviewerEmail">Reviewer email</label>
-        <input id="deck-review-invite-email" class="ctrl-input deck-review-full" type="email" autocomplete="off" placeholder="expert@example.com" disabled />
-        <p id="deck-review-invite-email-error" class="deck-review-field-error" role="alert" hidden></p>
-        <label class="ctrl-label" for="deck-review-invite-scope" data-i18n="drSubjectScope">Subject area</label>
-        <input id="deck-review-invite-scope" class="ctrl-input deck-review-full" type="text" autocomplete="off" data-i18n-placeholder="drSubjectScopePlaceholder" placeholder="Domain i.e. AI Governance" disabled />
-        <p id="deck-review-invite-scope-error" class="deck-review-field-error" role="alert" hidden></p>
-        <label class="ctrl-label" for="deck-review-invite-basis" data-i18n="drQualificationBasis">Qualification basis</label>
-        <input id="deck-review-invite-basis" class="ctrl-input deck-review-full" type="text" autocomplete="off" data-i18n-placeholder="drQualificationPlaceholder" placeholder="Why they are qualified to review this deck" disabled />
-        <p id="deck-review-invite-basis-error" class="deck-review-field-error" role="alert" hidden></p>
-        <fieldset class="deck-review-record-type">
-          <legend data-i18n="drRecordType">Record type</legend>
-          <label><input id="deck-review-invite-record-test" type="radio" name="deck-review-invite-record-type" value="test" checked disabled /> <span data-i18n="drRecordTest">Test (UAT)</span></label>
-          <label><input id="deck-review-invite-record-production" type="radio" name="deck-review-invite-record-type" value="production" disabled /> <span data-i18n="drRecordProduction">Production</span></label>
-          <p class="deck-review-muted" data-i18n="drRecordTypeIntro">Test records never count in public totals. Production needs a subject area and qualification basis, and the decision inherits this choice.</p>
-        </fieldset>
-        <button id="deck-review-invite-submit" class="modal-btn confirm" type="button" data-i18n="drInviteAssign" disabled>Invite formal review</button>
-      </section>
-      <section class="deck-review-section" id="deck-review-override-section">
-        <h4 data-i18n="drOverrideTitle">Override</h4>
-        <p class="deck-review-muted" data-i18n="drOverrideIntro">Open a closed review to change its outcome with a reason. The original decision stays in the append-only log.</p>
-        <div id="deck-review-closed-admin" class="deck-review-list"></div>
-      </section>
-      <section class="deck-review-section" id="deck-review-exception-section">
-        <h4 data-i18n="exceptionTitle">Exception register</h4>
-        <p class="deck-review-muted" data-i18n="exceptionIntro">Risks accepted when a decision is overridden. Expired exceptions need closing or renewal.</p>
-        <p id="deck-review-exception-status" class="deck-review-muted" role="status"></p>
-        <div id="deck-review-exception-list" class="deck-review-list"></div>
-      </section>
-      <section class="deck-review-section" id="deck-review-decision-log-section">
-        <h4 data-i18n="drDecisionLogTitle">Decision log</h4>
-        <p class="deck-review-muted" id="deck-review-decision-log-recent"></p>
-        <button class="mgmt-btn decision-log-open-btn" type="button" data-review-view="decisions"><span data-i18n="drDecisionLogTitle">Decision log</span><span aria-hidden="true">›</span></button>
-      </section>
-      <nav class="deck-review-links" aria-label="Admin actions">
-        <button class="mgmt-btn" type="button" data-review-view="queue" data-i18n="drAssignmentQueue">Assignment queue ›</button>
-        <button class="mgmt-btn" type="button" data-review-view="invites" data-i18n="drInviteTracking">Invite tracking ›</button>
-      </nav>
-      </div>
-      <section class="deck-review-section" id="deck-review-view-mine" hidden>
-        <button class="mgmt-btn deck-review-back" type="button" data-review-back="main" data-i18n="drBack">‹ Back</button>
-        <div class="deck-review-group">
-          <h4 class="deck-review-subhead"><span data-i18n="drNotifications">Notifications</span> <span id="deck-review-notifications-badge" class="deck-review-new-badge" hidden></span></h4>
-          <div id="deck-review-notifications" class="deck-review-list"></div>
-        </div>
-        <div class="deck-review-group">
-          <h4 class="deck-review-subhead" data-i18n="drMyRequests">My requests</h4>
-          <div id="deck-review-mine" class="deck-review-list"></div>
-        </div>
-      </section>
-      <section class="deck-review-section" id="deck-review-view-assigned" hidden>
-        <button class="mgmt-btn deck-review-back" type="button" data-review-back="main" data-i18n="drBack">‹ Back</button>
-        <div class="deck-review-group">
-          <h4 class="deck-review-subhead" data-i18n="drAssigned">Decks to review</h4>
-          <div id="deck-review-assigned" class="deck-review-list"></div>
-        </div>
-      </section>
-      <section class="deck-review-section" id="deck-review-view-invites" hidden>
-        <button class="mgmt-btn deck-review-back" type="button" data-review-back="admin" data-i18n="drBack">‹ Back</button>
-        <div class="deck-review-group">
-          <h4 class="deck-review-subhead" data-i18n="drInviteTracking">Invite tracking</h4>
-          <div id="deck-review-invites" class="deck-review-list"></div>
-        </div>
-      </section>
-      <section class="deck-review-section" id="deck-review-view-queue" hidden>
-        <button class="mgmt-btn deck-review-back" type="button" data-review-back="admin" data-i18n="drBack">‹ Back</button>
-        <div class="deck-review-group">
-          <h4 class="deck-review-subhead" data-i18n="drAssignmentQueue">Assignment queue</h4>
-          <div id="deck-review-queue" class="deck-review-list"></div>
-        </div>
-        <div class="deck-review-group">
-          <h4 class="deck-review-subhead" data-i18n="drAssignedReviews">Assigned reviews</h4>
-          <div id="deck-review-assigned-admin" class="deck-review-list"></div>
-        </div>
-      </section>
-      <section class="deck-review-section" id="deck-review-view-decisions" hidden>
-        <button class="mgmt-btn deck-review-back" type="button" data-review-back="admin" data-i18n="drBack">‹ Back</button>
-        <h4 class="deck-review-subhead" data-i18n="drDecisionLogTitle">Decision log</h4>
-        <p class="deck-review-muted" data-i18n="drDecisionLogIntro">Append-only record of review decisions. Records cannot be edited or deleted here.</p>
-        <div class="decision-log-export-row">
-          <button id="deck-review-export-test" class="mgmt-btn" type="button" data-i18n="drExportAuditTest">Export Audit Package (Test)</button>
-          <button id="deck-review-export-production" class="mgmt-btn" type="button" data-i18n="drExportAuditProduction">Export Audit Package (Production)</button>
-        </div>
-        <p class="deck-review-muted" id="deck-review-export-status" role="status"></p>
-        <div id="deck-review-decision-summary" class="decision-log-summary" aria-live="polite"></div>
-        <div class="decision-log-controls">
-          <label><span data-i18n="drDecisionSearch">Search</span><input id="deck-review-decision-search" class="ctrl-input" type="search" data-i18n-placeholder="drDecisionSearchPlaceholder" placeholder="Deck, person, action, or comment" /></label>
-          <label><span data-i18n="drDecisionAction">Action</span><select id="deck-review-decision-action" class="ctrl-select"></select></label>
-          <label><span data-i18n="drRecordType">Record type</span><select id="deck-review-decision-record" class="ctrl-select">
-            <option value="" data-i18n="drDecisionAllTypes">All record types</option>
-            <option value="production" data-i18n="drRecordProduction">Production</option>
-            <option value="test" data-i18n="drRecordTest">Test (UAT)</option>
-          </select></label>
-          <label><span data-i18n="drDecisionDate">Date</span><select id="deck-review-decision-date" class="ctrl-select">
-            <option value="" data-i18n="drDecisionAllDates">All dates</option>
-            <option value="today" data-i18n="drDecisionToday">Today</option>
-            <option value="7" data-i18n="drDecisionLast7">Last 7 days</option>
-            <option value="30" data-i18n="drDecisionLast30">Last 30 days</option>
-          </select></label>
-        </div>
-        <p id="deck-review-decision-showing" class="deck-review-muted" role="status"></p>
-        <div id="deck-review-decision-log" class="deck-review-list"></div>
-        <button id="deck-review-decision-load-more" class="modal-btn decision-log-load-more" type="button" data-i18n="drDecisionLoadMore" hidden>Load more</button>
-      </section>
-      <section class="deck-review-section" id="deck-review-detail" hidden></section>
-      <p id="deck-review-status-bottom" class="deck-review-status deck-review-status-bottom" role="status" aria-live="polite"></p>
-      <div class="modal-actions" id="deck-review-close-row"><button id="deck-review-close" class="modal-btn" type="button" data-i18n="drClose">Close</button></div>
-    </div>
-  </div>
-
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/state.js"></script>
   <script src="js/locales/en.js"></script>
-  <script src="js/locales/vi.js"></script>
-  <script src="js/locales/fr.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/modal.js"></script>
   <script src="js/consent.js"></script>
@@ -1003,7 +807,6 @@ public commit history shows when each hash was committed.</p>
   <script src="js/workspace.js"></script>
   <script src="js/governance-stats.js"></script>
   <script src="js/ai-governance.js"></script>
-  <script src="js/deck-review.js"></script>
   <script src="js/auditor.js"></script>
   <script src="js/auth-recovery.js"></script>
   <script src="js/card-study.js"></script>

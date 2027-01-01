@@ -349,7 +349,7 @@
             // Role priority is decided in Supabase (get_my_role).
             // This file only displays the label returned.
             var res = await window.supabaseClient.rpc('get_my_role');
-            var labels = { admin: 'Admin', auditor: 'Auditor', reviewer: 'Reviewer' };
+            var labels = { admin: 'Admin', auditor: 'Auditor', reviewer: 'Reviewer', demo: 'Demo' };
             var role = labels[res && res.data] || 'User';
             window.__cearevRoleCache = { id: user.id, role: role };
             accountIndicator.textContent = initials + ' \u00b7 ' + role;

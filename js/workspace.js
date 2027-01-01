@@ -136,13 +136,10 @@
 
   // ─── Mobile section row + governance shield ─────────────────────
   // Student links stay visible in one row below the sticky header.
-  // AI Gov, Audit, and Review sit in the small shield popup, so the
+  // AI Gov and Audit sit in the small shield popup, so the
   // row works on every screen, Audit included (the old dropdown
   // lived in the library head, which Audit and Home hide).
   function mobileNavMode() {
-    if (/^#\/review(-queue|\/|$)/.test(window.location.hash)) return 'review';
-    var modal = document.getElementById('deck-review-modal');
-    if (modal && modal.classList.contains('visible')) return 'review';
     var hashModes = { '#/home': 'home', '#/decks': 'lists', '#/notes': 'notes', '#/checklist': 'checklist', '#/evidence': 'evidence', '#/evidence/records': 'evidence', '#/verify': 'verify', '#/insights': 'analytics', '#/ai-governance': 'governance', '#/audit': 'audit', '#/privacy-policy': 'privacy' };
     var itemMatch = window.location.hash.match(/^#\/(decks|notes)\//);
     if (itemMatch) return itemMatch[1] === 'notes' ? 'notes' : 'lists';
@@ -163,11 +160,10 @@
     var shield = document.getElementById('mobile-nav-shield');
     if (shield) {
       shield.classList.toggle('active',
-        mode === 'governance' || mode === 'audit' || mode === 'review');
+        mode === 'governance' || mode === 'audit');
     }
     // Role visibility mirrors the desktop header: Audit follows the
-    // desktop Audit button (auditor.js owns that grant check), and
-    // Review shows for signed-in accounts only.
+    // desktop Audit button (auditor.js owns that grant check).
     var auditBtn = document.getElementById('audit-nav-btn');
     var mobileAudit = document.getElementById('mobile-nav-audit');
     if (mobileAudit) mobileAudit.hidden = !(auditBtn && !auditBtn.hidden);
@@ -186,20 +182,6 @@
     if (mobileChecklist) mobileChecklist.hidden = !signedIn;
     var mobileEvidence = document.getElementById('mobile-nav-evidence');
     if (mobileEvidence) mobileEvidence.hidden = !signedIn;
-    var mobileReview = document.getElementById('mobile-nav-review');
-    // Mirror the desktop Review badge: when deck review is
-    // unavailable (CEAREV cleanup), mobile Review stays hidden too.
-    var reviewBadge = document.getElementById('pending-review-badge');
-    if (mobileReview) mobileReview.hidden = !(signedIn && reviewBadge && !reviewBadge.hidden);
-    // Review badge mirrors the desktop pending count.
-    var countEl = document.getElementById('pending-review-count');
-    var n = countEl ? (parseInt(countEl.textContent, 10) || 0) : 0;
-    ['mobile-nav-review-badge', 'mobile-nav-review-count'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = String(n);
-      el.hidden = !(signedIn && reviewBadge && !reviewBadge.hidden && n > 0);
-    });
   }
 
   function closeMobileNavMenu() {
@@ -224,11 +206,10 @@
         shield.setAttribute('aria-expanded', 'false');
         return;
       }
-      // Audit and Review visibility settle asynchronously (auditor.js
-      // grant check, main.js pending-review badge check). Refresh both
-      // before showing the popup so neither pops in late or stays
-      // missing on a fast open; the timeout keeps the popup from
-      // hanging if a check stalls.
+      // Audit visibility settles asynchronously (auditor.js grant
+      // check). Refresh before showing the popup so it does not pop
+      // in late or stay missing on a fast open; the timeout keeps
+      // the popup from hanging if the check stalls.
       var show = function () {
         syncMobileNav();
         menu.hidden = false;
@@ -238,9 +219,6 @@
       var checks = [];
       if (typeof window.refreshAuditAccess === 'function') {
         checks.push(window.refreshAuditAccess());
-      }
-      if (typeof window.refreshPendingReviewBadge === 'function') {
-        checks.push(window.refreshPendingReviewBadge());
       }
       if (checks.length) {
         var shown = false;
@@ -263,21 +241,6 @@
         if (item.id === 'mobile-nav-qbank') {
           var qb = document.getElementById('qbank-open-btn');
           if (qb) qb.click();
-        } else if (item.id === 'mobile-nav-review') {
-          // Match the desktop badge: pending assigned reviews open
-          // straight to Decks to review; none pending opens Review home.
-          var countEl = document.getElementById('pending-review-count');
-          var pending = countEl ? (parseInt(countEl.textContent, 10) || 0) : 0;
-          if (typeof window.openDeckReview === 'function') {
-            window.openDeckReview(pending > 0 ? 'assigned' : 'main');
-          } else if (pending > 0) {
-            var badge = document.getElementById('pending-review-badge');
-            if (badge) badge.click();
-          } else {
-            var openBtn = document.getElementById('deck-review-open-btn');
-            if (openBtn) openBtn.click();
-          }
-          syncMobileNav();
         } else if (item.dataset.mode) {
           setMode(item.dataset.mode);
         }
@@ -300,12 +263,6 @@
         { attributes: true, attributeFilter: ['hidden'] });
       var indicator = document.getElementById('account-indicator');
       if (indicator) new MutationObserver(syncMobileNav).observe(indicator,
-        { attributes: true, attributeFilter: ['class'] });
-      var reviewBadgeEl = document.getElementById('pending-review-badge');
-      if (reviewBadgeEl) new MutationObserver(syncMobileNav).observe(reviewBadgeEl,
-        { attributes: true, attributeFilter: ['hidden'] });
-      var reviewModal = document.getElementById('deck-review-modal');
-      if (reviewModal) new MutationObserver(syncMobileNav).observe(reviewModal,
         { attributes: true, attributeFilter: ['class'] });
     }
     syncMobileNav();
