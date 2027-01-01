@@ -41,10 +41,15 @@ async function mockSupabase(page, consentRow, calls) {
     });
   });
 
-  await page.route('**/rest/v1/profiles*', (route) => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({ first_name: 'Test', last_name: 'User', avatar_url: null }),
-  }));
+  // Profile reads are the cloud activity the consent gate blocks:
+  // hydration reads the profile only after consent passes.
+  await page.route('**/rest/v1/profiles*', (route) => {
+    calls.cloudReads.push('profiles');
+    return route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ first_name: 'Test', last_name: 'User', avatar_url: null }),
+    });
+  });
   await page.route('**/rest/v1/user_consents*', async (route) => {
     const req = route.request();
     if (req.method() === 'GET') {
@@ -65,16 +70,6 @@ async function mockSupabase(page, consentRow, calls) {
     }
   });
 
-  for (const table of ['decks', 'list_rows', 'notes', 'test_results']) {
-    await page.route(`**/rest/v1/${table}*`, async (route) => {
-      calls.cloudReads.push(table);
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: '[]',
-      });
-    });
-  }
 }
 
 async function boot(page) {
@@ -87,7 +82,7 @@ async function boot(page) {
   }
 }
 
-test.describe('Vault Recall — Privacy Consent Gate', () => {
+test.describe('CEAREV — Privacy Consent Gate', () => {
   test('signed-in user without consent sees modal and cloud sync stays blocked', async ({ page }) => {
     const calls = { consentGets: 0, consentWrites: [], cloudReads: [] };
     await seedSession(page);

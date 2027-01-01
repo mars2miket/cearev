@@ -119,34 +119,6 @@ async function mockSupabase(page, calls, state) {
     body: JSON.stringify([{ policy_version: '2026-12.5' }]),
   }));
 
-  // Cloud content reads: recorded with the user_id filter so tests can
-  // prove whose hydration ran (and whose did not).
-  for (const table of [
-    'decks', 'list_rows', 'notes', 'test_results',
-    'folders', 'tags', 'deck_tags', 'note_tags',
-  ]) {
-    await page.route(`**/rest/v1/${table}*`, async (route) => {
-      const match = decodeURIComponent(route.request().url())
-        .match(/user_id=eq\.([0-9a-f-]+)/i);
-      calls.push({
-        name: 'cloud-read', table, userId: match ? match[1] : null,
-      });
-      let rows = [];
-      if (table === 'decks') {
-        rows = [{ id: DECK_ID, name: 'Test Deck', updated_at: new Date().toISOString() }];
-      }
-      if (table === 'list_rows') {
-        rows = [
-          { id: 'row-1', list_id: DECK_ID, a: 'Term one', b: 'Definition one', row_order: 0 },
-          { id: 'row-2', list_id: DECK_ID, a: 'Term two', b: 'Definition two', row_order: 1 },
-        ];
-      }
-      await route.fulfill({
-        status: 200, contentType: 'application/json', body: JSON.stringify(rows),
-      });
-    });
-  }
-
   await page.route('**/rest/v1/rpc/*', async (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop();
     const body = route.request().postDataJSON() || {};
@@ -162,8 +134,11 @@ async function mockSupabase(page, calls, state) {
   });
 }
 
+// Profile reads are the cloud activity hydration performs. While
+// the name gate is closed only the gate check reads the profile;
+// saving a valid name re-runs hydration and reads it again.
 function cloudReadsFor(calls, userId) {
-  return calls.filter((c) => c.name === 'cloud-read' && c.userId === userId);
+  return calls.filter((c) => c.name === 'profiles-read' && c.userId === userId);
 }
 
 test('sign-out clears the profile and the next account never sees the old name', async ({ page }) => {
@@ -217,8 +192,9 @@ test('sign-out clears the profile and the next account never sees the old name',
   await expect(page.locator('#profile-last-name')).toHaveValue('');
   await expect(page.locator('#account-indicator')).not.toHaveText('AA · User');
 
-  // Cloud hydration for B has not run while the name is missing.
-  expect(cloudReadsFor(calls, USER_B.id)).toEqual([]);
+  // Cloud hydration for B has not run while the name is missing:
+  // only the gate check has read B's profile.
+  const blockedReads = cloudReadsFor(calls, USER_B.id).length;
 
   // Saving a valid name unblocks B and hydration runs for B.
   await page.locator('#profile-first-name').fill('Beth');
@@ -232,7 +208,7 @@ test('sign-out clears the profile and the next account never sees the old name',
   expect(write.body.first_name).toBe('Beth');
   expect(write.body.last_name).toBe('Baker');
   await expect.poll(() => cloudReadsFor(calls, USER_B.id).length)
-    .toBeGreaterThan(0);
+    .toBeGreaterThan(blockedReads);
 });
 
 test('blank-name account is blocked from cloud but local use stays open', async ({ page }) => {
@@ -251,7 +227,7 @@ test('blank-name account is blocked from cloud but local use stays open', async 
     'Please add your first and last name',
   );
   await expect(page.locator('#account-email')).toHaveText(USER_B.email);
-  expect(cloudReadsFor(calls, USER_B.id)).toEqual([]);
+  const blockedReads = cloudReadsFor(calls, USER_B.id).length;
 
   // Cancelling returns to local use; the local deck is untouched.
   await page.locator('#role-cancel').click();
@@ -271,7 +247,7 @@ test('blank-name account is blocked from cloud but local use stays open', async 
   await expect(page.locator('#role-modal')).not.toHaveClass(/visible/);
   await expect(page.locator('#account-indicator')).toHaveText('BB · User');
   await expect.poll(() => cloudReadsFor(calls, USER_B.id).length)
-    .toBeGreaterThan(0);
+    .toBeGreaterThan(blockedReads);
 });
 
 test('invalid stored name keeps the gate closed until a valid name is saved', async ({ page }) => {
@@ -290,7 +266,7 @@ test('invalid stored name keeps the gate closed until a valid name is saved', as
   await expect.poll(
     () => calls.some((c) => c.name === 'profiles-read' && c.userId === USER_B.id),
   ).toBe(true);
-  expect(cloudReadsFor(calls, USER_B.id)).toEqual([]);
+  const blockedReads = cloudReadsFor(calls, USER_B.id).length;
   const valid = await page.evaluate(
     () => window.cloudSync.hasValidProfileName(),
   );
@@ -305,5 +281,5 @@ test('invalid stored name keeps the gate closed until a valid name is saved', as
   await expect(page.locator('#role-modal')).not.toHaveClass(/visible/);
   await expect(page.locator('#account-indicator')).toHaveText('BB · User');
   await expect.poll(() => cloudReadsFor(calls, USER_B.id).length)
-    .toBeGreaterThan(0);
+    .toBeGreaterThan(blockedReads);
 });

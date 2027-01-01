@@ -34,32 +34,14 @@
       'initOnboarding'
     ];
 
-    // Cloud-owned state keys — when authenticated, cloud-sync.js owns persistence.
-    var CLOUD_OWNED_KEYS = { rows: 1, lists: 1, notes: 1 };
-
     startCloudLoading();
-
-    // Capture saved active IDs before any init can overwrite them
-    if (window.storage) {
-      window.__bootActiveList = window.storage.get('activeList', null);
-      window.__bootActiveNote = window.storage.get('activeNote', null);
-    }
 
     // 1. Hydrate state from storage
     if (window.storage && window.setState) {
       var saved = {
         theme: ['dark', 'light'].indexOf(window.storage.get('theme', 'light')) === -1 ? 'light' : window.storage.get('theme', 'light'),
         lang: window.storage.get('lang', 'en'),
-        rows: window.storage.get('rows', [{a:'',b:''}]),
-        lists: window.storage.get('lists', {}),
-        activeList: window.storage.get('activeList', null),
-        notes: window.storage.get('notes', {}),
-        activeNote: window.storage.get('activeNote', null),
-        speed: window.storage.get('speed', 0.75),
-        selectedVoiceName: window.storage.get('voiceName', null),
-        examMode: window.storage.get('examMode', 'choice'),
-        examReverse: window.storage.get('examReverse', false),
-        viewMode: (['home','checklist','evidence','verify','governance','audit','privacy'].indexOf(window.storage.get('viewMode', 'home')) !== -1 && window.location.hash !== '#/decks' && window.location.hash !== '#/notes') ? window.storage.get('viewMode', 'home') : 'home',
+        viewMode: ['home','checklist','evidence','verify','governance','audit','privacy'].indexOf(window.storage.get('viewMode', 'home')) !== -1 ? window.storage.get('viewMode', 'home') : 'home',
         sidebarOpen: window.storage.get('sidebarOpen', window.innerWidth > 700)
       };
       window.setState(saved);
@@ -70,31 +52,13 @@
       var PERSISTED_KEYS = {
         theme: 'theme',
         lang: 'lang',
-        rows: 'rows',
-        lists: 'lists',
-        activeList: 'activeList',
-        notes: 'notes',
-        activeNote: 'activeNote',
-        speed: 'speed',
-        selectedVoiceName: 'voiceName',
-        examMode: 'examMode',
-        examReverse: 'examReverse',
         viewMode: 'viewMode',
         sidebarOpen: 'sidebarOpen'
       };
 
       window.subscribe(function (state, prev) {
-        var isCloudAuth = !!(window.cloudSync && typeof window.cloudSync.isAuthenticated === 'function' && window.cloudSync.isAuthenticated());
-        var isCloudLoading = document.documentElement.classList.contains(LOADING_CLASS);
-
         Object.keys(PERSISTED_KEYS).forEach(function (stateKey) {
           if (state[stateKey] !== prev[stateKey]) {
-            if (isCloudAuth && CLOUD_OWNED_KEYS[stateKey]) {
-              return; // skip localStorage write; cloud-sync.js owns this key
-            }
-            if (isCloudLoading && (stateKey === 'activeList' || stateKey === 'activeNote')) {
-              return; // do not overwrite saved active deck/note while cloud is loading
-            }
             window.storage.set(PERSISTED_KEYS[stateKey], state[stateKey]);
           }
         });
@@ -124,7 +88,7 @@
     boot();
   }
 })();
-// UI refresh wiring: top-bar help (?) and Insights tab.
+// UI refresh wiring: top-bar help (?).
 (function () {
 var helpBtn = document.getElementById('help-toggle');
 var onboardingHint = document.getElementById('onboarding-hint');
@@ -442,78 +406,6 @@ document.addEventListener('click', function (e) {
     goHome();
   });
   window.addEventListener('cloud-hydrated', renderApp);
-})();
-
-// Export all data (item 50): Settings CSV (readable) and JSON (restore).
-// Uses data already loaded in state, so guests export local data and
-// signed-in users export their loaded cloud data. No server or AI call.
-(function () {
-  'use strict';
-  function displayName(name, kind) {
-    return (typeof window.getDisplayName === 'function') ? window.getDisplayName(name, kind) : name;
-  }
-  function collect() {
-    var state = (window.getState && window.getState()) || {};
-    var lists = Object.assign({}, state.lists || {});
-    // Active deck edits live in the grid until saved back into lists.
-    if (state.activeList && typeof window.serializeGrid === 'function') {
-      try { lists[state.activeList] = window.serializeGrid(); } catch (e) { /* keep saved copy */ }
-    }
-    var decks = Object.keys(lists).map(function (name) {
-      var rows = String(lists[name] || '').split('\n').filter(function (line) { return line.trim() !== ''; })
-        .map(function (line) {
-          var cols = line.split('\t');
-          return { front: cols[0] || '', back: cols.slice(1).join('\t') || '' };
-        });
-      return { name: displayName(name, 'lists'), rows: rows };
-    }).filter(function (d) { return d.rows.length > 0; });
-    var notesObj = state.notes || {};
-    var notes = Object.keys(notesObj).map(function (name) {
-      return { name: displayName(name, 'notes'), content: String(notesObj[name] || '') };
-    }).filter(function (n) { return n.content.trim() !== ''; });
-    return { decks: decks, notes: notes };
-  }
-  // Neutralize spreadsheet formula injection: a leading =, +, -, @, tab,
-  // or carriage return (after optional spaces) gets an apostrophe prefix.
-  function csvCell(value) {
-    var text = String(value == null ? '' : value);
-    if (/^\s*[=+\-@\t\r]/.test(text)) text = "'" + text;
-    return '"' + text.replace(/"/g, '""') + '"';
-  }
-  function toCsv(data) {
-    var lines = [['type', 'deck_or_note', 'front', 'back_or_content'].map(csvCell).join(',')];
-    data.decks.forEach(function (deck) {
-      deck.rows.forEach(function (row) {
-        lines.push(['deck', deck.name, row.front, row.back].map(csvCell).join(','));
-      });
-    });
-    data.notes.forEach(function (note) {
-      lines.push(['note', note.name, '', note.content].map(csvCell).join(','));
-    });
-    return '\uFEFF' + lines.join('\r\n') + '\r\n';
-  }
-  function download(filename, text, type) {
-    var blob = new Blob([text], { type: type });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 0);
-  }
-  function stamp() { return new Date().toISOString().slice(0, 10); }
-  var csvBtn = document.getElementById('export-all-csv');
-  var jsonBtn = document.getElementById('export-all-json');
-  if (csvBtn) csvBtn.addEventListener('click', function () {
-    download('vault-recall-export-' + stamp() + '.csv', toCsv(collect()), 'text/csv;charset=utf-8');
-  });
-  if (jsonBtn) jsonBtn.addEventListener('click', function () {
-    var data = collect();
-    var payload = { app: 'Vault Recall', version: 1, exportedAt: new Date().toISOString(), decks: data.decks, notes: data.notes };
-    download('vault-recall-export-' + stamp() + '.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
-  });
 })();
 
 // Item 62: delete all account data. Two explicit warnings; the
